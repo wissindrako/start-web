@@ -3,9 +3,9 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PageError } from '@/components/errors/page-error';
 
 import { WithPermissions } from '@/features/auth/with-permission';
-import { PageRrhhImportar } from '@/features/rrhh/manager/page-rrhh-importar';
+import { PageMovilidadImportar } from '@/features/movilidad/manager/page-movilidad-importar';
 
-export const Route = createFileRoute('/manager/rrhh/importar/')({
+export const Route = createFileRoute('/manager/movilidad/importar/')({
   component: RouteComponent,
 });
 
@@ -21,7 +21,7 @@ function RouteComponent() {
       ]}
       fallback={<PageError type="403" />}
     >
-      <PageRrhhImportar />
+      <PageMovilidadImportar />
     </WithPermissions>
   );
 }

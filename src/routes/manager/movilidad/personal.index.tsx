@@ -5,22 +5,28 @@ import { z } from 'zod';
 import { PageError } from '@/components/errors/page-error';
 
 import { WithPermissions } from '@/features/auth/with-permission';
-import { PageRrhhPersona } from '@/features/rrhh/manager/page-rrhh-persona';
+import { PageMovilidadPersonal } from '@/features/movilidad/manager/page-movilidad-personal';
 
-export const Route = createFileRoute('/manager/rrhh/personal/$id/')({
+export const Route = createFileRoute('/manager/movilidad/personal/')({
   component: RouteComponent,
-  validateSearch: zodValidator(z.object({ fecha: z.string().optional() })),
+  validateSearch: zodValidator(
+    z.object({
+      busqueda: z.string().optional(),
+      dependenciaId: z.string().optional(),
+      fecha: z.string().optional(),
+      todos: z.boolean().optional(),
+    })
+  ),
 });
 
 function RouteComponent() {
-  const { id } = Route.useParams();
-  const { fecha } = Route.useSearch();
+  const search = Route.useSearch();
   return (
     <WithPermissions
       permissions={[{ persona: ['read'] }]}
       fallback={<PageError type="403" />}
     >
-      <PageRrhhPersona id={id} fecha={fecha} />
+      <PageMovilidadPersonal search={search} />
     </WithPermissions>
   );
 }

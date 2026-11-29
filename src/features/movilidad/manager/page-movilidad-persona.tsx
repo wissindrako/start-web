@@ -12,14 +12,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { WithPermissions } from '@/features/auth/with-permission';
-import { FormMovimiento } from '@/features/rrhh/manager/form-movimiento';
+import { FormMovimiento } from '@/features/movilidad/manager/form-movimiento';
 import {
   Estado,
   FechaInput,
   fmt,
   hoyIso,
   Periodo,
-} from '@/features/rrhh/manager/ui';
+} from '@/features/movilidad/manager/ui';
 import {
   PageLayout,
   PageLayoutContent,
@@ -28,13 +28,13 @@ import {
 } from '@/layout/manager/page-layout';
 
 /** A person's file: data, posts on a date with their superior, history */
-export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
-  const { t } = useTranslation(['rrhh']);
+export const PageMovilidadPersona = (props: { id: string; fecha?: string }) => {
+  const { t } = useTranslation(['movilidad']);
   const router = useRouter();
   const fecha = props.fecha ?? hoyIso();
   const [moving, setMoving] = useState(false);
   const ficha = useQuery(
-    orpc.rrhh.persona.queryOptions({ input: { id: props.id, fecha } })
+    orpc.movilidad.persona.queryOptions({ input: { id: props.id, fecha } })
   );
   const p = ficha.data;
   const vigentes = p?.asignaciones.filter((a) => a.vigente) ?? [];
@@ -47,7 +47,7 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
           <WithPermissions permissions={[{ movilidad: ['update'] }]}>
             <Button size="sm" disabled={!p} onClick={() => setMoving(true)}>
               <ArrowRightLeftIcon />
-              {t('rrhh:persona.registerMovement')}
+              {t('movilidad:persona.registerMovement')}
             </Button>
           </WithPermissions>
         }
@@ -70,12 +70,12 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
           <div className="flex flex-col gap-4">
             <Card>
               <CardHeader>
-                <CardTitle>{t('rrhh:persona.current')}</CardTitle>
+                <CardTitle>{t('movilidad:persona.current')}</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 {vigentes.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    {t('rrhh:personal.noPost')}
+                    {t('movilidad:personal.noPost')}
                   </p>
                 )}
                 {vigentes.map((a) => (
@@ -88,20 +88,20 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
                         · {a.puesto.dependencia.nombre} · {a.puesto.codigo}
                       </span>
                       <Badge variant="secondary">
-                        {t(`rrhh:tipo.${a.tipo}`)}
+                        {t(`movilidad:tipo.${a.tipo}`)}
                       </Badge>
                       {a.puesto.esJefatura && (
-                        <Badge>{t('rrhh:common.head')}</Badge>
+                        <Badge>{t('movilidad:common.head')}</Badge>
                       )}
                     </div>
                     <span className="text-xs text-muted-foreground">
                       <Periodo desde={a.desde} hasta={a.hasta} />
                     </span>
                     <span className="text-xs">
-                      {t('rrhh:persona.boss')}:{' '}
+                      {t('movilidad:persona.boss')}:{' '}
                       {a.jefe ? (
                         <Link
-                          to="/manager/rrhh/personal/$id"
+                          to="/manager/movilidad/personal/$id"
                           params={{ id: a.jefe.id }}
                           search={{ fecha }}
                           className="underline"
@@ -110,10 +110,10 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
                           {a.jefe.puesto ? ` (${a.jefe.puesto})` : ''}
                         </Link>
                       ) : (
-                        t('rrhh:persona.noBoss')
+                        t('movilidad:persona.noBoss')
                       )}
                       {a.jefe?.porDelegacion &&
-                        ` · ${t('rrhh:common.byDelegation')}`}
+                        ` · ${t('movilidad:common.byDelegation')}`}
                     </span>
                   </div>
                 ))}
@@ -122,45 +122,45 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
 
             <Card>
               <CardHeader>
-                <CardTitle>{t('rrhh:persona.data')}</CardTitle>
+                <CardTitle>{t('movilidad:persona.data')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
                   <dt className="text-muted-foreground">
-                    {t('rrhh:persona.ci')}
+                    {t('movilidad:persona.ci')}
                   </dt>
                   <dd>
                     {p.datos.ci} {p.datos.complemento}
                   </dd>
                   <dt className="text-muted-foreground">
-                    {t('rrhh:persona.birth')}
+                    {t('movilidad:persona.birth')}
                   </dt>
                   <dd>
-                    {fmt(p.datos.fechaNacimiento) || t('rrhh:common.none')}
+                    {fmt(p.datos.fechaNacimiento) || t('movilidad:common.none')}
                   </dd>
                   <dt className="text-muted-foreground">
-                    {t('rrhh:persona.gender')}
+                    {t('movilidad:persona.gender')}
                   </dt>
-                  <dd>{p.datos.genero ?? t('rrhh:common.none')}</dd>
+                  <dd>{p.datos.genero ?? t('movilidad:common.none')}</dd>
                   <dt className="text-muted-foreground">
-                    {t('rrhh:persona.phone')}
+                    {t('movilidad:persona.phone')}
                   </dt>
-                  <dd>{p.datos.telefono ?? t('rrhh:common.none')}</dd>
+                  <dd>{p.datos.telefono ?? t('movilidad:common.none')}</dd>
                   <dt className="text-muted-foreground">
-                    {t('rrhh:persona.email')}
+                    {t('movilidad:persona.email')}
                   </dt>
-                  <dd>{p.datos.correo ?? t('rrhh:common.none')}</dd>
+                  <dd>{p.datos.correo ?? t('movilidad:common.none')}</dd>
                   <dt className="text-muted-foreground">
-                    {t('rrhh:common.account')}
+                    {t('movilidad:common.account')}
                   </dt>
-                  <dd>{p.cuenta?.email ?? t('rrhh:common.noAccount')}</dd>
+                  <dd>{p.cuenta?.email ?? t('movilidad:common.noAccount')}</dd>
                 </dl>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>{t('rrhh:persona.history')}</CardTitle>
+                <CardTitle>{t('movilidad:persona.history')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="flex flex-col gap-2 text-sm">
@@ -178,15 +178,15 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
                       {a.puesto.dependencia.sigla ??
                         a.puesto.dependencia.nombre}
                       {' · '}
-                      {t(`rrhh:tipo.${a.tipo}`)}
+                      {t(`movilidad:tipo.${a.tipo}`)}
                       {a.inicio && (
                         <span className="block text-xs text-muted-foreground">
-                          {t('rrhh:persona.startedBy')}: {a.inicio.tipo}
+                          {t('movilidad:persona.startedBy')}: {a.inicio.tipo}
                           {a.inicio.documento ? ` · ${a.inicio.documento}` : ''}
                           {a.fin && (
                             <>
                               {' — '}
-                              {t('rrhh:persona.endedBy')}: {a.fin.tipo}
+                              {t('movilidad:persona.endedBy')}: {a.fin.tipo}
                               {a.fin.documento ? ` · ${a.fin.documento}` : ''}
                             </>
                           )}
@@ -201,12 +201,12 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
             <div className="grid gap-4 md:grid-cols-2">
               <Card>
                 <CardHeader>
-                  <CardTitle>{t('rrhh:persona.movements')}</CardTitle>
+                  <CardTitle>{t('movilidad:persona.movements')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {p.movimientos.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      {t('rrhh:persona.noMovements')}
+                      {t('movilidad:persona.noMovements')}
                     </p>
                   )}
                   <ul className="flex flex-col gap-1 text-sm">
@@ -224,20 +224,20 @@ export const PageRrhhPersona = (props: { id: string; fecha?: string }) => {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>{t('rrhh:persona.delegations')}</CardTitle>
+                  <CardTitle>{t('movilidad:persona.delegations')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {p.delegaciones.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                      {t('rrhh:persona.noDelegations')}
+                      {t('movilidad:persona.noDelegations')}
                     </p>
                   )}
                   <ul className="flex flex-col gap-1 text-sm">
                     {p.delegaciones.map((d) => (
                       <li key={d.id}>
                         {d.sentido === 'dada'
-                          ? t('rrhh:persona.gave')
-                          : t('rrhh:persona.received')}{' '}
+                          ? t('movilidad:persona.gave')
+                          : t('movilidad:persona.received')}{' '}
                         {d.otraPersona.nombre} ·{' '}
                         <Periodo desde={d.desde} hasta={d.hasta} />
                         {d.motivo ? ` · ${d.motivo}` : ''}

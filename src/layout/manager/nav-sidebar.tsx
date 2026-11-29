@@ -129,61 +129,49 @@ export const NavSidebar = (props: { children?: ReactNode }) => {
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
+          <WithPermissions permissions={[{ organizacion: ['read'] }]}>
+            <SidebarGroup>
+              <SidebarGroupLabel>
+                {t('layout:nav.organizacion')}
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <Link to="/manager/organizacion/estructura">
+                      {({ isActive }) => (
+                        <SidebarMenuButton
+                          isActive={isActive}
+                          render={
+                            <span>
+                              <NetworkIcon />
+                              <span>{t('layout:nav.estructuraOrganica')}</span>
+                            </span>
+                          }
+                        />
+                      )}
+                    </Link>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </WithPermissions>
           <WithPermissions
-            permissions={[
-              { persona: ['read'] },
-              { organizacion: ['read'] },
-              { movilidad: ['read'] },
-            ]}
+            permissions={[{ persona: ['read'] }, { movilidad: ['read'] }]}
           >
             <SidebarGroup>
-              <SidebarGroupLabel>{t('layout:nav.rrhh')}</SidebarGroupLabel>
+              <SidebarGroupLabel>{t('layout:nav.movilidad')}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <WithPermissions permissions={[{ persona: ['read'] }]}>
                     <SidebarMenuItem>
-                      <Link to="/manager/rrhh/personal">
+                      <Link to="/manager/movilidad/personal">
                         {({ isActive }) => (
                           <SidebarMenuButton
                             isActive={isActive}
                             render={
                               <span>
                                 <IdCardIcon />
-                                <span>{t('layout:nav.rrhhPersonal')}</span>
-                              </span>
-                            }
-                          />
-                        )}
-                      </Link>
-                    </SidebarMenuItem>
-                  </WithPermissions>
-                  <WithPermissions permissions={[{ organizacion: ['read'] }]}>
-                    <SidebarMenuItem>
-                      <Link to="/manager/rrhh/organigrama">
-                        {({ isActive }) => (
-                          <SidebarMenuButton
-                            isActive={isActive}
-                            render={
-                              <span>
-                                <NetworkIcon />
-                                <span>{t('layout:nav.rrhhOrganigrama')}</span>
-                              </span>
-                            }
-                          />
-                        )}
-                      </Link>
-                    </SidebarMenuItem>
-                  </WithPermissions>
-                  <WithPermissions permissions={[{ organizacion: ['read'] }]}>
-                    <SidebarMenuItem>
-                      <Link to="/manager/rrhh/puestos">
-                        {({ isActive }) => (
-                          <SidebarMenuButton
-                            isActive={isActive}
-                            render={
-                              <span>
-                                <BriefcaseIcon />
-                                <span>{t('layout:nav.rrhhPuestos')}</span>
+                                <span>{t('layout:nav.movilidadPersonal')}</span>
                               </span>
                             }
                           />
@@ -193,14 +181,33 @@ export const NavSidebar = (props: { children?: ReactNode }) => {
                   </WithPermissions>
                   <WithPermissions permissions={[{ movilidad: ['read'] }]}>
                     <SidebarMenuItem>
-                      <Link to="/manager/rrhh/delegaciones">
+                      <Link to="/manager/movilidad/puestos">
+                        {({ isActive }) => (
+                          <SidebarMenuButton
+                            isActive={isActive}
+                            render={
+                              <span>
+                                <BriefcaseIcon />
+                                <span>{t('layout:nav.movilidadPuestos')}</span>
+                              </span>
+                            }
+                          />
+                        )}
+                      </Link>
+                    </SidebarMenuItem>
+                  </WithPermissions>
+                  <WithPermissions permissions={[{ movilidad: ['read'] }]}>
+                    <SidebarMenuItem>
+                      <Link to="/manager/movilidad/delegaciones">
                         {({ isActive }) => (
                           <SidebarMenuButton
                             isActive={isActive}
                             render={
                               <span>
                                 <HandshakeIcon />
-                                <span>{t('layout:nav.rrhhDelegaciones')}</span>
+                                <span>
+                                  {t('layout:nav.movilidadDelegaciones')}
+                                </span>
                               </span>
                             }
                           />
@@ -218,14 +225,14 @@ export const NavSidebar = (props: { children?: ReactNode }) => {
                     ]}
                   >
                     <SidebarMenuItem>
-                      <Link to="/manager/rrhh/importar">
+                      <Link to="/manager/movilidad/importar">
                         {({ isActive }) => (
                           <SidebarMenuButton
                             isActive={isActive}
                             render={
                               <span>
                                 <FileSpreadsheetIcon />
-                                <span>{t('layout:nav.rrhhImportar')}</span>
+                                <span>{t('layout:nav.movilidadImportar')}</span>
                               </span>
                             }
                           />

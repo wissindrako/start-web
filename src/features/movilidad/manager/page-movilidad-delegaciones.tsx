@@ -19,7 +19,7 @@ import {
   hoyIso,
   NativeSelect,
   Periodo,
-} from '@/features/rrhh/manager/ui';
+} from '@/features/movilidad/manager/ui';
 import {
   PageLayout,
   PageLayoutContent,
@@ -28,28 +28,28 @@ import {
 } from '@/layout/manager/page-layout';
 
 /** Who covers whose authority and for how long (vacations, trips…) */
-export const PageRrhhDelegaciones = () => {
-  const { t } = useTranslation(['rrhh']);
+export const PageMovilidadDelegaciones = () => {
+  const { t } = useTranslation(['movilidad']);
   const queryClient = useQueryClient();
   const [todas, setTodas] = useState(false);
   const fecha = hoyIso();
   const lista = useQuery(
-    orpc.rrhh.delegaciones.queryOptions({ input: { fecha, todas } })
+    orpc.movilidad.delegaciones.queryOptions({ input: { fecha, todas } })
   );
   const onError = (error: Error) =>
     toast.error(
       error instanceof ORPCError && error.message
         ? error.message
-        : t('rrhh:delegaciones.error')
+        : t('movilidad:delegaciones.error')
     );
   const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: orpc.rrhh.key() });
+    queryClient.invalidateQueries({ queryKey: orpc.movilidad.key() });
 
   const cerrar = useMutation(
-    orpc.rrhh.cerrarDelegacion.mutationOptions({
+    orpc.movilidad.cerrarDelegacion.mutationOptions({
       onSuccess: async () => {
         await refresh();
-        toast.success(t('rrhh:delegaciones.ended'));
+        toast.success(t('movilidad:delegaciones.ended'));
       },
       onError,
     })
@@ -59,7 +59,7 @@ export const PageRrhhDelegaciones = () => {
     <PageLayout>
       <PageLayoutTopBar>
         <PageLayoutTopBarTitle>
-          {t('rrhh:delegaciones.title')}
+          {t('movilidad:delegaciones.title')}
         </PageLayoutTopBarTitle>
         <label className="flex items-center gap-1 text-sm">
           <input
@@ -67,7 +67,7 @@ export const PageRrhhDelegaciones = () => {
             checked={todas}
             onChange={(event) => setTodas(event.target.checked)}
           />
-          {t('rrhh:delegaciones.showAll')}
+          {t('movilidad:delegaciones.showAll')}
         </label>
       </PageLayoutTopBar>
       <PageLayoutContent containerClassName="py-4">
@@ -80,7 +80,7 @@ export const PageRrhhDelegaciones = () => {
               <Estado loading={lista.isPending} error={lista.isError} />
               {lista.data?.length === 0 && (
                 <p className="text-sm text-muted-foreground">
-                  {t('rrhh:common.empty')}
+                  {t('movilidad:common.empty')}
                 </p>
               )}
               <ul className="flex flex-col divide-y text-sm">
@@ -90,7 +90,7 @@ export const PageRrhhDelegaciones = () => {
                     className="flex flex-wrap items-center gap-2 py-2"
                   >
                     <Link
-                      to="/manager/rrhh/personal/$id"
+                      to="/manager/movilidad/personal/$id"
                       params={{ id: d.delegante.id }}
                       className="font-medium underline"
                     >
@@ -98,7 +98,7 @@ export const PageRrhhDelegaciones = () => {
                     </Link>
                     →
                     <Link
-                      to="/manager/rrhh/personal/$id"
+                      to="/manager/movilidad/personal/$id"
                       params={{ id: d.delegado.id }}
                       className="underline"
                     >
@@ -111,8 +111,8 @@ export const PageRrhhDelegaciones = () => {
                     </span>
                     <Badge variant={d.vigente ? 'default' : 'secondary'}>
                       {d.vigente
-                        ? t('rrhh:delegaciones.active')
-                        : t('rrhh:delegaciones.finished')}
+                        ? t('movilidad:delegaciones.active')
+                        : t('movilidad:delegaciones.finished')}
                     </Badge>
                     {d.vigente && (
                       <WithPermissions
@@ -129,7 +129,7 @@ export const PageRrhhDelegaciones = () => {
                             cerrar.mutate({ id: d.id, hasta: fecha })
                           }
                         >
-                          {t('rrhh:delegaciones.end')}
+                          {t('movilidad:delegaciones.end')}
                         </Button>
                       </WithPermissions>
                     )}
@@ -148,9 +148,9 @@ const NuevaDelegacion = (props: {
   onSaved: () => Promise<unknown>;
   onError: (error: Error) => void;
 }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['movilidad']);
   const personas = useQuery(
-    orpc.rrhh.personas.queryOptions({ input: { soloVigentes: true } })
+    orpc.movilidad.personas.queryOptions({ input: { soloVigentes: true } })
   );
   const [delegante, setDelegante] = useState('');
   const [delegado, setDelegado] = useState('');
@@ -159,10 +159,10 @@ const NuevaDelegacion = (props: {
   const [motivo, setMotivo] = useState('');
   const [documento, setDocumento] = useState('');
   const crear = useMutation(
-    orpc.rrhh.crearDelegacion.mutationOptions({
+    orpc.movilidad.crearDelegacion.mutationOptions({
       onSuccess: async () => {
         await props.onSaved();
-        toast.success(t('rrhh:delegaciones.created'));
+        toast.success(t('movilidad:delegaciones.created'));
         setDelegante('');
         setDelegado('');
         setHasta('');
@@ -177,7 +177,7 @@ const NuevaDelegacion = (props: {
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
-      <option value="">{t('rrhh:delegaciones.choosePerson')}</option>
+      <option value="">{t('movilidad:delegaciones.choosePerson')}</option>
       {personas.data?.map((p) => (
         <option key={p.id} value={p.id}>
           {p.nombre}
@@ -192,16 +192,16 @@ const NuevaDelegacion = (props: {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('rrhh:delegaciones.new')}</CardTitle>
+        <CardTitle>{t('movilidad:delegaciones.new')}</CardTitle>
       </CardHeader>
       <CardContent className="grid gap-3 sm:grid-cols-2">
-        <Field label={t('rrhh:delegaciones.delegator')}>
+        <Field label={t('movilidad:delegaciones.delegator')}>
           {selectPersona(delegante, setDelegante)}
         </Field>
-        <Field label={t('rrhh:delegaciones.delegate')}>
+        <Field label={t('movilidad:delegaciones.delegate')}>
           {selectPersona(delegado, setDelegado)}
         </Field>
-        <Field label={t('rrhh:common.from')}>
+        <Field label={t('movilidad:common.from')}>
           <Input
             type="date"
             size="sm"
@@ -209,7 +209,7 @@ const NuevaDelegacion = (props: {
             onChange={(e) => setDesde(e.target.value)}
           />
         </Field>
-        <Field label={t('rrhh:common.to')}>
+        <Field label={t('movilidad:common.to')}>
           <Input
             type="date"
             size="sm"
@@ -217,14 +217,14 @@ const NuevaDelegacion = (props: {
             onChange={(e) => setHasta(e.target.value)}
           />
         </Field>
-        <Field label={t('rrhh:delegaciones.reason')}>
+        <Field label={t('movilidad:delegaciones.reason')}>
           <Input
             size="sm"
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
           />
         </Field>
-        <Field label={t('rrhh:delegaciones.document')}>
+        <Field label={t('movilidad:delegaciones.document')}>
           <Input
             size="sm"
             value={documento}
@@ -246,7 +246,7 @@ const NuevaDelegacion = (props: {
               })
             }
           >
-            {t('rrhh:common.save')}
+            {t('movilidad:common.save')}
           </Button>
         </div>
       </CardContent>

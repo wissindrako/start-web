@@ -25,11 +25,11 @@ export const Periodo = (props: {
   desde: Date | string;
   hasta: Date | string | null;
 }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['movilidad']);
   return (
     <span className="tabular-nums">
       {fmt(props.desde)} –{' '}
-      {props.hasta ? fmt(props.hasta) : t('rrhh:common.open')}
+      {props.hasta ? fmt(props.hasta) : t('movilidad:common.open')}
     </span>
   );
 };
@@ -39,12 +39,12 @@ export const FechaInput = (props: {
   onChange: (value: string) => void;
   className?: string;
 }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['movilidad']);
   return (
     <Input
       type="date"
       size="sm"
-      aria-label={t('rrhh:common.date')}
+      aria-label={t('movilidad:common.date')}
       value={props.value}
       onChange={(event) => props.onChange(event.target.value || hoyIso())}
       className={cn('w-40', props.className)}
@@ -81,16 +81,18 @@ export const Field = (props: {
 );
 
 export const Estado = (props: { loading: boolean; error: boolean }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['movilidad']);
   if (props.loading)
     return (
       <p className="p-4 text-sm text-muted-foreground">
-        {t('rrhh:common.loading')}
+        {t('movilidad:common.loading')}
       </p>
     );
   if (props.error)
     return (
-      <p className="p-4 text-sm text-negative-600">{t('rrhh:common.error')}</p>
+      <p className="p-4 text-sm text-negative-600">
+        {t('movilidad:common.error')}
+      </p>
     );
   return null;
 };

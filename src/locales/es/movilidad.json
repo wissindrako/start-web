@@ -62,11 +62,6 @@
     "COMISION": "Comisión",
     "SUPLENCIA": "Suplencia"
   },
-  "nivel": {
-    "DIRECCION": "Dirección",
-    "UNIDAD": "Unidad",
-    "AREA": "Área"
-  },
   "personal": {
     "title": "Personal",
     "count_one": "{{count}} persona",
@@ -112,11 +107,6 @@
     "choosePost": "Elegir puesto",
     "saved": "Movimiento registrado",
     "error": "No se pudo registrar el movimiento"
-  },
-  "organigrama": {
-    "title": "Organigrama",
-    "help": "Quién ejerce cada jefatura, cuántas personas y puestos tiene cada dependencia en la fecha elegida.",
-    "seePosts": "Ver puestos"
   },
   "puestos": {
     "title": "Puestos",

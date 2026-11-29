@@ -22,7 +22,7 @@ import {
   hoyIso,
   NativeSelect,
   Periodo,
-} from '@/features/rrhh/manager/ui';
+} from '@/features/movilidad/manager/ui';
 
 type Tipo = 'TITULAR' | 'INTERINO' | 'ROTACION' | 'COMISION' | 'SUPLENCIA';
 const TIPOS: Tipo[] = [
@@ -63,9 +63,9 @@ export const FormMovimiento = (props: {
   vigentes: Vigente[];
   onClose: () => void;
 }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['movilidad']);
   const queryClient = useQueryClient();
-  const opciones = useQuery(orpc.rrhh.opciones.queryOptions());
+  const opciones = useQuery(orpc.movilidad.opciones.queryOptions());
 
   const [tipoMovimiento, setTipoMovimiento] = useState('DESIGNACION');
   const [fecha, setFecha] = useState(hoyIso);
@@ -85,17 +85,17 @@ export const FormMovimiento = (props: {
   };
 
   const guardar = useMutation(
-    orpc.rrhh.registrarMovimiento.mutationOptions({
+    orpc.movilidad.registrarMovimiento.mutationOptions({
       onSuccess: async () => {
-        await queryClient.invalidateQueries({ queryKey: orpc.rrhh.key() });
-        toast.success(t('rrhh:movimiento.saved'));
+        await queryClient.invalidateQueries({ queryKey: orpc.movilidad.key() });
+        toast.success(t('movilidad:movimiento.saved'));
         props.onClose();
       },
       onError: (error) =>
         toast.error(
           error instanceof ORPCError && error.message
             ? error.message
-            : t('rrhh:movimiento.error')
+            : t('movilidad:movimiento.error')
         ),
     })
   );
@@ -107,12 +107,12 @@ export const FormMovimiento = (props: {
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
-            {t('rrhh:movimiento.title')} · {props.persona.nombre}
+            {t('movilidad:movimiento.title')} · {props.persona.nombre}
           </DialogTitle>
         </DialogHeader>
         <DialogBody className="-mx-1 flex max-h-[65vh] flex-col gap-4 overflow-y-auto px-1">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={t('rrhh:movimiento.type')}>
+            <Field label={t('movilidad:movimiento.type')}>
               <NativeSelect
                 value={tipoMovimiento}
                 onChange={(event) => elegirTipo(event.target.value)}
@@ -125,8 +125,8 @@ export const FormMovimiento = (props: {
               </NativeSelect>
             </Field>
             <Field
-              label={t('rrhh:movimiento.effective')}
-              help={t('rrhh:movimiento.effectiveHelp')}
+              label={t('movilidad:movimiento.effective')}
+              help={t('movilidad:movimiento.effectiveHelp')}
             >
               <Input
                 type="date"
@@ -136,7 +136,7 @@ export const FormMovimiento = (props: {
               />
             </Field>
           </div>
-          <Field label={t('rrhh:movimiento.document')}>
+          <Field label={t('movilidad:movimiento.document')}>
             <Input
               size="sm"
               value={documento}
@@ -146,14 +146,14 @@ export const FormMovimiento = (props: {
 
           <fieldset className="flex flex-col gap-1 text-sm">
             <legend className="font-medium">
-              {t('rrhh:movimiento.closes')}
+              {t('movilidad:movimiento.closes')}
             </legend>
             <span className="text-xs text-muted-foreground">
-              {t('rrhh:movimiento.closesHelp')}
+              {t('movilidad:movimiento.closesHelp')}
             </span>
             {props.vigentes.length === 0 && (
               <span className="text-muted-foreground">
-                {t('rrhh:movimiento.nothingToClose')}
+                {t('movilidad:movimiento.nothingToClose')}
               </span>
             )}
             {props.vigentes.map((v) => (
@@ -172,7 +172,7 @@ export const FormMovimiento = (props: {
                 />
                 <span>
                   {v.puesto.denominacion} ({v.puesto.codigo}) ·{' '}
-                  {t(`rrhh:tipo.${v.tipo}`)} ·{' '}
+                  {t(`movilidad:tipo.${v.tipo}`)} ·{' '}
                   <Periodo desde={v.desde} hasta={v.hasta} />
                 </span>
               </label>
@@ -181,16 +181,16 @@ export const FormMovimiento = (props: {
 
           <fieldset className="flex flex-col gap-2 text-sm">
             <legend className="font-medium">
-              {t('rrhh:movimiento.opens')}
+              {t('movilidad:movimiento.opens')}
             </legend>
             <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
               <NativeSelect
-                aria-label={t('rrhh:common.post')}
+                aria-label={t('movilidad:common.post')}
                 value={puestoId}
                 disabled={!abre}
                 onChange={(event) => setPuestoId(event.target.value)}
               >
-                <option value="">{t('rrhh:movimiento.choosePost')}</option>
+                <option value="">{t('movilidad:movimiento.choosePost')}</option>
                 {opciones.data?.puestos.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.codigo} · {p.denominacion} · {p.dependencia}
@@ -198,7 +198,7 @@ export const FormMovimiento = (props: {
                 ))}
               </NativeSelect>
               <NativeSelect
-                aria-label={t('rrhh:movimiento.opensType')}
+                aria-label={t('movilidad:movimiento.opensType')}
                 value={abre ?? ''}
                 onChange={(event) =>
                   setAbre((event.target.value || null) as Tipo | null)
@@ -207,13 +207,13 @@ export const FormMovimiento = (props: {
                 <option value="">—</option>
                 {TIPOS.map((tipo) => (
                   <option key={tipo} value={tipo}>
-                    {t(`rrhh:tipo.${tipo}`)}
+                    {t(`movilidad:tipo.${tipo}`)}
                   </option>
                 ))}
               </NativeSelect>
             </div>
             {abre && (
-              <Field label={t('rrhh:movimiento.opensTo')}>
+              <Field label={t('movilidad:movimiento.opensTo')}>
                 <Input
                   type="date"
                   size="sm"
@@ -225,7 +225,7 @@ export const FormMovimiento = (props: {
             )}
           </fieldset>
 
-          <Field label={t('rrhh:movimiento.notes')}>
+          <Field label={t('movilidad:movimiento.notes')}>
             <Input
               size="sm"
               value={observaciones}
@@ -235,7 +235,7 @@ export const FormMovimiento = (props: {
         </DialogBody>
         <DialogFooter>
           <Button variant="secondary" onClick={props.onClose}>
-            {t('rrhh:common.cancel')}
+            {t('movilidad:common.cancel')}
           </Button>
           <Button
             disabled={!valid}
@@ -255,7 +255,7 @@ export const FormMovimiento = (props: {
               })
             }
           >
-            {t('rrhh:common.save')}
+            {t('movilidad:common.save')}
           </Button>
         </DialogFooter>
       </DialogContent>

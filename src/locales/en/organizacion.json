@@ -1,0 +1,46 @@
+{
+  "organigrama": {
+    "title": "Organic structure",
+    "help": "Who heads each dependency, and how many people and posts it has on the chosen date.",
+    "seePosts": "See posts"
+  },
+  "nivel": {
+    "DIRECCION": "Directorate",
+    "UNIDAD": "Unit",
+    "AREA": "Area"
+  },
+  "tipo": {
+    "TITULAR": "Holder",
+    "INTERINO": "Interim",
+    "ROTACION": "Rotation",
+    "COMISION": "Commission",
+    "SUPLENCIA": "Cover"
+  },
+  "common": {
+    "date": "Date",
+    "today": "Today",
+    "asOf": "As of {{date}}",
+    "search": "Search by name or ID",
+    "allDependencies": "All dependencies",
+    "dependency": "Dependency",
+    "post": "Post",
+    "from": "From",
+    "to": "To",
+    "open": "ongoing",
+    "none": "—",
+    "save": "Save",
+    "cancel": "Cancel",
+    "head": "Head",
+    "vacant": "Vacant",
+    "people": "people",
+    "posts": "posts",
+    "vacancies": "vacant",
+    "headless": "No head",
+    "byDelegation": "by delegation",
+    "account": "Account",
+    "noAccount": "No account",
+    "loading": "Loading…",
+    "empty": "No results",
+    "error": "Could not load"
+  }
+}

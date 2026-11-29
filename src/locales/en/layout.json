@@ -12,11 +12,12 @@
     "account": "Account",
     "openApp": "Open App",
     "apiDocumentation": "API Documentation",
-    "rrhh": "Human resources",
-    "rrhhImportar": "Import spreadsheet",
-    "rrhhPersonal": "Staff",
-    "rrhhOrganigrama": "Org chart",
-    "rrhhPuestos": "Posts",
-    "rrhhDelegaciones": "Delegations"
+    "organizacion": "Organization",
+    "estructuraOrganica": "Organic structure",
+    "movilidad": "Staff mobility",
+    "movilidadPersonal": "Staff",
+    "movilidadPuestos": "Posts",
+    "movilidadDelegaciones": "Delegations",
+    "movilidadImportar": "Import spreadsheet"
   }
 }

@@ -6,7 +6,7 @@ import { orpc } from '@/lib/orpc/client';
 
 import { Badge } from '@/components/ui/badge';
 
-import { Estado, FechaInput, hoyIso } from '@/features/rrhh/manager/ui';
+import { Estado, FechaInput, hoyIso } from '@/features/movilidad/manager/ui';
 import {
   PageLayout,
   PageLayoutContent,
@@ -33,16 +33,16 @@ type Nodo = {
 };
 
 /**
- * The org chart on a date (today by default): each dependency with who
- * exercises its head, and its people, posts and vacancies. Choosing another
- * date answers "how was it then".
+ * The organic structure (SOA) on a date (today by default): each dependency
+ * with who exercises its head, and its people, posts and vacancies. Choosing
+ * another date answers "how was it then".
  */
-export const PageRrhhOrganigrama = (props: { fecha?: string }) => {
-  const { t } = useTranslation(['rrhh']);
+export const PageOrganizacionEstructura = (props: { fecha?: string }) => {
+  const { t } = useTranslation(['organizacion']);
   const router = useRouter();
   const fecha = props.fecha ?? hoyIso();
   const query = useQuery(
-    orpc.rrhh.organigrama.queryOptions({ input: { fecha } })
+    orpc.organizacion.organigrama.queryOptions({ input: { fecha } })
   );
 
   const nodos = query.data ?? [];
@@ -54,7 +54,7 @@ export const PageRrhhOrganigrama = (props: { fecha?: string }) => {
     <PageLayout>
       <PageLayoutTopBar>
         <PageLayoutTopBarTitle>
-          {t('rrhh:organigrama.title')}
+          {t('organizacion:organigrama.title')}
         </PageLayoutTopBarTitle>
         <FechaInput
           value={fecha}
@@ -69,7 +69,7 @@ export const PageRrhhOrganigrama = (props: { fecha?: string }) => {
       </PageLayoutTopBar>
       <PageLayoutContent containerClassName="py-4">
         <p className="mb-3 text-sm text-muted-foreground">
-          {t('rrhh:organigrama.help')}
+          {t('organizacion:organigrama.help')}
         </p>
         <Estado loading={query.isPending} error={query.isError} />
         <ul className="flex flex-col gap-2">
@@ -84,7 +84,7 @@ export const PageRrhhOrganigrama = (props: { fecha?: string }) => {
 
 /** One dependency and, nested under it, the ones that depend on it */
 const Rama = (props: { nodo: Nodo; nodos: Nodo[]; fecha: string }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['organizacion']);
   const { nodo, fecha } = props;
   const hijas = props.nodos.filter((n) => n.padreId === nodo.id);
   return (
@@ -94,11 +94,13 @@ const Rama = (props: { nodo: Nodo; nodos: Nodo[]; fecha: string }) => {
         {nodo.sigla && (
           <span className="text-muted-foreground">({nodo.sigla})</span>
         )}
-        <Badge variant="secondary">{t(`rrhh:nivel.${nodo.nivel}`)}</Badge>
+        <Badge variant="secondary">
+          {t(`organizacion:nivel.${nodo.nivel}`)}
+        </Badge>
         <span className="basis-full text-xs">
           {nodo.jefe ? (
             <Link
-              to="/manager/rrhh/personal/$id"
+              to="/manager/movilidad/personal/$id"
               params={{ id: nodo.jefe.id }}
               search={{ fecha }}
               className="underline"
@@ -107,26 +109,28 @@ const Rama = (props: { nodo: Nodo; nodos: Nodo[]; fecha: string }) => {
             </Link>
           ) : (
             <span className="font-medium text-warning-600">
-              {t('rrhh:common.headless')}
+              {t('organizacion:common.headless')}
             </span>
           )}
           {nodo.jefe && nodo.jefe.tipo !== 'TITULAR' && (
-            <> · {t(`rrhh:tipo.${nodo.jefe.tipo}`)}</>
+            <> · {t(`organizacion:tipo.${nodo.jefe.tipo}`)}</>
           )}
-          {nodo.jefe?.porDelegacion && <> · {t('rrhh:common.byDelegation')}</>}
+          {nodo.jefe?.porDelegacion && (
+            <> · {t('organizacion:common.byDelegation')}</>
+          )}
         </span>
         <span className="text-xs text-muted-foreground">
-          {nodo.personas} {t('rrhh:common.people')} · {nodo.puestos}{' '}
-          {t('rrhh:common.posts')}
+          {nodo.personas} {t('organizacion:common.people')} · {nodo.puestos}{' '}
+          {t('organizacion:common.posts')}
           {nodo.vacantes > 0 &&
-            ` · ${nodo.vacantes} ${t('rrhh:common.vacancies')}`}
+            ` · ${nodo.vacantes} ${t('organizacion:common.vacancies')}`}
           {' · '}
           <Link
-            to="/manager/rrhh/puestos"
+            to="/manager/movilidad/puestos"
             search={{ dependenciaId: nodo.id, fecha }}
             className="underline"
           >
-            {t('rrhh:organigrama.seePosts')}
+            {t('organizacion:organigrama.seePosts')}
           </Link>
         </span>
       </div>

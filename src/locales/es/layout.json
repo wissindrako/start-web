@@ -12,11 +12,12 @@
     "account": "Cuenta",
     "openApp": "Abrir App",
     "apiDocumentation": "Documentación API",
-    "rrhh": "Recursos humanos",
-    "rrhhImportar": "Importar planilla",
-    "rrhhPersonal": "Personal",
-    "rrhhOrganigrama": "Organigrama",
-    "rrhhPuestos": "Puestos",
-    "rrhhDelegaciones": "Delegaciones"
+    "organizacion": "Organización",
+    "estructuraOrganica": "Estructura orgánica",
+    "movilidad": "Movilidad funcionaria",
+    "movilidadPersonal": "Personal",
+    "movilidadPuestos": "Puestos",
+    "movilidadDelegaciones": "Delegaciones",
+    "movilidadImportar": "Importar planilla"
   }
 }

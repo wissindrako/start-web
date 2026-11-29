@@ -5,9 +5,9 @@ import { z } from 'zod';
 import { PageError } from '@/components/errors/page-error';
 
 import { WithPermissions } from '@/features/auth/with-permission';
-import { PageRrhhPuestos } from '@/features/rrhh/manager/page-rrhh-puestos';
+import { PageMovilidadPuestos } from '@/features/movilidad/manager/page-movilidad-puestos';
 
-export const Route = createFileRoute('/manager/rrhh/puestos/')({
+export const Route = createFileRoute('/manager/movilidad/puestos/')({
   component: RouteComponent,
   validateSearch: zodValidator(
     z.object({
@@ -22,10 +22,10 @@ function RouteComponent() {
   const search = Route.useSearch();
   return (
     <WithPermissions
-      permissions={[{ organizacion: ['read'] }]}
+      permissions={[{ movilidad: ['read'] }]}
       fallback={<PageError type="403" />}
     >
-      <PageRrhhPuestos search={search} />
+      <PageMovilidadPuestos search={search} />
     </WithPermissions>
   );
 }

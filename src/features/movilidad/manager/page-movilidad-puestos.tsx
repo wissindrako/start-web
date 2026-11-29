@@ -20,7 +20,7 @@ import {
   hoyIso,
   NativeSelect,
   Periodo,
-} from '@/features/rrhh/manager/ui';
+} from '@/features/movilidad/manager/ui';
 import {
   PageLayout,
   PageLayoutContent,
@@ -35,8 +35,8 @@ export type PuestosSearch = {
 };
 
 /** Posts of the structure with who holds them on a date, or vacant */
-export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
-  const { t } = useTranslation(['rrhh']);
+export const PageMovilidadPuestos = (props: { search: PuestosSearch }) => {
+  const { t } = useTranslation(['movilidad']);
   const router = useRouter();
   const fecha = props.search.fecha ?? hoyIso();
   const set = (patch: Partial<PuestosSearch>) =>
@@ -45,9 +45,9 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
       search: (prev) => ({ ...prev, ...patch }),
       replace: true,
     });
-  const opciones = useQuery(orpc.rrhh.opciones.queryOptions());
+  const opciones = useQuery(orpc.movilidad.opciones.queryOptions());
   const puestos = useQuery(
-    orpc.rrhh.puestos.queryOptions({
+    orpc.movilidad.puestos.queryOptions({
       input: {
         dependenciaId: props.search.dependenciaId,
         fecha,
@@ -59,17 +59,19 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
   return (
     <PageLayout>
       <PageLayoutTopBar>
-        <PageLayoutTopBarTitle>{t('rrhh:puestos.title')}</PageLayoutTopBarTitle>
+        <PageLayoutTopBarTitle>
+          {t('movilidad:puestos.title')}
+        </PageLayoutTopBarTitle>
         <FechaInput value={fecha} onChange={(value) => set({ fecha: value })} />
         <NativeSelect
           className="max-w-2xs"
-          aria-label={t('rrhh:common.dependency')}
+          aria-label={t('movilidad:common.dependency')}
           value={props.search.dependenciaId ?? ''}
           onChange={(event) =>
             set({ dependenciaId: event.target.value || undefined })
           }
         >
-          <option value="">{t('rrhh:common.allDependencies')}</option>
+          <option value="">{t('movilidad:common.allDependencies')}</option>
           {opciones.data?.dependencias.map((d) => (
             <option key={d.id} value={d.id}>
               {d.nombre}
@@ -84,7 +86,7 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
               set({ vacantes: event.target.checked || undefined })
             }
           />
-          {t('rrhh:puestos.onlyVacant')}
+          {t('movilidad:puestos.onlyVacant')}
         </label>
       </PageLayoutTopBar>
       <PageLayoutContent className="pb-20">
@@ -92,7 +94,7 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
         {puestos.data && (
           <DataList>
             <DataListRowResults>
-              {t('rrhh:puestos.count', { count: puestos.data.length })}
+              {t('movilidad:puestos.count', { count: puestos.data.length })}
             </DataListRowResults>
             {puestos.data.length === 0 && <DataListEmptyState />}
             {puestos.data.map((p) => (
@@ -107,7 +109,7 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
                     {p.denominacion}
                     {p.esJefatura && (
                       <Badge className="ms-1 text-xs">
-                        {t('rrhh:common.head')}
+                        {t('movilidad:common.head')}
                       </Badge>
                     )}
                   </DataListText>
@@ -117,12 +119,14 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
                 </DataListCell>
                 <DataListCell>
                   {p.ocupantes.length === 0 ? (
-                    <Badge variant="secondary">{t('rrhh:common.vacant')}</Badge>
+                    <Badge variant="secondary">
+                      {t('movilidad:common.vacant')}
+                    </Badge>
                   ) : (
                     p.ocupantes.map((o) => (
                       <DataListText key={o.personaId} className="text-sm">
                         <Link
-                          to="/manager/rrhh/personal/$id"
+                          to="/manager/movilidad/personal/$id"
                           params={{ id: o.personaId }}
                           search={{ fecha }}
                           className="underline"
@@ -130,7 +134,7 @@ export const PageRrhhPuestos = (props: { search: PuestosSearch }) => {
                           {o.nombre}
                         </Link>
                         {o.tipo !== 'TITULAR' && (
-                          <> · {t(`rrhh:tipo.${o.tipo}`)}</>
+                          <> · {t(`movilidad:tipo.${o.tipo}`)}</>
                         )}
                         {o.hasta && (
                           <span className="text-xs text-muted-foreground">

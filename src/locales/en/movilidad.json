@@ -62,11 +62,6 @@
     "COMISION": "Commission",
     "SUPLENCIA": "Cover"
   },
-  "nivel": {
-    "DIRECCION": "Directorate",
-    "UNIDAD": "Unit",
-    "AREA": "Area"
-  },
   "personal": {
     "title": "Staff",
     "count_one": "{{count}} person",
@@ -112,11 +107,6 @@
     "choosePost": "Choose post",
     "saved": "Movement registered",
     "error": "The movement could not be registered"
-  },
-  "organigrama": {
-    "title": "Org chart",
-    "help": "Who heads each dependency, and how many people and posts it has on the chosen date.",
-    "seePosts": "See posts"
   },
   "puestos": {
     "title": "Posts",

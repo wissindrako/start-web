@@ -1,0 +1,46 @@
+{
+  "organigrama": {
+    "title": "Estructura orgánica",
+    "help": "Quién ejerce cada jefatura, cuántas personas y puestos tiene cada dependencia en la fecha elegida.",
+    "seePosts": "Ver puestos"
+  },
+  "nivel": {
+    "DIRECCION": "Dirección",
+    "UNIDAD": "Unidad",
+    "AREA": "Área"
+  },
+  "tipo": {
+    "TITULAR": "Titular",
+    "INTERINO": "Interino",
+    "ROTACION": "Rotación",
+    "COMISION": "Comisión",
+    "SUPLENCIA": "Suplencia"
+  },
+  "common": {
+    "date": "Fecha",
+    "today": "Hoy",
+    "asOf": "Al {{date}}",
+    "search": "Buscar por nombre o C.I.",
+    "allDependencies": "Todas las dependencias",
+    "dependency": "Dependencia",
+    "post": "Puesto",
+    "from": "Desde",
+    "to": "Hasta",
+    "open": "vigente",
+    "none": "—",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "head": "Jefatura",
+    "vacant": "Vacante",
+    "people": "personas",
+    "posts": "puestos",
+    "vacancies": "vacantes",
+    "headless": "Acéfala",
+    "byDelegation": "por delegación",
+    "account": "Cuenta",
+    "noAccount": "Sin cuenta",
+    "loading": "Cargando…",
+    "empty": "Sin resultados",
+    "error": "No se pudo cargar"
+  }
+}

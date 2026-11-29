@@ -1,8 +1,8 @@
 /**
  * Reads and checks RR.HH.'s spreadsheet (one sheet per table, linked by keys:
  * dependency code, post code and C.I.). Pure: it never touches the database;
- * src/server/rrhh/importar.ts compares the result with it and saves it.
- * Format: docs/rrhh.md ("Planilla").
+ * src/server/movilidad/importar.ts compares the result with it and saves it.
+ * Format: docs/movilidad.md ("Planilla").
  */
 import ExcelJS from 'exceljs';
 

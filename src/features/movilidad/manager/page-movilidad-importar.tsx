@@ -16,7 +16,7 @@ import {
   PageLayoutTopBarTitle,
 } from '@/layout/manager/page-layout';
 
-type Result = Awaited<ReturnType<typeof orpc.rrhh.importar.call>>;
+type Result = Awaited<ReturnType<typeof orpc.movilidad.importar.call>>;
 
 const SHEETS = [
   'dependencias',
@@ -30,19 +30,19 @@ const SHEETS = [
  * RR.HH.'s spreadsheet: choose the file, check it (nothing is saved) and,
  * if there are no errors, import it. Same logic as pnpm rrhh:importar.
  */
-export const PageRrhhImportar = () => {
-  const { t } = useTranslation(['rrhh']);
+export const PageMovilidadImportar = () => {
+  const { t } = useTranslation(['movilidad']);
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
   const run = useMutation(
-    orpc.rrhh.importar.mutationOptions({
+    orpc.movilidad.importar.mutationOptions({
       onSuccess: (data) => {
         setResult(data);
-        if (data.aplicado) toast.success(t('rrhh:importar.imported'));
+        if (data.aplicado) toast.success(t('movilidad:importar.imported'));
       },
-      onError: () => toast.error(t('rrhh:importar.error')),
+      onError: () => toast.error(t('movilidad:importar.error')),
     })
   );
 
@@ -56,18 +56,18 @@ export const PageRrhhImportar = () => {
     <PageLayout>
       <PageLayoutTopBar>
         <PageLayoutTopBarTitle>
-          {t('rrhh:importar.title')}
+          {t('movilidad:importar.title')}
         </PageLayoutTopBarTitle>
       </PageLayoutTopBar>
       <PageLayoutContent containerClassName="py-4">
         <div className="flex flex-col gap-4">
           <Card>
             <CardHeader>
-              <CardTitle>{t('rrhh:importar.fileTitle')}</CardTitle>
+              <CardTitle>{t('movilidad:importar.fileTitle')}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
               <p className="text-sm text-muted-foreground">
-                {t('rrhh:importar.help')}
+                {t('movilidad:importar.help')}
               </p>
               <input
                 ref={inputRef}
@@ -86,7 +86,7 @@ export const PageRrhhImportar = () => {
                   onClick={() => inputRef.current?.click()}
                 >
                   <FileSpreadsheetIcon />
-                  {file ? file.name : t('rrhh:importar.choose')}
+                  {file ? file.name : t('movilidad:importar.choose')}
                 </Button>
                 <Button
                   type="button"
@@ -94,7 +94,7 @@ export const PageRrhhImportar = () => {
                   loading={run.isPending && !run.variables?.aplicar}
                   onClick={() => check(false)}
                 >
-                  {t('rrhh:importar.check')}
+                  {t('movilidad:importar.check')}
                 </Button>
                 <Button
                   type="button"
@@ -103,7 +103,7 @@ export const PageRrhhImportar = () => {
                   onClick={() => check(true)}
                 >
                   <UploadIcon />
-                  {t('rrhh:importar.apply')}
+                  {t('movilidad:importar.apply')}
                 </Button>
               </div>
             </CardContent>
@@ -114,8 +114,8 @@ export const PageRrhhImportar = () => {
               <CardHeader>
                 <CardTitle>
                   {result.aplicado
-                    ? t('rrhh:importar.doneTitle')
-                    : t('rrhh:importar.previewTitle')}
+                    ? t('movilidad:importar.doneTitle')
+                    : t('movilidad:importar.previewTitle')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
@@ -123,23 +123,25 @@ export const PageRrhhImportar = () => {
                   <thead>
                     <tr className="text-left text-muted-foreground">
                       <th className="py-1 font-medium">
-                        {t('rrhh:importar.sheet')}
+                        {t('movilidad:importar.sheet')}
                       </th>
                       <th className="py-1 text-right font-medium">
-                        {t('rrhh:importar.new')}
+                        {t('movilidad:importar.new')}
                       </th>
                       <th className="py-1 text-right font-medium">
-                        {t('rrhh:importar.changed')}
+                        {t('movilidad:importar.changed')}
                       </th>
                       <th className="py-1 text-right font-medium">
-                        {t('rrhh:importar.same')}
+                        {t('movilidad:importar.same')}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     {SHEETS.map((sheet) => (
                       <tr key={sheet} className="border-t">
-                        <td className="py-1">{t(`rrhh:sheets.${sheet}`)}</td>
+                        <td className="py-1">
+                          {t(`movilidad:sheets.${sheet}`)}
+                        </td>
                         <td className="py-1 text-right tabular-nums">
                           {result.resumen[sheet].nuevas}
                         </td>
@@ -156,7 +158,7 @@ export const PageRrhhImportar = () => {
 
                 {result.errores.length > 0 ? (
                   <Issues
-                    title={t('rrhh:importar.errors', {
+                    title={t('movilidad:importar.errors', {
                       count: result.errores.length,
                     })}
                     issues={result.errores}
@@ -164,12 +166,14 @@ export const PageRrhhImportar = () => {
                   />
                 ) : (
                   !result.aplicado && (
-                    <p className="text-sm">{t('rrhh:importar.readyToApply')}</p>
+                    <p className="text-sm">
+                      {t('movilidad:importar.readyToApply')}
+                    </p>
                   )
                 )}
                 {result.avisos.length > 0 && (
                   <Issues
-                    title={t('rrhh:importar.warnings', {
+                    title={t('movilidad:importar.warnings', {
                       count: result.avisos.length,
                     })}
                     issues={result.avisos}
@@ -190,7 +194,7 @@ const Issues = (props: {
   issues: Result['errores'];
   tone: 'error' | 'warning';
 }) => {
-  const { t } = useTranslation(['rrhh']);
+  const { t } = useTranslation(['movilidad']);
   return (
     <div className="flex flex-col gap-1">
       <p
@@ -209,7 +213,7 @@ const Issues = (props: {
             <span className="text-muted-foreground">
               {issue.hoja}
               {issue.fila > 0 &&
-                ` · ${t('rrhh:importar.row', { row: issue.fila })}`}
+                ` · ${t('movilidad:importar.row', { row: issue.fila })}`}
               {': '}
             </span>
             {issue.mensaje}

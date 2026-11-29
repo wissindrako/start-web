@@ -21,7 +21,7 @@ import {
   hoyIso,
   NativeSelect,
   Periodo,
-} from '@/features/rrhh/manager/ui';
+} from '@/features/movilidad/manager/ui';
 import {
   PageLayout,
   PageLayoutContent,
@@ -37,8 +37,8 @@ export type PersonalSearch = {
 };
 
 /** People with their posts on a date; search by name or C.I. */
-export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
-  const { t } = useTranslation(['rrhh']);
+export const PageMovilidadPersonal = (props: { search: PersonalSearch }) => {
+  const { t } = useTranslation(['movilidad']);
   const router = useRouter();
   const fecha = props.search.fecha ?? hoyIso();
   const set = (patch: Partial<PersonalSearch>) =>
@@ -48,9 +48,9 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
       replace: true,
     });
 
-  const opciones = useQuery(orpc.rrhh.opciones.queryOptions());
+  const opciones = useQuery(orpc.movilidad.opciones.queryOptions());
   const personas = useQuery(
-    orpc.rrhh.personas.queryOptions({
+    orpc.movilidad.personas.queryOptions({
       input: {
         busqueda: props.search.busqueda || undefined,
         dependenciaId: props.search.dependenciaId,
@@ -64,18 +64,18 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
     <PageLayout>
       <PageLayoutTopBar>
         <PageLayoutTopBarTitle>
-          {t('rrhh:personal.title')}
+          {t('movilidad:personal.title')}
         </PageLayoutTopBarTitle>
         <FechaInput value={fecha} onChange={(value) => set({ fecha: value })} />
         <NativeSelect
           className="max-w-2xs"
-          aria-label={t('rrhh:common.dependency')}
+          aria-label={t('movilidad:common.dependency')}
           value={props.search.dependenciaId ?? ''}
           onChange={(event) =>
             set({ dependenciaId: event.target.value || undefined })
           }
         >
-          <option value="">{t('rrhh:common.allDependencies')}</option>
+          <option value="">{t('movilidad:common.allDependencies')}</option>
           {opciones.data?.dependencias.map((d) => (
             <option key={d.id} value={d.id}>
               {d.nombre}
@@ -85,7 +85,7 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
         <SearchInput
           size="sm"
           className="max-w-2xs"
-          placeholder={t('rrhh:common.search')}
+          placeholder={t('movilidad:common.search')}
           value={props.search.busqueda ?? ''}
           onChange={(value) => set({ busqueda: value || undefined })}
         />
@@ -99,13 +99,13 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
               set({ todos: event.target.checked || undefined })
             }
           />
-          {t('rrhh:personal.includeWithout')}
+          {t('movilidad:personal.includeWithout')}
         </label>
         <Estado loading={personas.isPending} error={personas.isError} />
         {personas.data && (
           <DataList>
             <DataListRowResults>
-              {t('rrhh:personal.count', { count: personas.data.length })}
+              {t('movilidad:personal.count', { count: personas.data.length })}
             </DataListRowResults>
             {personas.data.length === 0 && <DataListEmptyState />}
             {personas.data.map((p) => (
@@ -113,7 +113,7 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
                 <DataListCell>
                   <DataListText className="font-medium">
                     <Link
-                      to="/manager/rrhh/personal/$id"
+                      to="/manager/movilidad/personal/$id"
                       params={{ id: p.id }}
                       search={{ fecha }}
                     >
@@ -130,7 +130,7 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
                 <DataListCell className="flex-[2]">
                   {p.asignaciones.length === 0 && (
                     <DataListText className="text-xs text-muted-foreground">
-                      {t('rrhh:personal.noPost')}
+                      {t('movilidad:personal.noPost')}
                     </DataListText>
                   )}
                   {p.asignaciones.map((a) => (
@@ -143,12 +143,12 @@ export const PageRrhhPersonal = (props: { search: PersonalSearch }) => {
                         a.puesto.dependencia.nombre}
                       {a.tipo !== 'TITULAR' && (
                         <Badge variant="secondary" className="ms-1 text-xs">
-                          {t(`rrhh:tipo.${a.tipo}`)}
+                          {t(`movilidad:tipo.${a.tipo}`)}
                         </Badge>
                       )}
                       {a.puesto.esJefatura && (
                         <Badge className="ms-1 text-xs">
-                          {t('rrhh:common.head')}
+                          {t('movilidad:common.head')}
                         </Badge>
                       )}
                       {a.hasta && (

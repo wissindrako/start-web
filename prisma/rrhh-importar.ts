@@ -5,14 +5,14 @@
  *   pnpm rrhh:importar <planilla.xlsx>            shows what would change
  *   pnpm rrhh:importar <planilla.xlsx> --aplicar  saves it (all or nothing)
  *
- * Format: docs/rrhh.md. The spreadsheet has personal data: keep it out of
+ * Format: docs/movilidad.md. The spreadsheet has personal data: keep it out of
  * any repository.
  */
 import { readFileSync } from 'node:fs';
 
 import { db } from '@/server/db';
-import { importarPlanilla } from '@/server/rrhh/importar';
-import { type Issue, leerPlanilla } from '@/server/rrhh/planilla';
+import { importarPlanilla } from '@/server/movilidad/importar';
+import { type Issue, leerPlanilla } from '@/server/movilidad/planilla';
 
 const args = process.argv.slice(2);
 // run-jiti passes this script's own path among the arguments: take the .xlsx

@@ -1,21 +1,20 @@
 import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
-import { protectedProcedure } from '@/server/orpc';
 import {
   dia,
   fichaPersona,
   listarDelegaciones,
   listarPersonas,
   listarPuestos,
-  opciones,
-  organigrama,
+  opcionesMovilidad,
   registrarMovimiento,
-} from '@/server/rrhh/consultas';
-import { importarPlanilla } from '@/server/rrhh/importar';
-import { leerPlanilla } from '@/server/rrhh/planilla';
+} from '@/server/movilidad/consultas';
+import { importarPlanilla } from '@/server/movilidad/importar';
+import { leerPlanilla } from '@/server/movilidad/planilla';
+import { protectedProcedure } from '@/server/orpc';
 
-const tags = ['rrhh'];
+const tags = ['movilidad'];
 
 const zIssue = z.object({
   hoja: z.string(),
@@ -50,7 +49,7 @@ const zTipoAsignacion = z.enum([
   'SUPLENCIA',
 ]);
 
-const reader = (subject: 'persona' | 'organizacion' | 'movilidad') =>
+const reader = (subject: 'persona' | 'movilidad') =>
   protectedProcedure({ permission: { [subject]: ['read'] } });
 const mover = () =>
   protectedProcedure({ permission: { movilidad: ['update'] } });
@@ -58,7 +57,7 @@ const mover = () =>
 export default {
   // People with their posts on a date (today by default)
   personas: reader('persona')
-    .route({ method: 'GET', path: '/rrhh/personas', tags })
+    .route({ method: 'GET', path: '/movilidad/personas', tags })
     .input(
       z.object({
         busqueda: z.string().optional(),
@@ -74,19 +73,14 @@ export default {
   // A person's file: data, account, assignments (history), movements,
   // delegations and immediate superior on the date
   persona: reader('persona')
-    .route({ method: 'GET', path: '/rrhh/personas/{id}', tags })
+    .route({ method: 'GET', path: '/movilidad/personas/{id}', tags })
     .input(z.object({ id: z.string().uuid(), fecha: zFecha }))
     .handler(({ context, input }) =>
       fichaPersona(context.db, input.id, dia(input.fecha))
     ),
 
-  organigrama: reader('organizacion')
-    .route({ method: 'GET', path: '/rrhh/organigrama', tags })
-    .input(z.object({ fecha: zFecha }))
-    .handler(({ context, input }) => organigrama(context.db, dia(input.fecha))),
-
-  puestos: reader('organizacion')
-    .route({ method: 'GET', path: '/rrhh/puestos', tags })
+  puestos: reader('movilidad')
+    .route({ method: 'GET', path: '/movilidad/puestos', tags })
     .input(
       z.object({
         dependenciaId: z.string().optional(),
@@ -99,11 +93,11 @@ export default {
     ),
 
   opciones: reader('movilidad')
-    .route({ method: 'GET', path: '/rrhh/opciones', tags })
-    .handler(({ context }) => opciones(context.db)),
+    .route({ method: 'GET', path: '/movilidad/opciones', tags })
+    .handler(({ context }) => opcionesMovilidad(context.db)),
 
   registrarMovimiento: mover()
-    .route({ method: 'POST', path: '/rrhh/movimientos', tags })
+    .route({ method: 'POST', path: '/movilidad/movimientos', tags })
     .input(
       z.object({
         personaId: z.string().uuid(),
@@ -140,7 +134,7 @@ export default {
     }),
 
   delegaciones: reader('movilidad')
-    .route({ method: 'GET', path: '/rrhh/delegaciones', tags })
+    .route({ method: 'GET', path: '/movilidad/delegaciones', tags })
     .input(z.object({ fecha: zFecha, todas: z.boolean().default(false) }))
     .handler(({ context, input }) =>
       listarDelegaciones(context.db, {
@@ -150,7 +144,7 @@ export default {
     ),
 
   crearDelegacion: mover()
-    .route({ method: 'POST', path: '/rrhh/delegaciones', tags })
+    .route({ method: 'POST', path: '/movilidad/delegaciones', tags })
     .input(
       z.object({
         delegantePersonaId: z.string().uuid(),
@@ -190,7 +184,11 @@ export default {
 
   // Ends a delegation on a day (inclusive); it is never deleted
   cerrarDelegacion: mover()
-    .route({ method: 'POST', path: '/rrhh/delegaciones/{id}/cerrar', tags })
+    .route({
+      method: 'POST',
+      path: '/movilidad/delegaciones/{id}/cerrar',
+      tags,
+    })
     .input(
       z.object({
         id: z.string().uuid(),
@@ -218,7 +216,7 @@ export default {
   // RR.HH.'s spreadsheet: with aplicar = false it only reports what would
   // change; with aplicar = true it saves all or nothing (never with errors)
   importar: importer()
-    .route({ method: 'POST', path: '/rrhh/importar', tags })
+    .route({ method: 'POST', path: '/movilidad/importar', tags })
     .input(
       z.object({
         archivo: z.instanceof(File),
