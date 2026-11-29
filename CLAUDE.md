@@ -80,17 +80,22 @@ drop it if upstream gained an option for this. Never set the variable in a deplo
   - `acceso`: external systems, modules, roles, permissions and assignments;
   - `configuracion`: system, access and mail settings;
   - the template's demo tables (book, author, genre, publisher) go to `demo` or are dropped.
-- **Human resources, new schemas:**
+- **Human resources, new schemas (Ley 1178 systems):**
   - `personal`: the person (stable anchor, like rr-hh's `fun_id`) and their personal data; a person may exist without
     an account, and the account (`identidad.user`) points to the person;
-  - `organizacion`: dependencies (tree DGE → unit → area, with validity) and positions (item or temporary post);
-  - `movilidad`: assignments person ↔ position (titular, interim, rotation, commission; several at once, with dates),
-    movements (HR acts) and delegations; as-of-date functions here, like rr-hh's `movilidad_en_fecha` but returning
-    **every** assignment in force, not one per person;
+  - `organizacion`: only the SOA (Organización Administrativa, R.S. 217055) structure: dependencies (tree DGE → unit →
+    area, with validity) and the organization chart. Posts are **not** here;
+  - `movilidad`: the SAP (Administración de Personal, D.S. 26115): posts (item or temporary post), assignments person ↔
+    position (titular, interim, rotation, commission, cover; several at once, with dates), movements (HR acts) and
+    delegations; as-of-date functions here, like rr-hh's `movilidad_en_fecha` but returning **every** assignment in
+    force, not one per person;
   - `parametrica`: catalogues (bond type, movement type, assignment type).
+  - `poa` is the SPO (Programación de Operaciones): POA operations and tasks; still future, not created.
+  - NB-SOA art. 7 b): the areas and units of the SOA "sirven de base para la programación de puestos", which the SAP
+    does; see `docs/movilidad.md`.
 - SQL functions live in repeatable files `prisma/ddl/R__NN_*.sql` (rr-hh's `ddl/R__*.sql` idea), applied by
   `pnpm db:funciones` (also part of `pnpm db:deploy`). After `prisma migrate dev`, run `pnpm db:funciones` too.
-- **HR schemas, role and spreadsheet import are built** (22/11/2026): see `docs/rrhh.md` (roles `RR.HH.` and
+- **HR schemas, role and spreadsheet import are built** (22/11/2026): see `docs/movilidad.md` (roles `RR.HH.` and
   `RR.HH. (consulta)` via `pnpm db:roles`; import via the screen or `pnpm rrhh:importar`). `personal.persona` is the former `personal_data`
   (Prisma model still `PersonalData`); it may exist without an account.
 - Open-ended dates are `NULL` (or a `daterange`), never rr-hh's `1900-01-01` sentinel.

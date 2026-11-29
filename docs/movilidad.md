@@ -1,8 +1,30 @@
-# Recursos humanos: personas, organigrama y movilidad
+# Movilidad funcionaria: personas, puestos y estructura
 
-Datos de RR.HH. que comparten todos los sistemas de la entidad: quién es cada persona, cómo está organizada la
-entidad y qué puesto ocupó cada quien y cuándo. La estructura toma como modelo `D:\javascript\rr-hh\rrhh-db`
-(sus esquemas y sus funciones por fecha, no sus datos). Decisiones en `CLAUDE.md` → "Decisions (database layout)".
+Datos de RR.HH. que comparten los sistemas de la entidad, ordenados según los sistemas de la Ley 1178. Cada
+esquema guarda lo que le corresponde a su sistema; la estructura no se mezcla con los puestos.
+
+| Sistema (Ley 1178) | Qué guarda | Esquema |
+|---|---|---|
+| Organización Administrativa (SOA, R.S. 217055) | Estructura orgánica funcional: dependencias (unidades, áreas), organigrama | `organizacion` |
+| Programación de Operaciones (SPO) | POA: operaciones y tareas | `poa` (futuro, todavía no existe) |
+| Administración de Personal (SAP, D.S. 26115) | Puestos, personas, asignaciones, movimientos, delegaciones | `personal` y `movilidad` |
+
+Las Normas Básicas del Sistema de Organización Administrativa (R.S. 217055), artículo 7, explican por qué los
+puestos no van en `organizacion` ([texto de la norma](https://usfx.bo/Documentos/PlanEstrategicoInstitucional/NormasBasicasSistemaOrganizacionAdministrativa.pdf)):
+
+> a) El Sistema de Programación de Operaciones considerando el Plan Estratégico Institucional, la misión y los
+> objetivos institucionales, establece los objetivos de gestión, las operaciones y recursos de la entidad, en base
+> a los cuales se identifican las necesidades de organización. El Sistema de Organización Administrativa a su vez,
+> prevé y establece la estructura organizacional para la elaboración y ejecución del Programa de Operaciones Anual.
+>
+> b) El Sistema de Administración de Personal, define, en relación con el Sistema de Organización Administrativa,
+> las normas y procesos de programación de puestos, contratación y asignación de funciones del personal necesario
+> para desarrollar las funciones de las unidades organizacionales. El Sistema de Organización Administrativa a su
+> vez, conforma las áreas y unidades, establece medios e instancias de comunicación y coordinación interna y
+> externa y procesos que sirven de base para la programación de puestos, la contratación y asignación de funciones.
+
+Es decir: el SOA conforma las áreas y unidades; el SAP programa los puestos sobre esa base. Por eso
+`organizacion` guarda solo la estructura y `movilidad` guarda los puestos, las asignaciones y los actos.
 
 ## Esquemas y tablas
 
@@ -10,14 +32,15 @@ entidad y qué puesto ocupó cada quien y cuándo. La estructura toma como model
 |---|---|---|
 | `personal` | `persona` | La persona: nombre, documento, contacto. Es el ancla estable (no cambia aunque cambie de puesto). Puede existir **sin cuenta** (`userId` nulo); al borrar la cuenta, la persona queda |
 | `organizacion` | `dependencia` | Cajas del organigrama: DGE → unidad → área (`nivel`), con `padre_id`, código, sigla y vigencia |
-| `organizacion` | `puesto` | Puesto de la estructura: ítem de planta o puesto eventual (`tipo_vinculo`), número, denominación, dependencia y si es la **jefatura** de esa dependencia |
+| `movilidad` | `puesto` | Puesto del SAP: ítem de planta o puesto eventual (`tipo_vinculo`), código, número, denominación, dependencia y si es la **jefatura** de esa dependencia |
 | `movilidad` | `asignacion` | Persona ↔ puesto por un periodo: **la movilidad**. Tipo: titular, interino, rotación, comisión o suplencia |
 | `movilidad` | `movimiento` | El acto de RR.HH. (memorándum, resolución) que abre o cierra asignaciones |
 | `movilidad` | `delegacion` | Quién cubre la autoridad de otra persona por un periodo (vacación, viaje) |
 | `parametrica` | `tipo_vinculo`, `tipo_movimiento` | Catálogos que RR.HH. puede ampliar (se cargan con valores iniciales) |
 
 `persona` es la antigua `identidad.personal_data`, movida con sus filas; en el código el modelo sigue llamándose
-`PersonalData`.
+`PersonalData`. El puesto estaba antes en `organizacion`; la migración `20261128120000_puesto_a_movilidad` lo movió
+a `movilidad` con sus índices, restricciones y claves foráneas.
 
 ## Reglas
 
@@ -59,20 +82,26 @@ Al cambiar o agregar una función, agregar su caso ahí.
 | Permiso | Para qué |
 |---|---|
 | `persona:read` / `persona:update` | Ver / editar personas |
-| `organizacion:read` / `organizacion:update` | Ver / editar dependencias y puestos |
-| `movilidad:read` / `movilidad:update` | Ver / registrar asignaciones, movimientos y delegaciones |
+| `organizacion:read` / `organizacion:update` | Ver / editar la **estructura orgánica**: dependencias y organigrama (SOA) |
+| `movilidad:read` / `movilidad:update` | Ver / registrar **puestos** (SAP), asignaciones, movimientos y delegaciones |
+
+Los puestos pasaron a `movilidad` porque son del SAP: el listado de puestos pide `movilidad:read` y la pantalla de
+puestos también. La importación de la planilla sigue pidiendo los tres `…:update`, porque crea dependencias, puestos,
+personas y asignaciones.
 
 Roles locales (los crea `pnpm db:roles`, o `pnpm db:seed` en una base nueva):
-- **RR.HH.**: los seis permisos, más entrar al panel. Ve solo la sección "Recursos humanos" (no usuarios, roles ni
-  sistemas). Los roles de los sistemas (p. ej. SIGECON) no los asigna RR.HH.
+- **RR.HH.**: los seis permisos, más entrar al panel. Ve solo las secciones "Organización" y "Movilidad funcionaria"
+  (no usuarios, roles ni sistemas). Conserva `organizacion:update` mientras la estructura llegue por su planilla;
+  más adelante esa parte será de Planificación. Los roles de los sistemas (p. ej. SIGECON) no los asigna RR.HH.
 - **RR.HH. (consulta)**: solo lectura (p. ej. auditoría).
 - **admin**: también los tiene.
 
 ## Importar la planilla
 
-Pantalla **Recursos humanos → Importar planilla** (`/manager/rrhh/importar`, pide los tres `…:update`) o, desde la
-consola, `pnpm rrhh:importar <planilla.xlsx> [--aplicar]`. La misma lógica en los dos (`src/server/rrhh/planilla.ts` lee
-y revisa; `src/server/rrhh/importar.ts` compara con la base y guarda):
+Pantalla **Movilidad funcionaria → Importar planilla** (`/manager/movilidad/importar`, pide los tres `…:update`) o,
+desde la consola, `pnpm rrhh:importar <planilla.xlsx> [--aplicar]`. El nombre del script se conserva porque lo usan
+otros proyectos. La misma lógica en los dos (`src/server/movilidad/planilla.ts` lee y revisa;
+`src/server/movilidad/importar.ts` compara con la base y guarda):
 
 1. **Revisar:** muestra por hoja cuántas filas son nuevas, cambian o quedan iguales, los **errores** fila por fila y los
    avisos. No guarda nada.
@@ -106,24 +135,30 @@ sin dependencia, 2 asignaciones sin fecha de ingreso). Con esos huecos llenados 
 de la base: la segunda importación da todo "iguales"; al 20/11 hay 164 asignaciones vigentes (13 contratos vencieron el
 17–18/11) y todas tienen jefe inmediato salvo la DGE.
 
-## Pantallas (Recursos humanos)
+## Pantallas
 
-Todas con un **selector de fecha** (hoy por defecto): con otra fecha muestran cómo estaba todo ese día.
+Todas las de movilidad y la estructura tienen un **selector de fecha** (hoy por defecto): con otra fecha muestran cómo
+estaba todo ese día.
 
 | Pantalla | Ruta | Permiso | Qué hace |
 |---|---|---|---|
-| Personal | `/manager/rrhh/personal` | `persona:read` | Personas con sus puestos en la fecha; busca por nombre o C.I., filtra por dependencia; opción de incluir a quienes no tienen puesto ese día |
-| Ficha | `/manager/rrhh/personal/$id` | `persona:read` | Puestos vigentes con su **jefe inmediato** (y si es por delegación), datos, cuenta, historial de puestos con el movimiento que abrió y cerró cada uno, movimientos y delegaciones |
+| Estructura orgánica | `/manager/organizacion/estructura` | `organizacion:read` | Árbol DGE → unidad → área con quién ejerce cada jefatura (o **Acéfala**), interinos y delegaciones, personas, puestos y vacantes; enlace a sus puestos. Es la **consulta a una fecha** (SOA) |
+| Personal | `/manager/movilidad/personal` | `persona:read` | Personas con sus puestos en la fecha; busca por nombre o C.I., filtra por dependencia; opción de incluir a quienes no tienen puesto ese día |
+| Ficha | `/manager/movilidad/personal/$id` | `persona:read` | Puestos vigentes con su **jefe inmediato** (y si es por delegación), datos, cuenta, historial de puestos con el movimiento que abrió y cerró cada uno, movimientos y delegaciones |
 | Registrar movimiento | botón en la ficha | `movilidad:update` | Tipo (alta, designación, interinato, rotación, comisión, suplencia, conclusión, baja), **fecha efectiva** (primer día del cambio: lo que se cierra termina el día anterior), documento; qué puestos cierra y cuál asigna (con su tipo y fecha de fin opcional). El tipo propone qué hacer (p. ej. baja cierra todo). Todo en una transacción; un segundo titular se rechaza con un mensaje claro |
-| Organigrama | `/manager/rrhh/organigrama` | `organizacion:read` | Árbol DGE → unidad → área con quién ejerce cada jefatura (o **Acéfala**), interinos y delegaciones, personas, puestos y vacantes; enlace a sus puestos. Es la **consulta a una fecha** |
-| Puestos | `/manager/rrhh/puestos` | `organizacion:read` | Puestos por dependencia con quién los ocupa o "Vacante"; filtro de solo vacantes |
-| Delegaciones | `/manager/rrhh/delegaciones` | `movilidad:read` (registrar y terminar: `movilidad:update`) | Vigentes (o todas), nueva delegación y "Terminar hoy" (nunca se borran) |
-| Importar planilla | `/manager/rrhh/importar` | los tres `…:update` | Ver arriba |
+| Puestos | `/manager/movilidad/puestos` | `movilidad:read` | Puestos por dependencia con quién los ocupa o "Vacante"; filtro de solo vacantes (SAP) |
+| Delegaciones | `/manager/movilidad/delegaciones` | `movilidad:read` (registrar y terminar: `movilidad:update`) | Vigentes (o todas), nueva delegación y "Terminar hoy" (nunca se borran) |
+| Importar planilla | `/manager/movilidad/importar` | los tres `…:update` | Ver arriba |
 
-Servidor: `src/server/rrhh/consultas.ts` (consultas y el movimiento) y `src/server/routers/rrhh.ts`.
+Menú del panel: dos grupos, **Organización** (Estructura orgánica) y **Movilidad funcionaria** (Personal, Puestos,
+Delegaciones, Importar planilla).
+
+Servidor: `src/server/movilidad/consultas.ts` (personas, puestos, movimiento y delegaciones),
+`src/server/organizacion/consultas.ts` (organigrama y opciones de dependencias), `src/server/routers/movilidad.ts` y
+`src/server/routers/organizacion.ts`, registrados como `movilidad` y `organizacion` en `src/server/router.ts`.
 
 **Probado en Firefox (22/11/2026)** con la planilla de la UCE importada en una copia de la base: 164 personas al 20/11,
-organigrama con 4 dependencias acéfalas, 13 puestos vacantes; ficha con jefe inmediato e historial; un interinato
+estructura con 4 dependencias acéfalas, 13 puestos vacantes; ficha con jefe inmediato e historial; un interinato
 registrado desde la ficha aparece al 25/11; un segundo titular en un puesto ocupado se rechaza y no deja nada guardado;
 una delegación del jefe de la UAF cambia el jefe inmediato de su personal ("por delegación") y se termina.
 

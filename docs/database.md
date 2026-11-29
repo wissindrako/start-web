@@ -90,21 +90,21 @@ español (`schemas` en el `datasource` y `@@schema` en cada modelo y enum):
 | `configuracion` | Ajustes del sistema, de acceso y de correo |
 | `demo` | Tablas de ejemplo de la plantilla (libros) |
 | `personal` | La persona (antes `identidad.personal_data`) |
-| `organizacion` | Organigrama: dependencias y puestos |
-| `movilidad` | Asignaciones persona ↔ puesto con fechas, movimientos y delegaciones |
+| `organizacion` | Solo la estructura orgánica del SOA: dependencias (organigrama) |
+| `movilidad` | El SAP: puestos, asignaciones persona ↔ puesto con fechas, movimientos y delegaciones |
 | `parametrica` | Catálogos de RR.HH. (tipos de vínculo y de movimiento) |
 
-Los cuatro últimos son de RR.HH.: ver [rrhh.md](rrhh.md). En `public` quedan
-solo `_prisma_migrations` y las extensiones `uuid-ossp` y `btree_gist`. Un
-modelo nuevo **debe** llevar `@@schema("…")`; Prisma no deja omitirlo. El SQL
-escrito a mano tiene que calificar las tablas (`identidad."user"`,
-`acceso.role`), igual que los sistemas que escriben en esta base (los scripts de
-SIGECON).
+Los cuatro últimos son del área de RR.HH. y siguen los sistemas de la Ley 1178: `organizacion` es el SOA
+(R.S. 217055), `personal` y `movilidad` son el SAP (D.S. 26115) y `poa` será el SPO (todavía no existe). Ver
+[movilidad.md](movilidad.md). En `public` quedan solo `_prisma_migrations` y las extensiones `uuid-ossp` y
+`btree_gist`. Un modelo nuevo **debe** llevar `@@schema("…")`; Prisma no deja omitirlo. El SQL escrito a mano
+tiene que calificar las tablas (`identidad."user"`, `acceso.role`), igual que los sistemas que escriben en esta
+base (los scripts de SIGECON).
 
 **Funciones SQL** (consultas por fecha de RR.HH.): en `prisma/ddl/R__NN_*.sql`,
 con `CREATE OR REPLACE`. `pnpm db:deploy` las aplica después de las
 migraciones; tras `pnpm db:migrate` (desarrollo) correr `pnpm db:funciones`. Sus pruebas:
-`pnpm db:test-funciones` (ver [rrhh.md](rrhh.md)).
+`pnpm db:test-funciones` (ver [movilidad.md](movilidad.md)).
 
 ## Venir de MySQL (hasta noviembre de 2026)
 
