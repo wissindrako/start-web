@@ -26,14 +26,14 @@ INSERT INTO organizacion.dependencia (id, codigo, nombre, nivel, padre_id, vigen
   ('00000000-0000-7000-8000-00000000d002', 'TEST-UAF', 'Unidad Administrativa Financiera', 'UNIDAD', '00000000-0000-7000-8000-00000000d001', '2026-01-01', now()),
   ('00000000-0000-7000-8000-00000000d003', 'TEST-SIS', 'Área de Sistemas', 'AREA', '00000000-0000-7000-8000-00000000d002', '2026-01-01', now());
 
-INSERT INTO organizacion.puesto (id, dependencia_id, tipo_vinculo_id, numero, denominacion, es_jefatura, vigente_desde, updated_at)
-SELECT v.id::uuid, v.dep::uuid, (SELECT id FROM parametrica.tipo_vinculo WHERE codigo = 'ITEM'), v.num, v.den, v.jef, '2026-01-01', now()
+INSERT INTO movilidad.puesto (id, codigo, dependencia_id, tipo_vinculo_id, numero, denominacion, es_jefatura, vigente_desde, updated_at)
+SELECT v.id::uuid, v.cod, v.dep::uuid, (SELECT id FROM parametrica.tipo_vinculo WHERE codigo = 'ITEM'), v.num, v.den, v.jef, '2026-01-01', now()
 FROM (VALUES
-  ('00000000-0000-7000-8000-00000000e001', '00000000-0000-7000-8000-00000000d001', '1',  'Director General Ejecutivo', true),
-  ('00000000-0000-7000-8000-00000000e002', '00000000-0000-7000-8000-00000000d002', '20', 'Jefe de Unidad Administrativa Financiera', true),
-  ('00000000-0000-7000-8000-00000000e003', '00000000-0000-7000-8000-00000000d003', '42', 'Responsable de Sistemas', true),
-  ('00000000-0000-7000-8000-00000000e004', '00000000-0000-7000-8000-00000000d003', '43', 'Técnico de Sistemas', false)
-) v(id, dep, num, den, jef);
+  ('00000000-0000-7000-8000-00000000e001', 'TEST-IT-1',  '00000000-0000-7000-8000-00000000d001', '1',  'Director General Ejecutivo', true),
+  ('00000000-0000-7000-8000-00000000e002', 'TEST-IT-20', '00000000-0000-7000-8000-00000000d002', '20', 'Jefe de Unidad Administrativa Financiera', true),
+  ('00000000-0000-7000-8000-00000000e003', 'TEST-IT-42', '00000000-0000-7000-8000-00000000d003', '42', 'Responsable de Sistemas', true),
+  ('00000000-0000-7000-8000-00000000e004', 'TEST-IT-43', '00000000-0000-7000-8000-00000000d003', '43', 'Técnico de Sistemas', false)
+) v(id, cod, dep, num, den, jef);
 
 INSERT INTO personal.persona (id, nombre, "primerApellido", "updatedAt") VALUES
   ('00000000-0000-7000-8000-00000000f001', 'Ana',   'Prueba', now()),

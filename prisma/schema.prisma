@@ -640,10 +640,15 @@ model UserPermissionOverride {
 }
 
 // ─── Human resources ─────────────────────────────────────────────────────────
-// Schemas parametrica, organizacion and movilidad (personal.persona is the
-// PersonalData model above). Column names are snake_case Spanish so the SQL
+// Schemas follow the systems of Ley 1178. Organización Administrativa (SOA,
+// R.S. 217055) → organizacion: only the organic structure (dependencias and
+// the organization chart). Administración de Personal (SAP, D.S. 26115) →
+// personal and movilidad: people, posts, assignments, movements and
+// delegations. Programación de Operaciones (SPO) → poa, still future (POA
+// operations and tasks; not created here). personal.persona is the
+// PersonalData model above. Column names are snake_case Spanish so the SQL
 // functions in prisma/ddl read like those of rr-hh. Open-ended dates are NULL.
-// See docs/rrhh.md.
+// See docs/movilidad.md.
 
 /// Kind of bond of a post: item (planta), temporary contract, consultancy
 model TipoVinculo {
@@ -706,8 +711,9 @@ model Dependencia {
   @@schema("organizacion")
 }
 
-/// A post of the structure: an item (planta) or a temporary post, with its
-/// title and dependency. es_jefatura marks the head of that dependency.
+/// A post of the SAP (Administración de Personal): an item (planta) or a
+/// temporary post, with its title and dependency. es_jefatura marks the head
+/// of that dependency. Belongs to movilidad, not to the SOA's organizacion.
 model Puesto {
   id            String       @id @default(uuid(7)) @db.Uuid
   /// Key of the post in RR.HH.'s spreadsheet (IT-042 = item 42; EV-011-2026)
@@ -729,7 +735,7 @@ model Puesto {
 
   @@index([dependenciaId])
   @@map("puesto")
-  @@schema("organizacion")
+  @@schema("movilidad")
 }
 
 /// How a person holds a post. Only TITULAR is exclusive per post and period

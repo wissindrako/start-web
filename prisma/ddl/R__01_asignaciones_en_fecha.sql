@@ -29,7 +29,7 @@ LANGUAGE sql STABLE AS $$
   SELECT a.id, a.persona_id, a.puesto_id, p.dependencia_id, a.tipo,
          p.denominacion, p.es_jefatura, a.desde, a.hasta
   FROM movilidad.asignacion a
-  JOIN organizacion.puesto p ON p.id = a.puesto_id
+  JOIN movilidad.puesto p ON p.id = a.puesto_id
   WHERE a.desde <= p_fecha
     AND (a.hasta IS NULL OR a.hasta >= p_fecha)
   ORDER BY a.persona_id, a.desde;
