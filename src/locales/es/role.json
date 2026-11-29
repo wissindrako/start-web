@@ -46,6 +46,9 @@
     "apps": "Aplicaciones",
     "session": "Sesiones",
     "personalData": "Datos Personales",
+    "persona": "Personas",
+    "organizacion": "Estructura orgánica",
+    "movilidad": "Movilidad funcionaria",
     "systemConfig": "Config. del Sistema",
     "externalSystem": "Sistemas Externos",
     "privilege": "Privilegios"

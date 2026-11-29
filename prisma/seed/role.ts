@@ -49,11 +49,11 @@ const ROLES = [
     ],
   },
   {
-    // Human resources: keeps people, the org chart and mobility (docs/rrhh.md)
+    // Human resources: keeps people, the SOA structure and the SAP (mobility)
     name: 'RR.HH.',
     scope: 'local' as const,
     description:
-      'Recursos Humanos: personas, organigrama, puestos y movilidad (importa la planilla)',
+      'Recursos Humanos: personas, estructura orgánica, puestos y movilidad (importa la planilla)',
     permissions: [
       { subject: 'apps', action: 'manager' },
       { subject: 'account', action: 'update' },
@@ -69,7 +69,7 @@ const ROLES = [
     name: 'RR.HH. (consulta)',
     scope: 'local' as const,
     description:
-      'Consulta de personas, organigrama y movilidad, sin editar (p. ej. auditoría)',
+      'Consulta de personas, estructura orgánica, puestos y movilidad, sin editar (p. ej. auditoría)',
     permissions: [
       { subject: 'apps', action: 'manager' },
       { subject: 'account', action: 'update' },

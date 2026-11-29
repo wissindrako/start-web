@@ -15,7 +15,8 @@ const statement = {
   book: ['read', 'create', 'update', 'delete'],
   externalSystem: ['read', 'create', 'update', 'delete'],
   genre: ['read'],
-  // Human resources (docs/rrhh.md): people, org chart and mobility
+  // Human resources, by Ley 1178 system (docs/movilidad.md): persona = people;
+  // organizacion = SOA structure; movilidad = SAP posts, assignments and acts
   movilidad: ['read', 'update'],
   organizacion: ['read', 'update'],
   persona: ['read', 'update'],
