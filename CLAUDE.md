@@ -70,6 +70,22 @@ variable only on the dev servers it starts. Without it, behaviour is upstream's.
 fails if a patch no longer applies: redo it with `pnpm patch <pkg>@<version>` (search for `OAUTH_DEV_ALLOW_HTTP`) or
 drop it if upstream gained an option for this. Never set the variable in a deployed `.env`.
 
+### After a DeepSeek Harness run (`dsh --profile headless`)
+
+Its Windows sandbox leaves two side effects (found on 28/11/2026). Clean them before committing or running the app:
+
+1. **Folder labels.** It adds a *Low* integrity label and its own `S-1-4-…` entry to the workspace folder. Everything
+   launched from it then runs at low integrity, and Git's `sh.exe` dies (`NtCreateDirectoryObject … 0xC0000022`),
+   so lefthook fails, also in other repos sharing pnpm's hard-linked `lefthook.exe`. Fix (PowerShell, workspace root):
+   grant yourself full control, `icacls <dir> /setintegritylevel '(OI)(CI)M'`, remove the `S-1-4-…` rule with
+   `Get-Acl`/`Set-Acl`, then remove the temporary grant.
+2. **Patched packages.** To run tests it may edit files under `node_modules` (it stubbed Vite's `replaceDefine`,
+   so the browser showed a spinner with `process is not defined`). pnpm hard-links the store, so every project with
+   that version breaks. Run `pnpm store status`: only the two Better Auth patches above may be listed. Otherwise
+   `pnpm install --force` here, and restore the same files in other projects.
+
+Give it its own worktree and a copy database, never this checkout or `app_db`.
+
 ## Decisions (database layout)
 
 - **Ids are UUID** (v7 for new rows); migration in progress on branch `feat/uuid-ids`. Old text ids are converted
