@@ -89,12 +89,22 @@ const base = os
     return timingStore.run({ prisma: [] }, async () => {
       const result = await next();
 
-      // Add the Server-Timing header if there are timings
-      const serverTimingHeader = timingStore
-        .getStore()
-        ?.prisma.map(
-          (timing) =>
-            `db-${timing.model}-${timing.operation};dur=${timing.duration.toFixed(2)}`
+      // Add the Server-Timing header if there are timings. One entry per
+      // model and operation (total time and count): a procedure that runs
+      // hundreds of queries (e.g. a spreadsheet import) would otherwise send
+      // a header larger than HTTP servers accept ("Header overflow").
+      const totals = new Map<string, { dur: number; count: number }>();
+      for (const timing of timingStore.getStore()?.prisma ?? []) {
+        const key = `db-${timing.model}-${timing.operation}`;
+        const total = totals.get(key) ?? { dur: 0, count: 0 };
+        total.dur += timing.duration;
+        total.count += 1;
+        totals.set(key, total);
+      }
+      const serverTimingHeader = [...totals]
+        .map(
+          ([key, total]) =>
+            `${key};dur=${total.dur.toFixed(2)};desc="x${total.count}"`
         )
         .join(', ');
 
