@@ -32,6 +32,9 @@ export default defineConfig(({ mode }) => {
           },
         ],
         routeRules: { '/storybook': { redirect: '/storybook/' } },
+        // Bundled, its readable-stream breaks reading a spreadsheet in production
+        // ("Cannot set properties of undefined (setting 'needReadable')")
+        traceDeps: ['exceljs'],
       }),
       // react's vite plugin must come after start's vite plugin
       viteReact({
