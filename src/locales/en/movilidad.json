@@ -19,6 +19,8 @@
     "new": "New",
     "changed": "Changed",
     "same": "Same",
+    "terminations_one": "{{count}} termination (end movement)",
+    "terminations_other": "{{count}} terminations (end movements)",
     "errors_one": "{{count}} error: fix it in the spreadsheet and check it again",
     "errors_other": "{{count}} errors: fix them in the spreadsheet and check it again",
     "warnings_one": "{{count}} warning (does not prevent importing)",

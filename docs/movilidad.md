@@ -103,13 +103,20 @@ desde la consola, `pnpm rrhh:importar <planilla.xlsx> [--aplicar]`. El nombre de
 otros proyectos. La misma lógica en los dos (`src/server/movilidad/planilla.ts` lee y revisa;
 `src/server/movilidad/importar.ts` compara con la base y guarda):
 
-1. **Revisar:** muestra por hoja cuántas filas son nuevas, cambian o quedan iguales, los **errores** fila por fila y los
-   avisos. No guarda nada.
+1. **Revisar:** muestra por hoja cuántas filas son nuevas, cambian o quedan iguales, cuántos **movimientos de fin**
+   (bajas) se registrarían, los **errores** fila por fila y los avisos. No guarda nada.
 2. **Importar:** solo si no hay errores; guarda todo o nada (una transacción). Cada asignación nueva registra también
-   su movimiento (designación, interinato…, con el documento) y quién importó.
+   su movimiento (designación, interinato…, con el documento) y quién importó. Si la fila trae **Movimiento de fin**,
+   se registra además el movimiento que cierra la asignación (ver abajo).
 3. Se puede repetir: cada fila se reconoce por su clave (código de dependencia, código de puesto, C.I., persona + puesto
    + desde), así que no duplica. **Nunca borra**: lo que no está en la planilla queda como está; cerrar algo es poner su
    fecha de fin.
+
+**Movimiento de fin:** la columna opcional de Asignaciones dice cómo terminó la asignación (`Baja`, `Conclusión`…,
+los valores de `parametrica.tipo_movimiento`). Solo vale junto con «Hasta»: como «Hasta» es el último día en el
+puesto, el movimiento se guarda con fecha efectiva **el día siguiente**. Se crea tanto para asignaciones nuevas como
+para las que ya existen, y solo si todavía no tienen movimiento de fin: volver a importar la misma planilla no lo
+duplica. El resumen de la revisión muestra cuántas bajas se registrarían.
 
 **Formato** (una hoja por tabla, encabezados en la fila 1; los obligatorios llevan `*`):
 
@@ -118,13 +125,14 @@ otros proyectos. La misma lógica en los dos (`src/server/movilidad/planilla.ts`
 | Dependencias | Código*, Sigla, Nombre*, Nivel* (Dirección, Unidad, Área), Depende de (código), Vigente desde*, Vigente hasta, Orden, Observaciones |
 | Puestos | Código de puesto*, Tipo de vínculo* (Ítem de planta, Eventual, Consultor), N° ítem o contrato, Denominación*, Código de dependencia*, ¿Jefatura?* (Sí/No), Vigente desde*, Vigente hasta, Observaciones |
 | Personas | C.I.*, Complemento / expedido, Nombres*, Primer apellido*, Segundo apellido, Fecha de nacimiento, Género (M/F), Celular, Correo institucional |
-| Asignaciones | C.I.*, Código de puesto*, Tipo* (Titular, Interino, Rotación, Comisión, Suplencia), Desde*, Hasta, Tipo de movimiento, Documento, Observaciones |
+| Asignaciones | C.I.*, Código de puesto*, Tipo* (Titular, Interino, Rotación, Comisión, Suplencia), Desde*, Hasta, Tipo de movimiento, Movimiento de fin (Baja, Conclusión…), Documento, Observaciones |
 | Delegaciones | C.I. de quien delega*, C.I. de quien la recibe*, Desde*, Hasta, Motivo, Documento (opcional) |
 
 Revisa: obligatorios, valores de las listas, fechas (de Excel o `DD/MM/AAAA`; fin no antes del inicio), claves
 repetidas, referencias entre hojas, que el organigrama no dé vueltas, un solo titular por puesto y periodo (también
-contra lo que ya está en la base) y que la cuenta con ese correo no esté vinculada a otra persona. El **correo
-institucional** vincula a la persona con su cuenta si ya existe; si no, queda guardado (aviso).
+contra lo que ya está en la base), que un «Movimiento de fin» traiga «Hasta» y que la cuenta con ese correo no esté
+vinculada a otra persona. El **correo institucional** vincula a la persona con su cuenta si ya existe; si no, queda
+guardado (aviso).
 
 La planilla de la UCE se genera en SIGECON (`scripts/datos-uce/plantilla-rrhh.py`, ver su
 `docs/fuentes-organigrama-2026.md` §5); la copia con nombres y C.I. no va a ningún repositorio.

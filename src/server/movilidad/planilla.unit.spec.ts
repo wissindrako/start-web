@@ -46,6 +46,7 @@ const HEADERS = {
     'Tipo de movimiento',
     'Documento',
     'Observaciones',
+    'Movimiento de fin',
   ],
   Delegaciones: [
     'C.I. de quien delega*',
@@ -172,6 +173,40 @@ describe('leerPlanilla', () => {
       desde: d('2026-02-15'),
       tipoMovimiento: 'DESIGNACION',
       documento: 'Memo 1/2026',
+    });
+  });
+
+  it('reads how an assignment ended', async () => {
+    const { planilla, errores } = await read((s) => {
+      s.Asignaciones[1]![4] = d('2026-12-31');
+      s.Asignaciones[1]![8] = 'Baja';
+    });
+    expect(errores).toEqual([]);
+    expect(planilla.asignaciones[1]).toMatchObject({
+      hasta: d('2026-12-31'),
+      tipoMovimientoFin: 'BAJA',
+    });
+    expect(planilla.asignaciones[0]?.tipoMovimientoFin).toBeNull();
+  });
+
+  it('requires an end date for the end movement and rejects unknown values', async () => {
+    const noEnd = await read((s) => {
+      s.Asignaciones[0]![8] = 'Baja';
+    });
+    expect(noEnd.errores).toContainEqual({
+      hoja: 'Asignaciones',
+      fila: 2,
+      mensaje: 'Movimiento de fin sin fecha Hasta',
+    });
+
+    const unknown = await read((s) => {
+      s.Asignaciones[1]![4] = d('2026-12-31');
+      s.Asignaciones[1]![8] = 'Traslado';
+    });
+    expect(unknown.errores).toContainEqual({
+      hoja: 'Asignaciones',
+      fila: 3,
+      mensaje: '"Movimiento de fin": valor no válido (Traslado)',
     });
   });
 

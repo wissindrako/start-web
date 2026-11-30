@@ -22,10 +22,17 @@ type Client = typeof Db;
 type Tx = Parameters<Parameters<Client['$transaction']>[0]>[0];
 
 export type Conteo = { nuevas: number; cambian: number; iguales: number };
-export type Resumen = Record<
-  'dependencias' | 'puestos' | 'personas' | 'asignaciones' | 'delegaciones',
-  Conteo
->;
+export const HOJAS = [
+  'dependencias',
+  'puestos',
+  'personas',
+  'asignaciones',
+  'delegaciones',
+] as const;
+export type Resumen = Record<(typeof HOJAS)[number], Conteo> & {
+  /** Assignments that would get their end movement (movimientoFinId) */
+  bajas: number;
+};
 
 const conteo = (): Conteo => ({ nuevas: 0, cambian: 0, iguales: 0 });
 const time = (date: Date | null | undefined) => date?.getTime() ?? null;
@@ -61,6 +68,7 @@ export async function importarPlanilla(
     personas: conteo(),
     asignaciones: conteo(),
     delegaciones: conteo(),
+    bajas: 0,
   };
 
   // ── What is already there ───────────────────────────────────────────────
@@ -89,15 +97,7 @@ export async function importarPlanilla(
       });
     }
   }
-  for (const a of planilla.asignaciones) {
-    if (a.tipoMovimiento && !movimientoId.has(a.tipoMovimiento)) {
-      errores.push({
-        hoja: 'Asignaciones',
-        fila: a.fila,
-        mensaje: `Tipo de movimiento ${a.tipoMovimiento} no existe`,
-      });
-    }
-  }
+  errores.push(...movimientosInexistentes(planilla.asignaciones, movimientoId));
 
   // Accounts: a person is linked to the account with their institutional email
   const correos = planilla.personas.flatMap((p) =>
@@ -229,6 +229,8 @@ export async function importarPlanilla(
     if (!current) resumen.asignaciones.nuevas++;
     else if (changed(current, next)) resumen.asignaciones.cambian++;
     else resumen.asignaciones.iguales++;
+    // The end movement is recorded once, the first time the row asks for it
+    if (a.tipoMovimientoFin && !current?.movimientoFinId) resumen.bajas++;
     // A titular already in the database (not in this file) for the same dates
     const clash =
       a.tipo === 'TITULAR' &&
@@ -407,9 +409,66 @@ const MOVIMIENTO_POR_TIPO: Record<AsignacionRow['tipo'], string> = {
   SUPLENCIA: 'SUPLENCIA',
 };
 
+/** Start and end movement types of the file that the database does not have */
+const movimientosInexistentes = (
+  asignaciones: AsignacionRow[],
+  movimientoId: Map<string, string>
+): Issue[] =>
+  asignaciones.flatMap((a) =>
+    [
+      [a.tipoMovimiento, 'Tipo de movimiento'],
+      [a.tipoMovimientoFin, 'Tipo de movimiento de fin'],
+    ]
+      .filter(([codigo]) => codigo && !movimientoId.has(codigo))
+      .map(([codigo, campo]) => ({
+        hoja: 'Asignaciones',
+        fila: a.fila,
+        mensaje: `${campo} ${codigo} no existe`,
+      }))
+  );
+
+/** Day after the last one: when a closed assignment's change takes effect */
+const diaSiguiente = (date: Date) =>
+  new Date(date.getTime() + 24 * 60 * 60 * 1000);
+
 /**
- * A new assignment also records the HR act behind it (movimiento); an
- * existing one only takes the end date, type and notes from the file.
+ * The HR act that ends an assignment, when the row brings "Movimiento de fin".
+ * "Hasta" is the last day in the post (inclusive), so the movement takes
+ * effect the day after. Returns null when there is nothing to record.
+ */
+async function crearMovimientoFin(
+  tx: Tx,
+  a: AsignacionRow,
+  {
+    personaId,
+    movimientoId,
+    registradoPorId,
+  }: {
+    personaId: string;
+    movimientoId: Map<string, string>;
+    registradoPorId: string | null;
+  }
+) {
+  if (!a.tipoMovimientoFin || !a.hasta) return null;
+  const tipoMovimientoId = movimientoId.get(a.tipoMovimientoFin);
+  if (!tipoMovimientoId) return null;
+  return tx.movimiento.create({
+    data: {
+      personaId,
+      tipoMovimientoId,
+      fechaEfectiva: diaSiguiente(a.hasta),
+      documento: a.documento,
+      observaciones: 'Cargado desde la planilla de RR.HH.',
+      registradoPorId,
+    },
+  });
+}
+
+/**
+ * A new assignment records the HR acts behind it (start and, when the row
+ * says so, end). An existing one takes the end date, type and notes from the
+ * file and gets its end movement only if it does not have one yet: importing
+ * the same spreadsheet again does not duplicate it.
  */
 async function guardarAsignacion(
   tx: Tx,
@@ -432,7 +491,19 @@ async function guardarAsignacion(
   const existing = await tx.asignacion.findUnique({ where });
   const data = { tipo: a.tipo, hasta: a.hasta, observaciones: a.observaciones };
   if (existing) {
-    await tx.asignacion.update({ where, data });
+    if (!a.tipoMovimientoFin || existing.movimientoFinId) {
+      await tx.asignacion.update({ where, data });
+      return;
+    }
+    const movimientoFin = await crearMovimientoFin(tx, a, {
+      personaId,
+      movimientoId,
+      registradoPorId,
+    });
+    await tx.asignacion.update({
+      where,
+      data: { ...data, movimientoFinId: movimientoFin?.id ?? null },
+    });
     return;
   }
   const tipoMovimientoId = movimientoId.get(
@@ -450,6 +521,11 @@ async function guardarAsignacion(
         },
       })
     : null;
+  const movimientoFin = await crearMovimientoFin(tx, a, {
+    personaId,
+    movimientoId,
+    registradoPorId,
+  });
   await tx.asignacion.create({
     data: {
       personaId,
@@ -457,6 +533,7 @@ async function guardarAsignacion(
       desde: a.desde,
       ...data,
       movimientoInicioId: movimiento?.id ?? null,
+      movimientoFinId: movimientoFin?.id ?? null,
     },
   });
 }

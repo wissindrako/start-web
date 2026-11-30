@@ -156,6 +156,12 @@ export const PageMovilidadImportar = () => {
                   </tbody>
                 </table>
 
+                <p className="text-sm">
+                  {t('movilidad:importar.terminations', {
+                    count: result.resumen.bajas,
+                  })}
+                </p>
+
                 {result.errores.length > 0 ? (
                   <Issues
                     title={t('movilidad:importar.errors', {

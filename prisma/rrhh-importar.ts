@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 
 import { db } from '@/server/db';
-import { importarPlanilla } from '@/server/movilidad/importar';
+import { HOJAS, importarPlanilla } from '@/server/movilidad/importar';
 import { type Issue, leerPlanilla } from '@/server/movilidad/planilla';
 
 const args = process.argv.slice(2);
@@ -42,11 +42,13 @@ const main = async () => {
   const allErrors = [...errores, ...result.errores];
 
   console.log('\nResumen (nuevas · cambian · iguales):');
-  for (const [hoja, c] of Object.entries(result.resumen)) {
+  for (const hoja of HOJAS) {
+    const c = result.resumen[hoja];
     console.log(
       `  ${hoja.padEnd(13)} ${String(c.nuevas).padStart(4)} · ${String(c.cambian).padStart(4)} · ${String(c.iguales).padStart(4)}`
     );
   }
+  console.log(`  movimientos de fin: ${result.resumen.bajas}`);
   print('Errores', allErrors);
   print('Avisos', [...avisos, ...result.avisos]);
 

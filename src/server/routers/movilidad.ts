@@ -231,6 +231,7 @@ export default {
           personas: zConteo,
           asignaciones: zConteo,
           delegaciones: zConteo,
+          bajas: z.number(),
         }),
         errores: z.array(zIssue),
         avisos: z.array(zIssue),

@@ -60,6 +60,7 @@ export type AsignacionRow = {
   desde: Date;
   hasta: Date | null;
   tipoMovimiento: string | null; // parametrica.tipo_movimiento.codigo
+  tipoMovimientoFin: string | null; // parametrica.tipo_movimiento.codigo
   documento: string | null;
   observaciones: string | null;
 };
@@ -358,10 +359,14 @@ export async function leerPlanilla(
       desde: r.date('Desde', true),
       hasta: r.date('Hasta'),
       tipoMovimiento: r.option('Tipo de movimiento', MOVIMIENTOS),
+      tipoMovimientoFin: r.option('Movimiento de fin', MOVIMIENTOS),
       documento: r.text('Documento'),
       observaciones: r.text('Observaciones'),
     };
     r.range(record.desde, record.hasta, 'Asignación');
+    if (record.tipoMovimientoFin && !record.hasta) {
+      r.fail('Movimiento de fin sin fecha Hasta');
+    }
     if (r.ok()) planilla.asignaciones.push(record as AsignacionRow);
   }
 
