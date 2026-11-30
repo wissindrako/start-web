@@ -228,8 +228,10 @@ export const auth = betterAuth({
       disableSignUp: false,
       // Overridden per code with the access settings (databaseHooks below)
       expiresIn: ACCESS_DEFAULTS.loginCodeMinutes * 60,
-      // Use predictable mocked code in dev and demo
-      ...(import.meta.env.DEV || envClient.VITE_IS_DEMO
+      // Use predictable mocked code in dev, demo and a pilot without mail
+      ...(import.meta.env.DEV ||
+      envClient.VITE_IS_DEMO ||
+      envServer.AUTH_EMAIL_OTP_FIXED
         ? { generateOTP: () => AUTH_EMAIL_OTP_MOCKED }
         : undefined),
       async sendVerificationOTP({ email, otp, type }) {

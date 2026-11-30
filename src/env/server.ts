@@ -26,6 +26,13 @@ export const envServer = createEnv({
       .optional()
       .transform((stringValue) => stringValue?.split(',').map((v) => v.trim())),
 
+    // Pilot without mail delivery: every login code is 000000, without the
+    // demo mode (which blocks every change). Never on a real installation
+    AUTH_EMAIL_OTP_FIXED: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((value) => value === 'true'),
+
     // Name shown in authenticator apps next to the user's email
     AUTH_TWO_FACTOR_ISSUER: z.string().prefault('Nucleo'),
 
