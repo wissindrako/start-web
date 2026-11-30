@@ -130,6 +130,14 @@ const LOGIN_PATHS = {
 };
 
 export type Auth = typeof auth;
+// Predictable login code in dev and demo; a pilot without mail delivery uses
+// its own secret code instead (AUTH_EMAIL_OTP_FIXED)
+const fixedLoginCode =
+  envServer.AUTH_EMAIL_OTP_FIXED ??
+  (import.meta.env.DEV || envClient.VITE_IS_DEMO
+    ? AUTH_EMAIL_OTP_MOCKED
+    : undefined);
+
 export const auth = betterAuth({
   // Issuer of the identity center: tokens carry it and systems verify it
   baseURL: envClient.VITE_BASE_URL,
@@ -228,12 +236,7 @@ export const auth = betterAuth({
       disableSignUp: false,
       // Overridden per code with the access settings (databaseHooks below)
       expiresIn: ACCESS_DEFAULTS.loginCodeMinutes * 60,
-      // Use predictable mocked code in dev, demo and a pilot without mail
-      ...(import.meta.env.DEV ||
-      envClient.VITE_IS_DEMO ||
-      envServer.AUTH_EMAIL_OTP_FIXED
-        ? { generateOTP: () => AUTH_EMAIL_OTP_MOCKED }
-        : undefined),
+      ...(fixedLoginCode ? { generateOTP: () => fixedLoginCode } : undefined),
       async sendVerificationOTP({ email, otp, type }) {
         await match(type)
           .with('sign-in', async () => {
