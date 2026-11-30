@@ -49,6 +49,7 @@ const main = async () => {
     );
   }
   console.log(`  movimientos de fin: ${result.resumen.bajas}`);
+  console.log(`  cuentas nuevas: ${result.resumen.cuentas}`);
   print('Errores', allErrors);
   print('Avisos', [...avisos, ...result.avisos]);
 

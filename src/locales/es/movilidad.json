@@ -21,6 +21,8 @@
     "same": "Iguales",
     "terminations_one": "{{count}} baja (movimiento de fin)",
     "terminations_other": "{{count}} bajas (movimiento de fin)",
+    "accounts_one": "{{count}} cuenta nueva (sin roles)",
+    "accounts_other": "{{count}} cuentas nuevas (sin roles)",
     "errors_one": "{{count}} error: corrígelo en la planilla y vuelve a revisarla",
     "errors_other": "{{count}} errores: corrígelos en la planilla y vuelve a revisarla",
     "warnings_one": "{{count}} aviso (no impide importar)",

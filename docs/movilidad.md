@@ -131,8 +131,11 @@ duplica. El resumen de la revisión muestra cuántas bajas se registrarían.
 Revisa: obligatorios, valores de las listas, fechas (de Excel o `DD/MM/AAAA`; fin no antes del inicio), claves
 repetidas, referencias entre hojas, que el organigrama no dé vueltas, un solo titular por puesto y periodo (también
 contra lo que ya está en la base), que un «Movimiento de fin» traiga «Hasta» y que la cuenta con ese correo no esté
-vinculada a otra persona. El **correo institucional** vincula a la persona con su cuenta si ya existe; si no, queda
-guardado (aviso).
+vinculada a otra persona. El **correo institucional** vincula a la persona con su cuenta si ya existe. Si no existe y
+la persona tiene una **asignación vigente** en la planilla, la importación **crea la cuenta** (nombre completo, correo
+verificado, **sin roles**: cada sistema da los suyos, p. ej. SIGECON con `pnpm datos:usuarios`) y la vincula; respeta
+los dominios permitidos de Configuración → Acceso. Quien no tiene puesto vigente (una baja) no recibe cuenta: el correo
+queda guardado (aviso). La vista previa cuenta las cuentas nuevas; volver a importar no crea otra.
 
 La planilla de la UCE se genera en SIGECON (`scripts/datos-uce/plantilla-rrhh.py`, ver su
 `docs/fuentes-organigrama-2026.md` §5); la copia con nombres y C.I. no va a ningún repositorio.

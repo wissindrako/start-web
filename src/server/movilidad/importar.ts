@@ -8,6 +8,8 @@
  * is not in the spreadsheet stays as it is (closing one is done by setting
  * its end date, so the history is kept).
  */
+import { isEmailDomainAllowed } from '@/features/access-settings/domains';
+import { getAccessSettings } from '@/server/access-settings';
 import type { db as Db } from '@/server/db';
 
 import {
@@ -32,6 +34,8 @@ export const HOJAS = [
 export type Resumen = Record<(typeof HOJAS)[number], Conteo> & {
   /** Assignments that would get their end movement (movimientoFinId) */
   bajas: number;
+  /** Accounts created for people in a current post with no account yet */
+  cuentas: number;
 };
 
 const conteo = (): Conteo => ({ nuevas: 0, cambian: 0, iguales: 0 });
@@ -69,6 +73,7 @@ export async function importarPlanilla(
     asignaciones: conteo(),
     delegaciones: conteo(),
     bajas: 0,
+    cuentas: 0,
   };
 
   // ── What is already there ───────────────────────────────────────────────
@@ -99,19 +104,13 @@ export async function importarPlanilla(
   }
   errores.push(...movimientosInexistentes(planilla.asignaciones, movimientoId));
 
-  // Accounts: a person is linked to the account with their institutional email
-  const correos = planilla.personas.flatMap((p) =>
-    p.correo ? [p.correo] : []
-  );
-  const users = await db.user.findMany({
-    where: { email: { in: correos, mode: 'insensitive' } },
-    select: {
-      id: true,
-      email: true,
-      personalData: { select: { numeroDocumento: true } },
-    },
+  // Accounts: linked by the institutional email, or created for who holds a post
+  const { linkUser, crearCuenta } = await planearCuentas(db, planilla, {
+    personaByCi,
+    errores,
+    avisos,
   });
-  const userByEmail = new Map(users.map((u) => [u.email.toLowerCase(), u]));
+  resumen.cuentas = crearCuenta.size;
 
   // ── Dependencias ─────────────────────────────────────────────────────────
   for (const d of planilla.dependencias) {
@@ -166,33 +165,13 @@ export async function importarPlanilla(
     telefono: p.telefono,
     correo: p.correo,
   });
-  const linkUser = new Map<string, string>(); // ci → user id
   for (const p of planilla.personas) {
     const current = personaByCi.get(p.ci);
-    if (p.correo) {
-      const user = userByEmail.get(p.correo);
-      if (!user) {
-        avisos.push({
-          hoja: 'Personas',
-          fila: p.fila,
-          mensaje: `Sin cuenta con el correo ${p.correo}: se vinculará cuando exista`,
-        });
-      } else if (
-        user.personalData &&
-        user.personalData.numeroDocumento !== p.ci
-      ) {
-        errores.push({
-          hoja: 'Personas',
-          fila: p.fila,
-          mensaje: `La cuenta ${p.correo} ya está vinculada a otra persona (C.I. ${user.personalData.numeroDocumento ?? 'sin C.I.'})`,
-        });
-      } else {
-        linkUser.set(p.ci, user.id);
-      }
-    }
     const next = personaData(p);
     const userChanged =
-      current && linkUser.has(p.ci) && current.userId !== linkUser.get(p.ci);
+      current &&
+      (crearCuenta.has(p.ci) ||
+        (linkUser.has(p.ci) && current.userId !== linkUser.get(p.ci)));
     if (!current) resumen.personas.nuevas++;
     else if (changed(current, next) || userChanged) resumen.personas.cambian++;
     else resumen.personas.iguales++;
@@ -322,10 +301,19 @@ export async function importarPlanilla(
 
       const personaId = new Map<string, string>();
       for (const p of planilla.personas) {
-        const data = {
-          ...personaData(p),
-          ...(linkUser.has(p.ci) ? { userId: linkUser.get(p.ci) } : {}),
-        };
+        const userId = crearCuenta.has(p.ci)
+          ? (
+              await tx.user.create({
+                data: {
+                  email: p.correo!.toLowerCase(),
+                  emailVerified: true,
+                  name: nombreCompleto(p),
+                  role: 'user',
+                },
+              })
+            ).id
+          : linkUser.get(p.ci);
+        const data = { ...personaData(p), ...(userId ? { userId } : {}) };
         const saved = await tx.personalData.upsert({
           where: { numeroDocumento: p.ci },
           create: { numeroDocumento: p.ci, ...data },
@@ -369,6 +357,94 @@ export async function importarPlanilla(
   );
 
   return { resumen, errores, avisos, aplicado: true };
+}
+
+type PersonaRow = Planilla['personas'][number];
+
+const nombreCompleto = (p: PersonaRow) =>
+  [p.nombre, p.primerApellido, p.segundoApellido].filter(Boolean).join(' ');
+
+/** Today at 00:00 UTC, like the dates read from the spreadsheet */
+const hoy = () => new Date(new Date().toISOString().slice(0, 10));
+
+/**
+ * Who gets linked to an existing account (same institutional email) and who
+ * gets a new one. A new account (no roles: each system gives its own) is
+ * only for a person with a current assignment in the file: whoever left
+ * (Hasta already past) gets none. It respects the allowed email domains.
+ */
+async function planearCuentas(
+  db: Client,
+  planilla: Planilla,
+  {
+    personaByCi,
+    errores,
+    avisos,
+  }: {
+    personaByCi: Map<string, { userId: string | null }>;
+    errores: Issue[];
+    avisos: Issue[];
+  }
+) {
+  const correos = planilla.personas.flatMap((p) =>
+    p.correo ? [p.correo.toLowerCase()] : []
+  );
+  const users = await db.user.findMany({
+    where: { email: { in: correos, mode: 'insensitive' } },
+    select: {
+      id: true,
+      email: true,
+      personalData: { select: { numeroDocumento: true } },
+    },
+  });
+  const userByEmail = new Map(users.map((u) => [u.email.toLowerCase(), u]));
+  const { allowedDomains } = await getAccessSettings();
+  const today = hoy();
+  const enPuesto = new Set(
+    planilla.asignaciones
+      .filter((a) => a.desde <= today && (!a.hasta || a.hasta >= today))
+      .map((a) => a.ci)
+  );
+
+  const linkUser = new Map<string, string>(); // ci → user id
+  const crearCuenta = new Set<string>(); // ci
+  const nuevos = new Set<string>(); // emails of the accounts to create
+  for (const p of planilla.personas) {
+    if (!p.correo) continue;
+    const correo = p.correo.toLowerCase();
+    const issue = (mensaje: string) => ({
+      hoja: 'Personas',
+      fila: p.fila,
+      mensaje,
+    });
+    const user = userByEmail.get(correo);
+    if (user) {
+      const ci = user.personalData?.numeroDocumento;
+      if (user.personalData && ci !== p.ci) {
+        errores.push(
+          issue(
+            `La cuenta ${correo} ya está vinculada a otra persona (C.I. ${ci ?? 'sin C.I.'})`
+          )
+        );
+      } else linkUser.set(p.ci, user.id);
+    } else if (personaByCi.get(p.ci)?.userId) {
+      // Already linked to an account with another email: left as it is
+    } else if (nuevos.has(correo)) {
+      errores.push(issue(`El correo ${correo} se repite en otra persona`));
+    } else if (!enPuesto.has(p.ci)) {
+      avisos.push(
+        issue(`Sin puesto vigente: no se crea cuenta para ${correo}`)
+      );
+    } else if (!isEmailDomainAllowed(correo, allowedDomains)) {
+      avisos.push(
+        issue(`El dominio de ${correo} no está permitido: no se crea su cuenta`)
+      );
+    } else {
+      crearCuenta.add(p.ci);
+      nuevos.add(correo);
+    }
+  }
+  return { linkUser, crearCuenta };
 }
 
 /** Dependencies in two passes: rows first, then who each one depends on */

@@ -160,6 +160,10 @@ export const PageMovilidadImportar = () => {
                   {t('movilidad:importar.terminations', {
                     count: result.resumen.bajas,
                   })}
+                  {' · '}
+                  {t('movilidad:importar.accounts', {
+                    count: result.resumen.cuentas,
+                  })}
                 </p>
 
                 {result.errores.length > 0 ? (

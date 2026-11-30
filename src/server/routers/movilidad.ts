@@ -232,6 +232,7 @@ export default {
           asignaciones: zConteo,
           delegaciones: zConteo,
           bajas: z.number(),
+          cuentas: z.number(),
         }),
         errores: z.array(zIssue),
         avisos: z.array(zIssue),

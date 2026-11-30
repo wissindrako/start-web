@@ -21,6 +21,8 @@
     "same": "Same",
     "terminations_one": "{{count}} termination (end movement)",
     "terminations_other": "{{count}} terminations (end movements)",
+    "accounts_one": "{{count}} new account (no roles)",
+    "accounts_other": "{{count}} new accounts (no roles)",
     "errors_one": "{{count}} error: fix it in the spreadsheet and check it again",
     "errors_other": "{{count}} errors: fix them in the spreadsheet and check it again",
     "warnings_one": "{{count}} warning (does not prevent importing)",
