@@ -137,6 +137,12 @@ const fixedLoginCode =
   (import.meta.env.DEV || envClient.VITE_IS_DEMO
     ? AUTH_EMAIL_OTP_MOCKED
     : undefined);
+// The pilot's administrators have a code of their own
+const fixedLoginCodeFor = (email: string) =>
+  envServer.AUTH_EMAIL_OTP_FIXED_ADMIN &&
+  envServer.AUTH_EMAIL_OTP_FIXED_ADMIN_EMAILS.includes(email.toLowerCase())
+    ? envServer.AUTH_EMAIL_OTP_FIXED_ADMIN
+    : fixedLoginCode;
 
 export const auth = betterAuth({
   // Issuer of the identity center: tokens carry it and systems verify it
@@ -236,7 +242,9 @@ export const auth = betterAuth({
       disableSignUp: false,
       // Overridden per code with the access settings (databaseHooks below)
       expiresIn: ACCESS_DEFAULTS.loginCodeMinutes * 60,
-      ...(fixedLoginCode ? { generateOTP: () => fixedLoginCode } : undefined),
+      ...(fixedLoginCode
+        ? { generateOTP: ({ email }) => fixedLoginCodeFor(email) }
+        : undefined),
       async sendVerificationOTP({ email, otp, type }) {
         await match(type)
           .with('sign-in', async () => {

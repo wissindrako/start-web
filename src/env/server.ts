@@ -33,6 +33,22 @@ export const envServer = createEnv({
       .string()
       .regex(/^\d{6}$/, 'Six digits')
       .optional(),
+    // Its own code for the administrators of that pilot (comma-separated
+    // emails), so the shared one does not open their accounts
+    AUTH_EMAIL_OTP_FIXED_ADMIN: z
+      .string()
+      .regex(/^\d{6}$/, 'Six digits')
+      .optional(),
+    AUTH_EMAIL_OTP_FIXED_ADMIN_EMAILS: z
+      .string()
+      .optional()
+      .transform(
+        (value) =>
+          value
+            ?.split(',')
+            .map((email) => email.trim().toLowerCase())
+            .filter(Boolean) ?? []
+      ),
 
     // Name shown in authenticator apps next to the user's email
     AUTH_TWO_FACTOR_ISSUER: z.string().prefault('Nucleo'),
