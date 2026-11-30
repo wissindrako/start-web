@@ -276,6 +276,9 @@ export async function importarPlanilla(
   }
 
   // ── Save: all or nothing ─────────────────────────────────────────────────
+  const baseRoleId = (
+    await db.role.findUnique({ where: { name: 'user' }, select: { id: true } })
+  )?.id;
   await db.$transaction(
     async (tx) => {
       const depId = await guardarDependencias(tx, planilla);
@@ -309,11 +312,17 @@ export async function importarPlanilla(
                   emailVerified: true,
                   name: nombreCompleto(p),
                   role: 'user',
+                  // nucleo's base role, as an invitation gives; the others
+                  // come from the post (roles-por-puesto.ts)
+                  ...(baseRoleId
+                    ? { roles: { create: { roleId: baseRoleId } } }
+                    : {}),
                 },
               })
             ).id
           : linkUser.get(p.ci);
         const data = { ...personaData(p), ...(userId ? { userId } : {}) };
+
         const saved = await tx.personalData.upsert({
           where: { numeroDocumento: p.ci },
           create: { numeroDocumento: p.ci, ...data },
@@ -360,12 +369,26 @@ export async function importarPlanilla(
 }
 
 type PersonaRow = Planilla['personas'][number];
+type PuestoRow = Planilla['puestos'][number];
 
 const nombreCompleto = (p: PersonaRow) =>
   [p.nombre, p.primerApellido, p.segundoApellido].filter(Boolean).join(' ');
 
 /** Today at 00:00 UTC, like the dates read from the spreadsheet */
 const hoy = () => new Date(new Date().toISOString().slice(0, 10));
+
+/** Posts each person holds today, by C.I. */
+function puestosVigentes(planilla: Planilla) {
+  const today = hoy();
+  const puestoByCode = new Map(planilla.puestos.map((p) => [p.codigo, p]));
+  const vigentes = new Map<string, PuestoRow[]>();
+  for (const a of planilla.asignaciones) {
+    const puesto = puestoByCode.get(a.puesto);
+    if (!puesto || a.desde > today || (a.hasta && a.hasta < today)) continue;
+    vigentes.set(a.ci, [...(vigentes.get(a.ci) ?? []), puesto]);
+  }
+  return vigentes;
+}
 
 /**
  * Who gets linked to an existing account (same institutional email) and who
@@ -399,12 +422,7 @@ async function planearCuentas(
   });
   const userByEmail = new Map(users.map((u) => [u.email.toLowerCase(), u]));
   const { allowedDomains } = await getAccessSettings();
-  const today = hoy();
-  const enPuesto = new Set(
-    planilla.asignaciones
-      .filter((a) => a.desde <= today && (!a.hasta || a.hasta >= today))
-      .map((a) => a.ci)
-  );
+  const enPuesto = puestosVigentes(planilla);
 
   const linkUser = new Map<string, string>(); // ci → user id
   const crearCuenta = new Set<string>(); // ci

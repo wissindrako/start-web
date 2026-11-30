@@ -2,6 +2,7 @@ import { ORPCError } from '@orpc/client';
 
 import { AVAILABLE_PERMISSIONS } from '@/features/role/schema';
 import { db } from '@/server/db';
+import { rolesPorPuesto } from '@/server/roles-por-puesto';
 
 type Db = typeof db;
 
@@ -10,7 +11,8 @@ export type DynamicPermission = { subject: string; action: string };
 export type PermissionSource = 'role' | 'grant';
 
 export type EffectivePermissions = {
-  roles: { id: string; name: string }[];
+  /** porPuesto: given by the user's current post (acceso.regla_rol) */
+  roles: { id: string; name: string; porPuesto?: boolean }[];
   permissions: (DynamicPermission & { source: PermissionSource })[];
   denied: DynamicPermission[];
 };
@@ -21,7 +23,8 @@ const keyOf = ({ subject, action }: DynamicPermission) =>
 /**
  * Effective permissions of a user in one system (`systemId: null` = the
  * identity center itself):
- *   permissions of the roles of that system
+ *   permissions of the roles of that system (assigned, or by the user's
+ *   current post: roles-por-puesto.ts)
  *   + granted privileges
  *   - denied privileges (deny wins)
  * Expired privileges are ignored. Roles of other systems never count, so an
@@ -33,13 +36,14 @@ export async function getEffectivePermissions(
 ): Promise<EffectivePermissions> {
   const now = new Date();
 
-  const [assignments, overrides] = await Promise.all([
+  const [stored, byPost, overrides] = await Promise.all([
     prisma.userRoleAssignment.findMany({
       where: { userId, role: { systemId } },
       include: {
         role: { include: { permissions: { include: { permission: true } } } },
       },
     }),
+    rolesPorPuesto(prisma, userId, now),
     prisma.userPermissionOverride.findMany({
       where: {
         userId,
@@ -49,6 +53,21 @@ export async function getEffectivePermissions(
       include: { permission: true },
     }),
   ]);
+
+  const storedIds = new Set(stored.map(({ role }) => role.id));
+  const extraIds = byPost
+    .filter((role) => role.systemId === systemId && !storedIds.has(role.id))
+    .map((role) => role.id);
+  const extra = extraIds.length
+    ? await prisma.role.findMany({
+        where: { id: { in: extraIds } },
+        include: { permissions: { include: { permission: true } } },
+      })
+    : [];
+  const assignments = [
+    ...stored.map(({ role }) => ({ role, porPuesto: false })),
+    ...extra.map((role) => ({ role, porPuesto: true })),
+  ];
 
   const effective = new Map<
     string,
@@ -88,7 +107,11 @@ export async function getEffectivePermissions(
   }
 
   return {
-    roles: assignments.map(({ role }) => ({ id: role.id, name: role.name })),
+    roles: assignments.map(({ role, porPuesto }) => ({
+      id: role.id,
+      name: role.name,
+      ...(porPuesto ? { porPuesto } : {}),
+    })),
     permissions: [...effective.values()].sort((a, b) =>
       keyOf(a).localeCompare(keyOf(b))
     ),

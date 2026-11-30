@@ -18,6 +18,7 @@
     "movilidadPersonal": "Staff",
     "movilidadPuestos": "Posts",
     "movilidadDelegaciones": "Delegations",
+    "movilidadRoles": "Roles by post",
     "movilidadImportar": "Import spreadsheet"
   }
 }

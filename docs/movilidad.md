@@ -133,9 +133,22 @@ repetidas, referencias entre hojas, que el organigrama no dé vueltas, un solo t
 contra lo que ya está en la base), que un «Movimiento de fin» traiga «Hasta» y que la cuenta con ese correo no esté
 vinculada a otra persona. El **correo institucional** vincula a la persona con su cuenta si ya existe. Si no existe y
 la persona tiene una **asignación vigente** en la planilla, la importación **crea la cuenta** (nombre completo, correo
-verificado, **sin roles**: cada sistema da los suyos, p. ej. SIGECON con `pnpm datos:usuarios`) y la vincula; respeta
+verificado y el rol base `user`; los demás roles salen de su puesto, ver Roles por puesto) y la vincula; respeta
 los dominios permitidos de Configuración → Acceso. Quien no tiene puesto vigente (una baja) no recibe cuenta: el correo
 queda guardado (aviso). La vista previa cuenta las cuentas nuevas; volver a importar no crea otra.
+
+**Roles por puesto** (`acceso.regla_rol`, pantalla **Movilidad → Roles por cargo**, permiso `role`): una regla da un
+rol a quien ocupa un puesto con esa **denominación** (comparada sin tildes, mayúsculas ni espacios de más) y/o en esa
+**dependencia**; una regla sin ninguna de las dos vale para todos los que tienen puesto vigente. Los roles por puesto
+**no se guardan en el usuario**: `getEffectivePermissions` (`src/server/roles-por-puesto.ts`) los calcula cada vez
+desde los puestos vigentes **hoy** (titular, interino, suplencia, rotación, comisión, y los del delegante mientras dure
+una delegación) y las reglas vigentes hoy. Así siguen al instante cualquier cambio: una designación registrada en el
+sistema, un interinato que termina, un contrato que vence o una regla que pasa a otro cargo. En el token y en los
+permisos se marcan `porPuesto`. Una regla **nunca se borra**: se cierra con fecha, y «Pasar a otro cargo» la cierra hoy
+y abre la nueva desde mañana; con el historial de puestos de RR.HH. se sabe qué rol tuvo cada quien en cada fecha. Cada
+sistema hace la carga inicial de sus reglas (SIGECON: `pnpm datos:reglas-roles`). La importación solo da el rol base
+`user` al crear la cuenta. Los roles dados **a mano** (pantalla Usuarios, invitación) quedan en `acceso.historial_rol`:
+quién, cuándo, qué rol y si se dio o se quitó.
 
 La planilla de la UCE se genera en SIGECON (`scripts/datos-uce/plantilla-rrhh.py`, ver su
 `docs/fuentes-organigrama-2026.md` §5); la copia con nombres y C.I. no va a ningún repositorio.

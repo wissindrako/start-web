@@ -42,6 +42,7 @@ import { Route as ManagerUsersIdIndexRouteImport } from './routes/manager/users/
 import { Route as ManagerRolesNewIndexRouteImport } from './routes/manager/roles/new.index'
 import { Route as ManagerRolesIdIndexRouteImport } from './routes/manager/roles/$id.index'
 import { Route as ManagerOrganizacionEstructuraIndexRouteImport } from './routes/manager/organizacion/estructura.index'
+import { Route as ManagerMovilidadRolesIndexRouteImport } from './routes/manager/movilidad/roles.index'
 import { Route as ManagerMovilidadPuestosIndexRouteImport } from './routes/manager/movilidad/puestos.index'
 import { Route as ManagerMovilidadPersonalIndexRouteImport } from './routes/manager/movilidad/personal.index'
 import { Route as ManagerMovilidadImportarIndexRouteImport } from './routes/manager/movilidad/importar.index'
@@ -229,6 +230,12 @@ const ManagerOrganizacionEstructuraIndexRoute =
     path: '/organizacion/estructura/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
+const ManagerMovilidadRolesIndexRoute =
+  ManagerMovilidadRolesIndexRouteImport.update({
+    id: '/movilidad/roles/',
+    path: '/movilidad/roles/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
 const ManagerMovilidadPuestosIndexRoute =
   ManagerMovilidadPuestosIndexRouteImport.update({
     id: '/movilidad/puestos/',
@@ -372,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/manager/movilidad/importar/': typeof ManagerMovilidadImportarIndexRoute
   '/manager/movilidad/personal/': typeof ManagerMovilidadPersonalIndexRoute
   '/manager/movilidad/puestos/': typeof ManagerMovilidadPuestosIndexRoute
+  '/manager/movilidad/roles/': typeof ManagerMovilidadRolesIndexRoute
   '/manager/organizacion/estructura/': typeof ManagerOrganizacionEstructuraIndexRoute
   '/manager/roles/$id/': typeof ManagerRolesIdIndexRoute
   '/manager/roles/new/': typeof ManagerRolesNewIndexRoute
@@ -422,6 +430,7 @@ export interface FileRoutesByTo {
   '/manager/movilidad/importar': typeof ManagerMovilidadImportarIndexRoute
   '/manager/movilidad/personal': typeof ManagerMovilidadPersonalIndexRoute
   '/manager/movilidad/puestos': typeof ManagerMovilidadPuestosIndexRoute
+  '/manager/movilidad/roles': typeof ManagerMovilidadRolesIndexRoute
   '/manager/organizacion/estructura': typeof ManagerOrganizacionEstructuraIndexRoute
   '/manager/roles/$id': typeof ManagerRolesIdIndexRoute
   '/manager/roles/new': typeof ManagerRolesNewIndexRoute
@@ -476,6 +485,7 @@ export interface FileRoutesById {
   '/manager/movilidad/importar/': typeof ManagerMovilidadImportarIndexRoute
   '/manager/movilidad/personal/': typeof ManagerMovilidadPersonalIndexRoute
   '/manager/movilidad/puestos/': typeof ManagerMovilidadPuestosIndexRoute
+  '/manager/movilidad/roles/': typeof ManagerMovilidadRolesIndexRoute
   '/manager/organizacion/estructura/': typeof ManagerOrganizacionEstructuraIndexRoute
   '/manager/roles/$id/': typeof ManagerRolesIdIndexRoute
   '/manager/roles/new/': typeof ManagerRolesNewIndexRoute
@@ -531,6 +541,7 @@ export interface FileRouteTypes {
     | '/manager/movilidad/importar/'
     | '/manager/movilidad/personal/'
     | '/manager/movilidad/puestos/'
+    | '/manager/movilidad/roles/'
     | '/manager/organizacion/estructura/'
     | '/manager/roles/$id/'
     | '/manager/roles/new/'
@@ -581,6 +592,7 @@ export interface FileRouteTypes {
     | '/manager/movilidad/importar'
     | '/manager/movilidad/personal'
     | '/manager/movilidad/puestos'
+    | '/manager/movilidad/roles'
     | '/manager/organizacion/estructura'
     | '/manager/roles/$id'
     | '/manager/roles/new'
@@ -634,6 +646,7 @@ export interface FileRouteTypes {
     | '/manager/movilidad/importar/'
     | '/manager/movilidad/personal/'
     | '/manager/movilidad/puestos/'
+    | '/manager/movilidad/roles/'
     | '/manager/organizacion/estructura/'
     | '/manager/roles/$id/'
     | '/manager/roles/new/'
@@ -897,6 +910,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerOrganizacionEstructuraIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
+    '/manager/movilidad/roles/': {
+      id: '/manager/movilidad/roles/'
+      path: '/movilidad/roles'
+      fullPath: '/manager/movilidad/roles/'
+      preLoaderRoute: typeof ManagerMovilidadRolesIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
     '/manager/movilidad/puestos/': {
       id: '/manager/movilidad/puestos/'
       path: '/movilidad/puestos'
@@ -1080,6 +1100,7 @@ interface ManagerRouteRouteChildren {
   ManagerMovilidadImportarIndexRoute: typeof ManagerMovilidadImportarIndexRoute
   ManagerMovilidadPersonalIndexRoute: typeof ManagerMovilidadPersonalIndexRoute
   ManagerMovilidadPuestosIndexRoute: typeof ManagerMovilidadPuestosIndexRoute
+  ManagerMovilidadRolesIndexRoute: typeof ManagerMovilidadRolesIndexRoute
   ManagerOrganizacionEstructuraIndexRoute: typeof ManagerOrganizacionEstructuraIndexRoute
   ManagerRolesIdIndexRoute: typeof ManagerRolesIdIndexRoute
   ManagerRolesNewIndexRoute: typeof ManagerRolesNewIndexRoute
@@ -1111,6 +1132,7 @@ const ManagerRouteRouteChildren: ManagerRouteRouteChildren = {
   ManagerMovilidadImportarIndexRoute: ManagerMovilidadImportarIndexRoute,
   ManagerMovilidadPersonalIndexRoute: ManagerMovilidadPersonalIndexRoute,
   ManagerMovilidadPuestosIndexRoute: ManagerMovilidadPuestosIndexRoute,
+  ManagerMovilidadRolesIndexRoute: ManagerMovilidadRolesIndexRoute,
   ManagerOrganizacionEstructuraIndexRoute:
     ManagerOrganizacionEstructuraIndexRoute,
   ManagerRolesIdIndexRoute: ManagerRolesIdIndexRoute,
@@ -1173,6 +1195,7 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
 
 import type { getRouter } from './router.tsx'
 import type { createStart } from '@tanstack/react-start'

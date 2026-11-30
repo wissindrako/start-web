@@ -40,6 +40,16 @@ export async function acceptInvitation(
         update: {},
       })
     ),
+    prisma.historialRol.createMany({
+      data: invitation.roles.map((role) => ({
+        userId: user.id,
+        roleId: role.id,
+        rol: role.name,
+        accion: 'ASIGNAR' as const,
+        origen: 'Invitación',
+        registradoPorId: invitation.invitedById,
+      })),
+    }),
     prisma.invitation.update({
       where: { id: invitation.id },
       data: { acceptedAt: new Date() },

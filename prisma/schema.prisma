@@ -55,6 +55,10 @@ model User {
   roles        UserRoleAssignment[]
   personalData PersonalData?
 
+  historialRoles      HistorialRol[] @relation("historialRolUsuario")
+  historialRegistrado HistorialRol[] @relation("historialRolRegistradoPor")
+  reglasRegistradas   ReglaRol[]     @relation("reglaRolRegistradoPor")
+
   permissionOverrides        UserPermissionOverride[] @relation("overrideUser")
   grantedPermissionOverrides UserPermissionOverride[] @relation("overrideGrantedBy")
 
@@ -206,10 +210,69 @@ model Role {
   externalSystem  ExternalSystem?      @relation(fields: [systemId], references: [id], onDelete: SetNull)
   permissions     RolePermission[]
   userAssignments UserRoleAssignment[]
+  rules           ReglaRol[]
+  historial       HistorialRol[]
 
   invitations Invitation[]
 
   @@map("role")
+  @@schema("acceso")
+}
+
+/// Who gets a role from their current post. The role is not stored on the
+/// user: it is worked out each time from the posts held today (permissions.ts),
+/// so it follows any change of post at once. Every criterion that is set must
+/// match (an empty rule: everyone with a current post). A rule is never
+/// deleted: it is closed (vigenteHasta), so who had which role when is known.
+model ReglaRol {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  roleId            String    @map("role_id") @db.Uuid
+  role              Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  /// Post name (movilidad.puesto.denominacion), compared without accents,
+  /// case or extra spaces
+  denominacion      String?
+  /// Code of the post's dependency (organizacion.dependencia.codigo)
+  dependenciaCodigo String?   @map("dependencia_codigo")
+  vigenteDesde      DateTime  @default(now()) @map("vigente_desde") @db.Date
+  /// Last day (inclusive); null while in force
+  vigenteHasta      DateTime? @map("vigente_hasta") @db.Date
+  /// Why it was created or closed (memo, resolution...)
+  observaciones     String?
+  registradoPorId   String?   @map("registrado_por_id") @db.Uuid
+  registradoPor     User?     @relation("reglaRolRegistradoPor", fields: [registradoPorId], references: [id], onDelete: SetNull)
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  @@index([roleId])
+  @@map("regla_rol")
+  @@schema("acceso")
+}
+
+enum AccionRol {
+  ASIGNAR
+  QUITAR
+
+  @@schema("acceso")
+}
+
+/// Log of the roles given or taken away by hand (the ones by post come from
+/// the post history and the rules)
+model HistorialRol {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  user            User      @relation("historialRolUsuario", fields: [userId], references: [id], onDelete: Cascade)
+  roleId          String?   @map("role_id") @db.Uuid
+  role            Role?     @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  /// Name of the role at the time (kept if the role is deleted)
+  rol             String
+  accion          AccionRol
+  /// How: "Usuarios" screen, invitation...
+  origen          String
+  registradoPorId String?   @map("registrado_por_id") @db.Uuid
+  registradoPor   User?     @relation("historialRolRegistradoPor", fields: [registradoPorId], references: [id], onDelete: SetNull)
+  fecha           DateTime  @default(now())
+
+  @@index([userId])
+  @@map("historial_rol")
   @@schema("acceso")
 }
 

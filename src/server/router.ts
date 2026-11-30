@@ -14,6 +14,7 @@ import movilidadRouter from './routers/movilidad';
 import organizacionRouter from './routers/organizacion';
 import personalDataRouter from './routers/personal-data';
 import privilegeRouter from './routers/privilege';
+import reglaRolRouter from './routers/regla-rol';
 import roleRouter from './routers/role';
 import systemConfigRouter from './routers/system-config';
 import userRouter from './routers/user';
@@ -35,6 +36,7 @@ export const router = {
   organizacion: organizacionRouter,
   personalData: personalDataRouter,
   privilege: privilegeRouter,
+  reglaRol: reglaRolRouter,
   role: roleRouter,
   systemConfig: systemConfigRouter,
   user: userRouter,

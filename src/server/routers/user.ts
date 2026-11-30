@@ -682,13 +682,34 @@ export default {
         )
       );
 
-      await context.db.userRoleAssignment.deleteMany({
-        where: { userId: input.id },
-      });
-      if (input.roleIds.length > 0) {
-        await context.db.userRoleAssignment.createMany({
+      // Who gave or took away each role by hand is kept (acceso.historial_rol)
+      const names = new Map(
+        (
+          await context.db.role.findMany({
+            where: { id: { in: changedIds } },
+            select: { id: true, name: true },
+          })
+        ).map((role) => [role.id, role.name])
+      );
+      await context.db.$transaction([
+        context.db.userRoleAssignment.deleteMany({
+          where: { userId: input.id },
+        }),
+        context.db.userRoleAssignment.createMany({
           data: input.roleIds.map((roleId) => ({ userId: input.id, roleId })),
-        });
-      }
+        }),
+        context.db.historialRol.createMany({
+          data: changedIds.map((roleId) => ({
+            userId: input.id,
+            roleId,
+            rol: names.get(roleId) ?? '',
+            accion: currentIds.includes(roleId)
+              ? ('QUITAR' as const)
+              : ('ASIGNAR' as const),
+            origen: 'Pantalla Usuarios',
+            registradoPorId: context.user.id,
+          })),
+        }),
+      ]);
     }),
 };

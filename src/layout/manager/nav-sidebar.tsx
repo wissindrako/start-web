@@ -5,6 +5,7 @@ import {
   FileSpreadsheetIcon,
   HandshakeIcon,
   IdCardIcon,
+  KeyRoundIcon,
   LayoutDashboardIcon,
   NetworkIcon,
   PanelLeftIcon,
@@ -208,6 +209,23 @@ export const NavSidebar = (props: { children?: ReactNode }) => {
                                 <span>
                                   {t('layout:nav.movilidadDelegaciones')}
                                 </span>
+                              </span>
+                            }
+                          />
+                        )}
+                      </Link>
+                    </SidebarMenuItem>
+                  </WithPermissions>
+                  <WithPermissions permissions={[{ role: ['read'] }]}>
+                    <SidebarMenuItem>
+                      <Link to="/manager/movilidad/roles">
+                        {({ isActive }) => (
+                          <SidebarMenuButton
+                            isActive={isActive}
+                            render={
+                              <span>
+                                <KeyRoundIcon />
+                                <span>{t('layout:nav.movilidadRoles')}</span>
                               </span>
                             }
                           />
