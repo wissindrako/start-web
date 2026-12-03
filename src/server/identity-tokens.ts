@@ -9,7 +9,11 @@ export const ISSUER = `${envClient.VITE_BASE_URL}/api/auth`;
 export const CENTER_API_RESOURCE = `${envClient.VITE_BASE_URL}/api/rest`;
 
 // What a system's service credentials can do in the external API
-export const SERVICE_SCOPES = ['permissions:read', 'catalog:write'] as const;
+export const SERVICE_SCOPES = [
+  'permissions:read',
+  'catalog:write',
+  'hr:read',
+] as const;
 export type ServiceScope = (typeof SERVICE_SCOPES)[number];
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;

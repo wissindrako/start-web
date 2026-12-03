@@ -6,6 +6,8 @@ import {
   type ServiceScope,
   verifyServiceToken,
 } from '@/server/identity-tokens';
+import { dia } from '@/server/movilidad/consultas';
+import { jefaturasEnFecha, puestosEnFecha } from '@/server/movilidad/externo';
 import { publicProcedure } from '@/server/orpc';
 import { getEffectivePermissions } from '@/server/permissions';
 
@@ -66,6 +68,15 @@ const externalApiProcedure = (scope: ServiceScope) =>
     return next({ context: { system } });
   });
 
+const zDate = () =>
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional();
+
+const zKind = () =>
+  z.enum(['TITULAR', 'INTERINO', 'ROTACION', 'COMISION', 'SUPLENCIA']);
+
 const zModule = () =>
   z.object({
     name: z.string().trim().toLowerCase().min(1),
@@ -102,6 +113,70 @@ export default {
           subject,
           action,
         })),
+      };
+    }),
+
+  // Who exercised each head (jefatura) of the organization chart on a date
+  // (default: today): cover and delegations included; name null = vacant
+  getHeads: externalApiProcedure('hr:read')
+    .route({ method: 'GET', path: '/external/hr/heads', tags })
+    .input(z.object({ date: zDate() }))
+    .output(
+      z.object({
+        date: z.string(),
+        heads: z.array(
+          z.object({
+            unitCode: z.string(),
+            unitName: z.string(),
+            position: z.string(),
+            name: z.string().nullable(),
+            email: z.string().nullable(),
+            kind: zKind().nullable(),
+            byDelegation: z.boolean(),
+            delegatorName: z.string().nullable(),
+          })
+        ),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const fecha = dia(input.date);
+      return {
+        date: fecha.toISOString().slice(0, 10),
+        heads: await jefaturasEnFecha(context.db, fecha),
+      };
+    }),
+
+  // The post each person (by email, comma separated) held on a date
+  getPositions: externalApiProcedure('hr:read')
+    .route({ method: 'GET', path: '/external/hr/positions', tags })
+    .input(
+      z.object({
+        date: zDate(),
+        emails: z
+          .string()
+          .transform((value) => value.split(',').filter((e) => e.trim()))
+          .pipe(z.array(z.string()).max(50)),
+      })
+    )
+    .output(
+      z.object({
+        date: z.string(),
+        positions: z.array(
+          z.object({
+            email: z.string(),
+            name: z.string(),
+            position: z.string(),
+            unitCode: z.string(),
+            kind: zKind(),
+          })
+        ),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const fecha = dia(input.date);
+      return {
+        date: fecha.toISOString().slice(0, 10),
+        positions: await puestosEnFecha(context.db, fecha, input.emails),
       };
     }),
 
