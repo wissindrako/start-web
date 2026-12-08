@@ -45,7 +45,7 @@ cp .zed/settings.example.json .zed/settings.json
 ```bash
 cp .env.example .env  # Setup your env variables
 pnpm install          # Install dependencies
-pnpm dk:init          # Start Docker containers (PostgreSQL, MinIO, Maildev)
+pnpm dk:init          # Start PostgreSQL (MinIO and Maildev are shared projects, see below)
 pnpm db:init          # Apply the migrations and seed the database
 ```
 
@@ -93,7 +93,7 @@ pnpm install
 **4. Levantar infraestructura e inicializar la base de datos**
 
 ```bash
-pnpm dk:init   # Descarga y levanta los contenedores Docker (Postgres, MinIO, Maildev)
+pnpm dk:init   # Levanta PostgreSQL (MinIO y Maildev son proyectos compartidos aparte)
                # También crea el bucket de MinIO en el primer arranque
 pnpm db:init   # Aplica las migraciones y ejecuta el seed inicial (ver docs/database.md)
 ```
@@ -128,9 +128,13 @@ Ver la guía completa con ejemplos de código, checklist y módulos de referenci
 
 #### Maildev to catch emails
 
-In development, the emails will not be sent and will be caught by [maildev](https://github.com/maildev/maildev) which runs as a Docker container.
+In development, the emails will not be sent and will be caught by [maildev](https://github.com/maildev/maildev) which runs as a Docker container shared with the other local systems, from its own project outside the repo (`docker compose -f E:\Desarrollo\maildev\docker-compose.yml up -d`; development only, never on the server).
 
-The maildev UI is available at [localhost:1080](http://localhost:1080) (port configurable via `DOCKER_MAILDEV_UI_PORT` in `.env`).
+The maildev UI is available at [localhost:1080](http://localhost:1080).
+
+### Files (MinIO)
+
+MinIO is shared too and runs from its own project (`docker compose -f E:\Desarrollo\minio\docker-compose.yml up -d`). Its `setup` service creates this system's bucket (`S3_BUCKET_NAME`, public download) and its own user, allowed only on that bucket: copy that user's key and secret from `E:\Desarrollo\minio\.env` (`NUCLEO_ACCESS_KEY_ID`, `NUCLEO_SECRET_ACCESS_KEY`) to `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
 
 #### Preview emails
 

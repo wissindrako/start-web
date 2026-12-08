@@ -38,7 +38,7 @@ PostgreSQL 17 en Docker, en el puerto **5441** (registrado en
 `D:/javascript/ports.json`):
 
 ```bash
-docker compose up -d postgres   # solo la base; MinIO y Maildev son opcionales
+docker compose up -d postgres   # solo la base; MinIO y Maildev son proyectos compartidos aparte
 pnpm db:deploy                  # base nueva: crea las tablas
 ```
 

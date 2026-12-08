@@ -1,5 +1,6 @@
 services:
   postgres:
+    restart: unless-stopped   # vuelve a levantar sola después de reiniciar el servidor
     image: postgres:17-alpine
     ports:
       - '${DOCKER_DATABASE_PORT}:5432'
@@ -17,57 +18,10 @@ services:
       timeout: 5s
       retries: 10
 
-  minio:
-    image: minio/minio:RELEASE.2025-07-23T15-54-02Z-cpuv1
-    ports:
-      - '${DOCKER_MINIO_API_PORT}:9010'
-      - '${DOCKER_MINIO_UI_PORT}:9011'
-    environment:
-      - MINIO_ROOT_USER=${DOCKER_MINIO_USERNAME}
-      - MINIO_ROOT_PASSWORD=${DOCKER_MINIO_PASSWORD}
-    volumes:
-      - minio:/data/minio
-    command: minio server /data/minio --address :${DOCKER_MINIO_API_PORT} --console-address :${DOCKER_MINIO_UI_PORT}
-    healthcheck:
-      test: ['CMD-SHELL', 'curl -sf http://localhost:${DOCKER_MINIO_API_PORT}/minio/health/live || exit 1']
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  maildev:
-    image: maildev/maildev:2.2.1
-    ports:
-      - '${DOCKER_MAILDEV_SMTP_PORT:-1025}:1025'
-      - '${DOCKER_MAILDEV_UI_PORT:-1080}:1080'
-    healthcheck:
-      test: ['CMD-SHELL', 'wget --spider --no-verbose --tries=1 -T 3 http://localhost:1080/healthz']
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  createbucket:
-    image: minio/mc:RELEASE.2025-08-13T08-35-41Z-cpuv1
-    profiles:
-      - init
-    depends_on:
-      minio:
-        condition: service_healthy
-    network_mode: service:minio
-    entrypoint: ['']
-    command: [
-        'sh',
-        '-c',
-        '
-        mc alias set default "http://${S3_HOST}" "${DOCKER_MINIO_USERNAME}" "${DOCKER_MINIO_PASSWORD}";
-        mc admin user add default ${S3_ACCESS_KEY_ID} ${S3_SECRET_ACCESS_KEY};
-        mc admin policy attach default readwrite --user ${S3_ACCESS_KEY_ID};
-        mc mb --ignore-existing default/${S3_BUCKET_NAME} 2>/dev/null;
-        mc anonymous set download default/${S3_BUCKET_NAME};
-        echo ''Bucket configuration completed successfully'';
-        ',
-      ]
-    restart: 'no'
+# MinIO (S3, 9010/9011) and Maildev (1025/1080) are not here: they are shared
+# with the other local systems and run as their own projects outside the repo
+# (E:\Desarrollo\minio, which creates this system's bucket and user, and
+# E:\Desarrollo\maildev, development only).
 
 volumes:
   postgres:
-  minio:
