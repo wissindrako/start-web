@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter, useSearch } from '@tanstack/react-router';
+import { GithubIcon, LockIcon, MailIcon } from 'lucide-react';
 import { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +14,7 @@ import {
   FormFieldLabel,
 } from '@/components/form';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 import { envClient } from '@/env/client';
 import { useAccessSettings } from '@/features/access-settings/use-access-settings';
@@ -160,90 +162,109 @@ export default function PageLogin({
   };
 
   return (
-    <Form {...form} onSubmit={submitHandler} className="flex flex-col gap-6">
-      <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-2xl font-bold">
+    <Form {...form} onSubmit={submitHandler} className="flex flex-col gap-5">
+      <header className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-semibold tracking-tight">
           {t(`${I18N_KEY_PAGE_PREFIX}.title`)}
         </h1>
-        <p className="text-sm text-balance text-muted-foreground">
+        <p className="text-sm text-pretty text-muted-foreground">
           {t(`${I18N_KEY_PAGE_PREFIX}.description`)}
         </p>
-      </div>
-      <div className="grid gap-6">
-        {bothModes && (
-          <div className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1">
-            {(['code', 'password'] as const).map((value) => (
-              <Button
-                key={value}
-                type="button"
-                size="sm"
-                variant={mode === value ? 'secondary' : 'ghost'}
-                onClick={() => setChosenMode(value)}
-              >
-                {t(`auth:pageLogin.modes.${value}`)}
-              </Button>
-            ))}
-          </div>
-        )}
-        <div className="grid gap-4">
+      </header>
+
+      {bothModes && (
+        <div className="grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-white/5 p-1">
+          {(['code', 'password'] as const).map((value) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant="ghost"
+              aria-pressed={mode === value}
+              className={
+                mode === value
+                  ? 'w-full bg-white px-1 text-xs text-neutral-900 shadow-none hover:bg-white hover:text-neutral-900 sm:px-3 sm:text-[0.8125rem]'
+                  : 'w-full px-1 text-xs text-neutral-400 hover:bg-white/5 hover:text-white sm:px-3 sm:text-[0.8125rem]'
+              }
+              onClick={() => setChosenMode(value)}
+            >
+              {t(`auth:pageLogin.modes.${value}`)}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      <div className="grid gap-4">
+        <FormField>
+          <FormFieldLabel className="sr-only">
+            {t('auth:common.email.label')}
+          </FormFieldLabel>
+          <FormFieldController
+            type="email"
+            control={form.control}
+            name="email"
+            size="lg"
+            autoComplete="email"
+            placeholder={t('auth:common.email.label')}
+            startAddon={<MailIcon />}
+            className="focus-within:border-white/40 focus-within:ring-white/20"
+          />
+        </FormField>
+
+        {mode === 'password' && (
           <FormField>
             <FormFieldLabel className="sr-only">
-              {t('auth:common.email.label')}
+              {t('auth:common.password.label')}
             </FormFieldLabel>
             <FormFieldController
-              type="email"
+              type="password"
               control={form.control}
-              name="email"
+              name="password"
               size="lg"
-              placeholder={t('auth:common.email.label')}
+              autoComplete="current-password"
+              placeholder={t('auth:common.password.label')}
+              startAddon={<LockIcon />}
+              className="focus-within:border-white/40 focus-within:ring-white/20"
             />
           </FormField>
-          {mode === 'password' && (
-            <FormField>
-              <FormFieldLabel className="sr-only">
-                {t('auth:common.password.label')}
-              </FormFieldLabel>
-              <FormFieldController
-                type="password"
-                control={form.control}
-                name="password"
-                size="lg"
-                autoComplete="current-password"
-                placeholder={t('auth:common.password.label')}
-              />
-            </FormField>
-          )}
-          <Button
-            loading={form.formState.isSubmitting}
-            type="submit"
-            size="lg"
-            className="w-full"
-          >
-            {mode === 'password'
-              ? t('auth:pageLogin.loginWithPassword')
-              : t(`${I18N_KEY_PAGE_PREFIX}.loginWithEmail`)}
-          </Button>
-          {mode === 'code' && <LoginEmailHint />}
-        </div>
-        <div className="relative text-center text-sm after:absolute after:inset-0 after:top-1/2 after:z-0 after:flex after:items-center after:border-t after:border-border">
-          <span className="relative z-10 bg-background px-2 text-muted-foreground">
-            {t(`${I18N_KEY_PAGE_PREFIX}.spacer`)}
-          </span>
-        </div>
+        )}
+
         <Button
-          className="w-full"
-          variant="secondary"
-          disabled={envClient.VITE_IS_DEMO}
-          loading={
-            social.variables === 'github' &&
-            (social.isPending || social.isSuccess)
-          }
+          loading={form.formState.isSubmitting}
+          type="submit"
           size="lg"
-          onClick={() => social.mutate('github')}
+          className="w-full"
         >
-          {t(`${I18N_KEY_PAGE_PREFIX}.loginWithSocial`, { provider: 'GitHub' })}
+          {mode === 'password'
+            ? t('auth:pageLogin.loginWithPassword')
+            : t(`${I18N_KEY_PAGE_PREFIX}.loginWithEmail`)}
         </Button>
+
+        {mode === 'code' && <LoginEmailHint />}
       </div>
+
+      <div className="flex items-center gap-3">
+        <Separator className="flex-1 bg-white/10" />
+        <span className="text-xs text-neutral-500">
+          {t(`${I18N_KEY_PAGE_PREFIX}.spacer`)}
+        </span>
+        <Separator className="flex-1 bg-white/10" />
+      </div>
+
+      <Button
+        className="w-full border-white/15 bg-white/5 hover:bg-white/10 hover:text-white"
+        variant="secondary"
+        disabled={envClient.VITE_IS_DEMO}
+        loading={
+          social.variables === 'github' &&
+          (social.isPending || social.isSuccess)
+        }
+        size="lg"
+        onClick={() => social.mutate('github')}
+      >
+        <GithubIcon />
+        {t(`${I18N_KEY_PAGE_PREFIX}.loginWithSocial`, { provider: 'GitHub' })}
+      </Button>
     </Form>
   );
 }
