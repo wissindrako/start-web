@@ -5,6 +5,13 @@
     "empty": "Todavía no hay invitaciones",
     "invitedBy": "Invitado por {{name}} el {{date}}",
     "expiresAt": "Vence el {{date}}",
+    "search": "Buscar por email",
+    "allStatuses": "Todos los estados",
+    "columns": {
+      "email": "Email",
+      "access": "Sistema y roles",
+      "status": "Estado"
+    },
     "signupOpen": "El registro público está abierto: cualquiera puede crear su cuenta. Las invitaciones sirven para asignar roles de antemano.",
     "signupClosed": "El registro público está cerrado: solo pueden entrar los usuarios existentes y las personas invitadas."
   },

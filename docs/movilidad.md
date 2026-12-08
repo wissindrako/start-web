@@ -31,7 +31,7 @@ Es decir: el SOA conforma las áreas y unidades; el SAP programa los puestos sob
 | Esquema | Tabla | Qué guarda |
 |---|---|---|
 | `personal` | `persona` | La persona: nombre, documento, contacto. Es el ancla estable (no cambia aunque cambie de puesto). Puede existir **sin cuenta** (`userId` nulo); al borrar la cuenta, la persona queda |
-| `organizacion` | `dependencia` | Cajas del organigrama: DGE → unidad → área (`nivel`), con `padre_id`, código, sigla y vigencia |
+| `organizacion` | `dependencia` | Cajas del organigrama: DGE → unidad → área (`nivel`), con `padre_id`, código, sigla, vigencia y `nivel_jerarquico` (directivo, apoyo, control, ejecutivo administrativo o sustantivo; nulo = hereda el de la que depende, salvo el directivo) |
 | `movilidad` | `puesto` | Puesto del SAP: ítem de planta o puesto eventual (`tipo_vinculo`), código, número, denominación, dependencia y si es la **jefatura** de esa dependencia |
 | `movilidad` | `asignacion` | Persona ↔ puesto por un periodo: **la movilidad**. Tipo: titular, interino, rotación, comisión o suplencia |
 | `movilidad` | `movimiento` | El acto de RR.HH. (memorándum, resolución) que abre o cierra asignaciones |
@@ -118,11 +118,19 @@ puesto, el movimiento se guarda con fecha efectiva **el día siguiente**. Se cre
 para las que ya existen, y solo si todavía no tienen movimiento de fin: volver a importar la misma planilla no lo
 duplica. El resumen de la revisión muestra cuántas bajas se registrarían.
 
+**Nivel jerárquico:** dice dónde va cada dependencia en el organigrama (Estructura orgánica → Organigrama): la
+directiva arriba; debajo, a los costados del tronco, el nivel de apoyo en su propia banda y luego el de control en la
+siguiente; las unidades ejecutivas en una
+fila; sus áreas (nivel operativo) apiladas debajo de cada una. Un área sin nivel propio hereda el de su unidad. Si la
+hoja Dependencias **no tiene la columna**, la importación no toca el nivel guardado; con la columna, la celda vacía lo
+deja en «hereda». También se cambia en la vista Lista con el permiso `organizacion:update`
+(`organizacion.nivelJerarquico`). Sin ningún nivel cargado, el organigrama se acomoda por profundidad.
+
 **Formato** (una hoja por tabla, encabezados en la fila 1; los obligatorios llevan `*`):
 
 | Hoja | Columnas |
 |---|---|
-| Dependencias | Código*, Sigla, Nombre*, Nivel* (Dirección, Unidad, Área), Depende de (código), Vigente desde*, Vigente hasta, Orden, Observaciones |
+| Dependencias | Código*, Sigla, Nombre*, Nivel* (Dirección, Unidad, Área), Depende de (código), Vigente desde*, Vigente hasta, Orden, Observaciones, Nivel jerárquico (opcional: Directivo, Apoyo, Control, Ejecutivo administrativo, Ejecutivo sustantivo; acepta «Nivel de Control», «Nivel Ejecutivo y Operativo Sustantivo»…) |
 | Puestos | Código de puesto*, Tipo de vínculo* (Ítem de planta, Eventual, Consultor), N° ítem o contrato, Denominación*, Código de dependencia*, ¿Jefatura?* (Sí/No), Vigente desde*, Vigente hasta, Observaciones |
 | Personas | C.I.*, Complemento / expedido, Nombres*, Primer apellido*, Segundo apellido, Fecha de nacimiento, Género (M/F), Celular, Correo institucional |
 | Asignaciones | C.I.*, Código de puesto*, Tipo* (Titular, Interino, Rotación, Comisión, Suplencia), Desde*, Hasta, Tipo de movimiento, Movimiento de fin (Baja, Conclusión…), Documento, Observaciones |

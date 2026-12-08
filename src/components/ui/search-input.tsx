@@ -51,8 +51,15 @@ export const SearchInput = ({
   const inputRef = mergeRefs([ref, internalRef]);
 
   const [search, setSearch] = useState<string>(value ?? defaultValue ?? '');
+  // Last value given to onChange: the debounce fires on mount and when the
+  // value comes from outside, and that is no change (a list would go back to
+  // its first page)
+  const emittedRef = useRef(value ?? defaultValue ?? '');
 
   const onChangeEvent = useEffectEvent((s: string) => {
+    const current = value ?? emittedRef.current;
+    if (s === current) return;
+    emittedRef.current = s;
     onChange?.(s);
   });
 

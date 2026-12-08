@@ -34,6 +34,7 @@
   },
   "common": {
     "date": "Date",
+    "asOfLabel": "As of",
     "today": "Today",
     "asOf": "As of {{date}}",
     "search": "Search by name or ID",
@@ -71,7 +72,13 @@
     "count_one": "{{count}} person",
     "count_other": "{{count}} people",
     "includeWithout": "Include people without a post on that date",
-    "noPost": "No post on that date"
+    "noPost": "No post on that date",
+    "columns": {
+      "name": "Person",
+      "document": "ID number",
+      "email": "Email",
+      "posts": "Posts"
+    }
   },
   "persona": {
     "data": "Data",
@@ -114,9 +121,24 @@
   },
   "puestos": {
     "title": "Posts",
+    "search": "Search by post or code",
     "onlyVacant": "Vacant only",
+    "view": "View",
+    "vista": {
+      "lista": "List",
+      "arbol": "Tree"
+    },
+    "treeHelp": "The posts of the dependency and of the ones under it, as a tree. This is the view opened from “See posts” in the org chart.",
+    "noPosts": "No posts on that date",
+    "until": "until {{date}}",
     "count_one": "{{count}} post",
-    "count_other": "{{count}} posts"
+    "count_other": "{{count}} posts",
+    "columns": {
+      "code": "Code",
+      "post": "Post",
+      "dependency": "Dependency",
+      "holders": "Holders"
+    }
   },
   "delegaciones": {
     "title": "Delegations",
@@ -132,7 +154,14 @@
     "created": "Delegation registered",
     "error": "Could not save",
     "active": "Active",
-    "finished": "Finished"
+    "finished": "Finished",
+    "columns": {
+      "delegator": "Delegator",
+      "delegate": "Delegate",
+      "since": "Since",
+      "detail": "Reason / document",
+      "status": "Status"
+    }
   },
   "roles": {
     "title": "Roles by post",
@@ -141,6 +170,12 @@
     "new": "New rule",
     "role": "Role",
     "chooseRole": "Choose the role",
+    "columns": {
+      "role": "Role",
+      "post": "Post and dependency",
+      "since": "In force",
+      "people": "People"
+    },
     "post": "Post (name)",
     "postHelp": "Compared without accents or case",
     "anyPost": "Any post",
@@ -154,6 +189,7 @@
     "active": "In force",
     "finished": "Closed",
     "move": "Move to another post",
+    "moveShort": "Move",
     "moveHelp": "The current rule closes today and the role moves to this post or dependency from tomorrow.",
     "close": "Close",
     "created": "Rule created",

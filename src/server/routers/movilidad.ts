@@ -1,12 +1,26 @@
 import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
+import { zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
+import {
+  delegacionSortKeys,
+  personaSortKeys,
+  puestoSortKeys,
+  zDelegacionFila,
+  zPersonaFila,
+  zPuestoFila,
+  zTipoAsignacion,
+} from '@/features/movilidad/schema';
 import {
   dia,
   fichaPersona,
   listarDelegaciones,
+  listarDelegacionesPagina,
   listarPersonas,
+  listarPersonasPagina,
   listarPuestos,
+  listarPuestosPagina,
   opcionesMovilidad,
   registrarMovimiento,
 } from '@/server/movilidad/consultas';
@@ -41,13 +55,6 @@ const zFecha = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .optional();
-const zTipoAsignacion = z.enum([
-  'TITULAR',
-  'INTERINO',
-  'ROTACION',
-  'COMISION',
-  'SUPLENCIA',
-]);
 
 const reader = (subject: 'persona' | 'movilidad') =>
   protectedProcedure({ permission: { [subject]: ['read'] } });
@@ -68,6 +75,24 @@ export default {
     )
     .handler(({ context, input }) =>
       listarPersonas(context.db, { ...input, fecha: dia(input.fecha) })
+    ),
+
+  // The same people, a numbered page at a time (the staff screen)
+  personasPagina: reader('persona')
+    .route({ method: 'GET', path: '/movilidad/personas/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(personaSortKeys).shape)
+        .extend({
+          busqueda: z.string().optional(),
+          dependenciaId: z.string().optional(),
+          fecha: zFecha,
+          soloVigentes: z.boolean().default(true),
+        })
+    )
+    .output(zPage(zPersonaFila()))
+    .handler(({ context, input }) =>
+      listarPersonasPagina(context.db, { ...input, fecha: dia(input.fecha) })
     ),
 
   // A person's file: data, account, assignments (history), movements,
@@ -92,6 +117,24 @@ export default {
       listarPuestos(context.db, { ...input, fecha: dia(input.fecha) })
     ),
 
+  // The same posts, a numbered page at a time (the posts screen)
+  puestosPagina: reader('movilidad')
+    .route({ method: 'GET', path: '/movilidad/puestos/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(puestoSortKeys).shape)
+        .extend({
+          busqueda: z.string().optional(),
+          dependenciaId: z.string().optional(),
+          fecha: zFecha,
+          soloVacantes: z.boolean().default(false),
+        })
+    )
+    .output(zPage(zPuestoFila()))
+    .handler(({ context, input }) =>
+      listarPuestosPagina(context.db, { ...input, fecha: dia(input.fecha) })
+    ),
+
   opciones: reader('movilidad')
     .route({ method: 'GET', path: '/movilidad/opciones', tags })
     .handler(({ context }) => opcionesMovilidad(context.db)),
@@ -109,7 +152,7 @@ export default {
         abrir: z
           .object({
             puestoId: z.string().uuid(),
-            tipo: zTipoAsignacion,
+            tipo: zTipoAsignacion(),
             hasta: zFecha.nullable(),
           })
           .nullish(),
@@ -140,6 +183,25 @@ export default {
       listarDelegaciones(context.db, {
         fecha: dia(input.fecha),
         todas: input.todas,
+      })
+    ),
+
+  // The same delegations, a numbered page at a time (the delegations screen)
+  delegacionesPagina: reader('movilidad')
+    .route({ method: 'GET', path: '/movilidad/delegaciones/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(delegacionSortKeys).shape)
+        .extend({
+          fecha: zFecha,
+          todas: z.boolean().default(false),
+        })
+    )
+    .output(zPage(zDelegacionFila()))
+    .handler(({ context, input }) =>
+      listarDelegacionesPagina(context.db, {
+        ...input,
+        fecha: dia(input.fecha),
       })
     ),
 

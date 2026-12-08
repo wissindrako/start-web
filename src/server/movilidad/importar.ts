@@ -119,6 +119,10 @@ export async function importarPlanilla(
       sigla: d.sigla,
       nombre: d.nombre,
       nivel: d.nivel,
+      // Without the column the import leaves the hierarchical level as it is
+      ...(d.nivelJerarquico !== undefined && {
+        nivelJerarquico: d.nivelJerarquico,
+      }),
       orden: d.orden,
       vigenteDesde: d.vigenteDesde,
       vigenteHasta: d.vigenteHasta,
@@ -473,6 +477,10 @@ async function guardarDependencias(tx: Tx, planilla: Planilla) {
       sigla: d.sigla,
       nombre: d.nombre,
       nivel: d.nivel,
+      // Without the column the import leaves the hierarchical level as it is
+      ...(d.nivelJerarquico !== undefined && {
+        nivelJerarquico: d.nivelJerarquico,
+      }),
       orden: d.orden,
       vigenteDesde: d.vigenteDesde,
       vigenteHasta: d.vigenteHasta,

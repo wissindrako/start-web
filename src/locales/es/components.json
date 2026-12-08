@@ -45,7 +45,18 @@
     "errorTitle": "Algo salió mal",
     "emptyTitle": "Sin datos",
     "noResultsTitle": "No hay resultados para \"{{searchTerm}}\"",
-    "clear": "Limpiar"
+    "clear": "Limpiar",
+    "results_one": "{{count}} resultado para «{{searchTerm}}»",
+    "results_other": "{{count}} resultados para «{{searchTerm}}»",
+    "filteredResults_one": "{{count}} con los filtros elegidos",
+    "filteredResults_other": "{{count}} con los filtros elegidos",
+    "noMatches": "Nada coincide con los filtros elegidos.",
+    "range": "{{from}}–{{to}} de {{total}}",
+    "pages": "Páginas",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "rowsPerPage": "Filas por página",
+    "sort": "Ordenar"
   },
   "confirmResponsiveDrawer": {
     "cancelText": "Cancelar",

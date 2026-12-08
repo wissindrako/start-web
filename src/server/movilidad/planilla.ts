@@ -9,6 +9,12 @@ import ExcelJS from 'exceljs';
 export type Issue = { hoja: string; fila: number; mensaje: string };
 
 export type Nivel = 'DIRECCION' | 'UNIDAD' | 'AREA';
+export type NivelJerarquico =
+  | 'DIRECTIVO'
+  | 'APOYO'
+  | 'CONTROL'
+  | 'EJECUTIVO_ADMINISTRATIVO'
+  | 'EJECUTIVO_SUSTANTIVO';
 export type TipoAsignacion =
   | 'TITULAR'
   | 'INTERINO'
@@ -22,6 +28,9 @@ export type DependenciaRow = {
   sigla: string | null;
   nombre: string;
   nivel: Nivel;
+  /** Null: inherits its parent's. Undefined: the sheet has no such column,
+   * so the import leaves what the database has */
+  nivelJerarquico?: NivelJerarquico | null;
   padre: string | null;
   vigenteDesde: Date;
   vigenteHasta: Date | null;
@@ -88,6 +97,24 @@ const NIVELES: Record<string, Nivel> = {
   unidad: 'UNIDAD',
   area: 'AREA',
 };
+/** Hierarchical levels, with or without the leading "Nivel (de)" */
+const NIVELES_JERARQUICOS: Record<string, NivelJerarquico> = {
+  directivo: 'DIRECTIVO',
+  'directivo ejecutivo': 'DIRECTIVO',
+  apoyo: 'APOYO',
+  'apoyo a la mae': 'APOYO',
+  control: 'CONTROL',
+  'ejecutivo administrativo': 'EJECUTIVO_ADMINISTRATIVO',
+  'ejecutivo y operativo administrativo': 'EJECUTIVO_ADMINISTRATIVO',
+  'operativo administrativo': 'EJECUTIVO_ADMINISTRATIVO',
+  'ejecutivo sustantivo': 'EJECUTIVO_SUSTANTIVO',
+  'ejecutivo y operativo sustantivo': 'EJECUTIVO_SUSTANTIVO',
+  'operativo sustantivo': 'EJECUTIVO_SUSTANTIVO',
+};
+for (const [label, value] of Object.entries({ ...NIVELES_JERARQUICOS })) {
+  NIVELES_JERARQUICOS[`nivel ${label}`] = value;
+  NIVELES_JERARQUICOS[`nivel de ${label}`] = value;
+}
 export const VINCULOS: Record<string, string> = {
   'item de planta': 'ITEM',
   item: 'ITEM',
@@ -138,7 +165,12 @@ const plain = (value: ExcelJS.CellValue): Cell => {
   return value;
 };
 
-type Row = { fila: number; get: (header: string) => Cell };
+type Row = {
+  fila: number;
+  get: (header: string) => Cell;
+  /** Whether the sheet has that column at all */
+  has: (header: string) => boolean;
+};
 
 /** Rows of a sheet, read by header (without the trailing "*" of required ones) */
 const rowsOf = (workbook: ExcelJS.Workbook, name: string): Row[] | null => {
@@ -166,7 +198,8 @@ const rowsOf = (workbook: ExcelJS.Workbook, name: string): Row[] | null => {
     };
     // Rows with nothing in them (formatting only) are not rows
     if ([...headers.keys()].every((header) => get(header) === null)) return;
-    rows.push({ fila, get });
+    const has = (header: string) => headers.has(key(header));
+    rows.push({ fila, get, has });
   });
   return rows;
 };
@@ -289,6 +322,9 @@ export async function leerPlanilla(
       sigla: r.text('Sigla'),
       nombre: r.text('Nombre', true),
       nivel: r.option('Nivel', NIVELES, true),
+      nivelJerarquico: row.has('Nivel jerárquico')
+        ? r.option('Nivel jerárquico', NIVELES_JERARQUICOS)
+        : undefined,
       padre: r.text('Depende de (código)'),
       vigenteDesde: r.date('Vigente desde', true),
       vigenteHasta: r.date('Vigente hasta'),

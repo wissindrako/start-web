@@ -45,7 +45,18 @@
     "errorTitle": "Something went wrong",
     "emptyTitle": "No Data",
     "noResultsTitle": "No results for \"{{searchTerm}}\"",
-    "clear": "Clear"
+    "clear": "Clear",
+    "results_one": "{{count}} result for «{{searchTerm}}»",
+    "results_other": "{{count}} results for «{{searchTerm}}»",
+    "filteredResults_one": "{{count}} with the chosen filters",
+    "filteredResults_other": "{{count}} with the chosen filters",
+    "noMatches": "Nothing matches the chosen filters.",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "pages": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "rowsPerPage": "Rows per page",
+    "sort": "Sort"
   },
   "confirmResponsiveDrawer": {
     "cancelText": "Cancel",

@@ -120,7 +120,7 @@ export const PageUser = (props: { params: { id: string } }) => {
       await Promise.all([
         // Invalidate users list
         queryClient.invalidateQueries({
-          queryKey: orpc.user.getAll.key(),
+          queryKey: orpc.user.key(),
           type: 'all',
         }),
         // Remove user from cache

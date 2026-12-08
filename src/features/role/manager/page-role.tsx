@@ -122,7 +122,7 @@ export const PageRole = (props: { params: { id: string } }) => {
       await orpc.role.deleteById.call({ id: props.params.id });
       await Promise.all([
         queryClient.invalidateQueries({
-          queryKey: orpc.role.getAll.key(),
+          queryKey: orpc.role.key(),
           type: 'all',
         }),
         queryClient.removeQueries({

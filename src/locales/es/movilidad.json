@@ -34,6 +34,7 @@
   },
   "common": {
     "date": "Fecha",
+    "asOfLabel": "Vigente al",
     "today": "Hoy",
     "asOf": "Al {{date}}",
     "search": "Buscar por nombre o C.I.",
@@ -71,7 +72,13 @@
     "count_one": "{{count}} persona",
     "count_other": "{{count}} personas",
     "includeWithout": "Incluir personas sin puesto en esa fecha",
-    "noPost": "Sin puesto en esa fecha"
+    "noPost": "Sin puesto en esa fecha",
+    "columns": {
+      "name": "Persona",
+      "document": "C.I.",
+      "email": "Correo",
+      "posts": "Puestos"
+    }
   },
   "persona": {
     "data": "Datos",
@@ -114,9 +121,24 @@
   },
   "puestos": {
     "title": "Puestos",
+    "search": "Buscar por puesto o código",
     "onlyVacant": "Solo vacantes",
+    "view": "Vista",
+    "vista": {
+      "lista": "Lista",
+      "arbol": "Árbol"
+    },
+    "treeHelp": "Los puestos de la dependencia y de las que dependen de ella, en forma de árbol. Es la vista que se abre desde «Ver puestos» en el organigrama.",
+    "noPosts": "Sin puestos en esa fecha",
+    "until": "hasta {{date}}",
     "count_one": "{{count}} puesto",
-    "count_other": "{{count}} puestos"
+    "count_other": "{{count}} puestos",
+    "columns": {
+      "code": "Código",
+      "post": "Puesto",
+      "dependency": "Dependencia",
+      "holders": "Ocupantes"
+    }
   },
   "delegaciones": {
     "title": "Delegaciones",
@@ -132,7 +154,14 @@
     "created": "Delegación registrada",
     "error": "No se pudo guardar",
     "active": "Vigente",
-    "finished": "Terminada"
+    "finished": "Terminada",
+    "columns": {
+      "delegator": "Quién delega",
+      "delegate": "Quién la recibe",
+      "since": "Desde",
+      "detail": "Motivo / documento",
+      "status": "Estado"
+    }
   },
   "roles": {
     "title": "Roles por cargo",
@@ -141,6 +170,12 @@
     "new": "Nueva regla",
     "role": "Rol",
     "chooseRole": "Elige el rol",
+    "columns": {
+      "role": "Rol",
+      "post": "Cargo y dependencia",
+      "since": "Vigencia",
+      "people": "Personas"
+    },
     "post": "Cargo (denominación)",
     "postHelp": "Se compara sin tildes ni mayúsculas",
     "anyPost": "Cualquier cargo",
@@ -154,6 +189,7 @@
     "active": "Vigente",
     "finished": "Cerrada",
     "move": "Pasar a otro cargo",
+    "moveShort": "Pasar",
     "moveHelp": "La regla actual se cierra hoy y el rol pasa a este cargo o dependencia desde mañana.",
     "close": "Cerrar",
     "created": "Regla creada",

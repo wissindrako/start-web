@@ -1,7 +1,10 @@
 import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
-import { zBook, zFormFieldsBook } from '@/features/book/schema';
+import { pageArgs, zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
+import type { BookSortKey } from '@/features/book/schema';
+import { bookSortKeys, zBook, zFormFieldsBook } from '@/features/book/schema';
 import { Prisma } from '@/server/db/generated/client';
 import { protectedProcedure } from '@/server/orpc';
 
@@ -81,6 +84,71 @@ export default {
         nextCursor,
         total,
       };
+    }),
+
+  // The same books, a numbered page at a time (the books screen)
+  getPage: protectedProcedure({
+    permission: {
+      book: ['read'],
+    },
+  })
+    .route({
+      method: 'GET',
+      path: '/books/page',
+      tags,
+    })
+    .input(
+      zPageInput()
+        .extend(zSortInput(bookSortKeys).shape)
+        .extend({
+          searchTerm: z.string().trim().optional().prefault(''),
+        })
+        .prefault({})
+    )
+    .output(zPage(zBook()))
+    .handler(async ({ context, input }) => {
+      const where: Prisma.BookWhereInput = input.searchTerm
+        ? {
+            OR: [
+              {
+                title: {
+                  contains: input.searchTerm,
+                  mode: 'insensitive',
+                },
+              },
+              {
+                author: {
+                  contains: input.searchTerm,
+                  mode: 'insensitive',
+                },
+              },
+            ],
+          }
+        : {};
+      const dir = input.sortDesc ? 'desc' : 'asc';
+      const sortOrder: Record<
+        BookSortKey,
+        Prisma.BookOrderByWithRelationInput
+      > = {
+        title: { title: dir },
+        author: { author: dir },
+      };
+
+      const [total, items] = await Promise.all([
+        context.db.book.count({ where }),
+        context.db.book.findMany({
+          where,
+          include: { genre: true },
+          // Stable: the title and the id break ties, so pages never repeat a row
+          orderBy: [
+            ...(input.sortBy ? [sortOrder[input.sortBy]] : []),
+            { title: 'asc' },
+            { id: 'asc' },
+          ],
+          ...pageArgs(input),
+        }),
+      ]);
+      return { items, total, page: input.page, pageSize: input.pageSize };
     }),
 
   getById: protectedProcedure({

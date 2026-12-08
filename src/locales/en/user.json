@@ -35,7 +35,14 @@
       "confirmVerifyDescription": "Are you sure you want to verify this user?",
       "confirmUnverifyTitle": "Remove verification from {{user}}",
       "confirmUnverifyDescription": "Are you sure you want to remove verification from this user?",
-      "invitationsButton": "Invitations"
+      "invitationsButton": "Invitations",
+      "columns": {
+        "name": "User",
+        "document": "Document",
+        "email": "Email",
+        "roles": "Roles",
+        "status": "Status"
+      }
     },
     "detail": {
       "editButton": {

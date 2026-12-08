@@ -131,9 +131,9 @@ const base = (): Sheets => ({
   Delegaciones: [],
 });
 
-const workbook = async (sheets: Sheets) => {
+const workbook = async (sheets: Sheets, allHeaders = HEADERS) => {
   const wb = new ExcelJS.Workbook();
-  for (const [name, headers] of Object.entries(HEADERS)) {
+  for (const [name, headers] of Object.entries(allHeaders)) {
     const ws = wb.addWorksheet(name);
     ws.addRow(headers);
     for (const row of sheets[name as keyof Sheets]) ws.addRow(row);
@@ -329,6 +329,58 @@ describe('leerPlanilla', () => {
     });
     expect(errores).toEqual([]);
     expect(avisos).toHaveLength(1);
+  });
+
+  it('reads the optional hierarchical level of the dependencies', async () => {
+    const sheets = base();
+    sheets.Dependencias[0]![9] = 'Nivel Directivo Ejecutivo';
+    sheets.Dependencias[1]![9] = 'Nivel Ejecutivo y Operativo Administrativo';
+    sheets.Dependencias.push(
+      ['UAI', 'UAI', 'Unidad de Auditoría Interna', 'Unidad', 'DGE'],
+      ['AREA1', null, 'Área sin nivel propio', 'Área', 'UAF']
+    );
+    sheets.Dependencias[2]![5] = d('2026-01-01');
+    sheets.Dependencias[2]![9] = 'Control';
+    sheets.Dependencias[3]![5] = d('2026-01-01');
+    const headers = {
+      ...HEADERS,
+      Dependencias: [...HEADERS.Dependencias, 'Nivel jerárquico'],
+    };
+    const { planilla, errores } = await leerPlanilla(
+      await workbook(sheets, headers)
+    );
+    expect(errores).toEqual([]);
+    expect(
+      planilla.dependencias.map((x) => [x.codigo, x.nivelJerarquico])
+    ).toEqual([
+      ['DGE', 'DIRECTIVO'],
+      ['UAF', 'EJECUTIVO_ADMINISTRATIVO'],
+      ['UAI', 'CONTROL'],
+      ['AREA1', null], // empty cell: inherits its unit's
+    ]);
+  });
+
+  it('leaves the hierarchical level out when the column is missing', async () => {
+    const { planilla } = await read();
+    expect(planilla.dependencias.map((x) => x.nivelJerarquico)).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('rejects an unknown hierarchical level', async () => {
+    const sheets = base();
+    sheets.Dependencias[0]![9] = 'Gerencial';
+    const headers = {
+      ...HEADERS,
+      Dependencias: [...HEADERS.Dependencias, 'Nivel jerárquico'],
+    };
+    const { errores } = await leerPlanilla(await workbook(sheets, headers));
+    expect(errores).toContainEqual({
+      hoja: 'Dependencias',
+      fila: 2,
+      mensaje: '"Nivel jerárquico": valor no válido (Gerencial)',
+    });
   });
 
   it('reports a missing sheet', async () => {

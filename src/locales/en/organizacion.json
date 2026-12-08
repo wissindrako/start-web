@@ -2,12 +2,39 @@
   "organigrama": {
     "title": "Organic structure",
     "help": "Who heads each dependency, and how many people and posts it has on the chosen date.",
-    "seePosts": "See posts"
+    "seePosts": "See posts",
+    "view": "View",
+    "vista": {
+      "lista": "List",
+      "organigrama": "Org chart"
+    },
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "exportPng": "Export PNG",
+    "hierarchicalLevel": "Hierarchical level",
+    "inherits": "Inherits from its parent",
+    "inherited": "Inherited from the parent dependency",
+    "levelSaved": "Hierarchical level saved",
+    "levelError": "Could not save the hierarchical level"
   },
   "nivel": {
     "DIRECCION": "Directorate",
     "UNIDAD": "Unit",
     "AREA": "Area"
+  },
+  "nivelJerarquico": {
+    "DIRECTIVO": "Directive",
+    "APOYO": "Support",
+    "CONTROL": "Control",
+    "EJECUTIVO_ADMINISTRATIVO": "Executive (administrative)",
+    "EJECUTIVO_SUSTANTIVO": "Executive (substantive)"
+  },
+  "banda": {
+    "directivo": "Directive level",
+    "apoyo": "Support level",
+    "control": "Control level",
+    "ejecutivo": "Executive level",
+    "operativo": "Operative level"
   },
   "tipo": {
     "TITULAR": "Holder",

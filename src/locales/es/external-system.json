@@ -35,7 +35,12 @@
     "list": {
       "title": "Sistemas Externos",
       "empty": "No hay sistemas externos configurados",
-      "modulesCount": "{{count}} módulo(s)"
+      "modulesCount": "{{count}} módulo(s)",
+      "search": "Buscar por nombre",
+      "columns": {
+        "system": "Sistema",
+        "modules": "Módulos"
+      }
     },
     "detail": {
       "editButton": {

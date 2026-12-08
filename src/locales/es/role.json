@@ -79,7 +79,15 @@
       "showing": "Mostrando {{count}} de {{total}}",
       "searchResults": "{{total}} resultados para \"{{searchTerm}}\"",
       "permissionsCount": "{{count}} permiso(s)",
-      "usersCount": "{{count}} usuario(s)"
+      "usersCount": "{{count}} usuario(s)",
+      "search": "Buscar por nombre",
+      "allScopes": "Todos los alcances",
+      "columns": {
+        "name": "Nombre",
+        "scope": "Alcance",
+        "permissions": "Permisos",
+        "users": "Usuarios"
+      }
     },
     "detail": {
       "editButton": {

@@ -1,42 +1,33 @@
-import { getUiState } from '@bearstudio/ui-state';
 import { ORPCError } from '@orpc/client';
 import {
-  useInfiniteQuery,
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import { Link, useRouter } from '@tanstack/react-router';
 import dayjs from 'dayjs';
+import type { TFunction } from 'i18next';
 import {
   BadgeCheckIcon,
   MailIcon,
   PlusIcon,
   RefreshCwIcon,
 } from 'lucide-react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { orpc } from '@/lib/orpc/client';
+import { PAGE_SIZE, parseSortParam, toSortParam } from '@/lib/pagination';
 
 import { PageError } from '@/components/errors/page-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { ConfirmResponsiveDrawer } from '@/components/ui/confirm-responsive-drawer';
-import {
-  DataList,
-  DataListCell,
-  DataListEmptyState,
-  DataListErrorState,
-  DataListLoadingState,
-  DataListRow,
-  DataListRowResults,
-  DataListText,
-} from '@/components/ui/datalist';
+import { pagedColumns, PagedTable } from '@/components/ui/paged-table';
 import { ResponsiveIconButton } from '@/components/ui/responsive-icon-button';
 import { ResponsiveIconButtonLink } from '@/components/ui/responsive-icon-button-link';
-import { SearchButton } from '@/components/ui/search-button';
 import { SearchInput } from '@/components/ui/search-input';
 import {
   Select,
@@ -48,7 +39,7 @@ import {
 
 import { authClient } from '@/features/auth/client';
 import { WithPermissions } from '@/features/auth/with-permission';
-import { User } from '@/features/user/schema';
+import { User, UserSortKey, userSortKeys } from '@/features/user/schema';
 import {
   PageLayout,
   PageLayoutContent,
@@ -64,59 +55,58 @@ const getDisplayName = (user: User): string => {
   return fullName || user.name || user.email;
 };
 
-export const PageUsers = (props: {
-  search: { searchTerm?: string; roleId?: string };
-}) => {
+export type UsersSearch = {
+  searchTerm?: string;
+  roleId?: string;
+  page?: number;
+  size?: number;
+  /** "name" ascending, "-name" descending */
+  sort?: string;
+};
+
+export const PageUsers = (props: { search: UsersSearch }) => {
   const { t } = useTranslation(['user']);
   const router = useRouter();
+  const { search } = props;
+
+  // Any change of filter or sort goes back to the first page
+  const setSearch = (patch: Partial<UsersSearch>) =>
+    router.navigate({
+      to: '.',
+      search: (prev: UsersSearch) => ({ ...prev, page: undefined, ...patch }),
+      replace: true,
+    });
 
   const rolesQuery = useQuery(orpc.role.getAll.queryOptions());
   const roles = rolesQuery.data?.items ?? [];
 
-  const searchInputProps = {
-    value: props.search.searchTerm ?? '',
-    onChange: (value: string) =>
-      router.navigate({
-        to: '.',
-        search: (prev) => ({ ...prev, searchTerm: value }),
-        replace: true,
-      }),
-  };
+  const sorting = parseSortParam(search.sort, userSortKeys);
 
-  const usersQuery = useInfiniteQuery(
-    orpc.user.getAll.infiniteOptions({
-      input: (cursor: string | undefined) => ({
-        searchTerm: props.search.searchTerm,
-        roleId: props.search.roleId,
-        cursor,
-      }),
-      initialPageParam: undefined,
-      maxPages: 10,
-      getNextPageParam: (lastPage) => lastPage.nextCursor,
+  // One page at a time, searched, filtered and sorted by the server
+  const usersQuery = useQuery(
+    orpc.user.getPage.queryOptions({
+      input: {
+        searchTerm: search.searchTerm,
+        roleId: search.roleId,
+        page: search.page ?? 1,
+        pageSize: search.size ?? PAGE_SIZE,
+        sortBy: sorting[0]?.id as UserSortKey | undefined,
+        sortDesc: sorting[0]?.desc,
+      },
+      placeholderData: keepPreviousData,
     })
   );
 
-  const ui = getUiState((set) => {
-    if (usersQuery.status === 'pending') return set('pending');
-    if (
-      usersQuery.status === 'error' &&
-      usersQuery.error instanceof ORPCError &&
-      usersQuery.error.code === 'FORBIDDEN'
-    )
-      return set('forbidden');
-    if (usersQuery.status === 'error') return set('error');
-    const searchTerm = props.search.searchTerm;
-    const items = usersQuery.data?.pages.flatMap((p) => p.items) ?? [];
-    if (!items.length && searchTerm) {
-      return set('empty-search', { searchTerm });
-    }
-    if (!items.length) return set('empty');
-    return set('default', {
-      items,
-      searchTerm,
-      total: usersQuery.data.pages[0]?.total ?? 0,
-    });
-  });
+  // Stable columns: TanStack Table rebuilds its models when they change
+  const columns = useMemo(() => userColumns(t), [t]);
+
+  if (
+    usersQuery.status === 'error' &&
+    usersQuery.error instanceof ORPCError &&
+    usersQuery.error.code === 'FORBIDDEN'
+  ) {
+    return <PageError type="403" />;
+  }
 
   return (
     <PageLayout>
@@ -154,164 +144,158 @@ export const PageUsers = (props: {
         <PageLayoutTopBarTitle>
           {t('user:manager.list.title')}
         </PageLayoutTopBarTitle>
-        <Select
-          value={props.search.roleId ?? ''}
-          onValueChange={(value) =>
+      </PageLayoutTopBar>
+      <PageLayoutContent className="flex flex-col gap-3 pb-20">
+        {/* Search and filters right above the table they act on */}
+        <div className="flex flex-wrap gap-2">
+          <SearchInput
+            size="sm"
+            className="w-full sm:w-72"
+            value={search.searchTerm ?? ''}
+            onChange={(value) => setSearch({ searchTerm: value ?? '' })}
+            // While the next results arrive (the table keeps the last ones)
+            loading={usersQuery.isPlaceholderData}
+          />
+          <Select
+            value={search.roleId ?? ''}
+            onValueChange={(value) => setSearch({ roleId: value || undefined })}
+          >
+            <SelectTrigger size="sm" className="w-56 max-w-full">
+              <SelectValue placeholder={t('user:manager.list.filterByRole')}>
+                {search.roleId
+                  ? (roles.find((r) => r.id === search.roleId)?.name ??
+                    search.roleId)
+                  : undefined}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">
+                {t('user:manager.list.allRoles')}
+              </SelectItem>
+              {roles.map((role) => (
+                <SelectItem key={role.id} value={role.id}>
+                  {role.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <PagedTable
+          query={usersQuery}
+          columns={columns}
+          page={search.page ?? 1}
+          pageSize={search.size ?? PAGE_SIZE}
+          sorting={sorting}
+          onSortingChange={(next) => setSearch({ sort: toSortParam(next) })}
+          onPageChange={(page) =>
             router.navigate({
               to: '.',
-              search: (prev) => ({ ...prev, roleId: value || undefined }),
+              search: (prev: UsersSearch) => ({
+                ...prev,
+                page: page > 1 ? page : undefined,
+              }),
               replace: true,
             })
           }
-        >
-          <SelectTrigger size="sm" className="max-w-2xs">
-            <SelectValue placeholder={t('user:manager.list.filterByRole')}>
-              {props.search.roleId
-                ? (roles.find((r) => r.id === props.search.roleId)?.name ??
-                  props.search.roleId)
-                : undefined}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">{t('user:manager.list.allRoles')}</SelectItem>
-            {roles.map((role) => (
-              <SelectItem key={role.id} value={role.id}>
-                {role.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <SearchButton
-          {...searchInputProps}
-          className="-mx-2 md:hidden"
-          size="icon-sm"
+          onPageSizeChange={(size) =>
+            setSearch({ size: size === PAGE_SIZE ? undefined : size })
+          }
+          searchTerm={search.searchTerm}
+          onClearSearch={() => setSearch({ searchTerm: '' })}
+          filtered={!!search.roleId}
         />
-        <SearchInput
-          {...searchInputProps}
-          size="sm"
-          className="max-w-2xs max-md:hidden"
-        />
-      </PageLayoutTopBar>
-      <PageLayoutContent className="pb-20">
-        <DataList>
-          {ui
-            .match('forbidden', () => <PageError type="403" />)
-            .match('pending', () => <DataListLoadingState />)
-            .match('error', () => (
-              <DataListErrorState retry={() => usersQuery.refetch()} />
-            ))
-            .match('empty', () => <DataListEmptyState />)
-            .match('empty-search', ({ searchTerm }) => (
-              <DataListEmptyState searchTerm={searchTerm} />
-            ))
-            .match('default', ({ items, searchTerm, total }) => (
-              <>
-                {!!searchTerm && (
-                  <DataListRowResults
-                    withClearButton
-                    onClear={() => {
-                      router.navigate({
-                        to: '.',
-                        search: { searchTerm: '' },
-                        replace: true,
-                      });
-                    }}
-                  >
-                    {t('user:manager.list.searchResults', {
-                      total,
-                      searchTerm,
-                    })}
-                  </DataListRowResults>
-                )}
-                {items.map((item) => (
-                  <DataListRow key={item.id} withHover>
-                    <DataListCell className="flex-none">
-                      <Avatar>
-                        <AvatarImage
-                          src={item.imageThumbnail ?? item.image ?? undefined}
-                          alt={item.name ?? ''}
-                        />
-                        <AvatarFallback
-                          variant="boring"
-                          name={item.name ?? ''}
-                        />
-                      </Avatar>
-                    </DataListCell>
-                    <DataListCell>
-                      <DataListText className="font-medium">
-                        <Link to="/manager/users/$id" params={{ id: item.id }}>
-                          {getDisplayName(item)}
-                          <span className="absolute inset-0" />
-                        </Link>
-                      </DataListText>
-                      <DataListText className="text-xs text-muted-foreground">
-                        {item.email}
-                      </DataListText>
-                      {item.personalData?.numeroDocumento && (
-                        <DataListText className="text-xs text-muted-foreground">
-                          {item.personalData.numeroDocumento}
-                        </DataListText>
-                      )}
-                      {!!item.roles?.length && (
-                        <div className="mt-1 flex flex-wrap gap-1">
-                          {item.roles.map((r) => (
-                            <Badge
-                              key={r.id}
-                              variant="secondary"
-                              className="text-xs"
-                            >
-                              {r.name}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                    </DataListCell>
-                    <DataListCell className="flex-none max-sm:hidden">
-                      <Badge
-                        variant={item.verifiedAt ? 'default' : 'secondary'}
-                      >
-                        {item.verifiedAt
-                          ? t('user:common.verifiedStatus.verifiedAt', {
-                              time: dayjs(item.verifiedAt).fromNow(),
-                            })
-                          : t('user:common.verifiedStatus.notVerified')}
-                      </Badge>
-                    </DataListCell>
-                    <WithPermissions permissions={[{ user: ['update'] }]}>
-                      <DataListCell className="relative z-10 flex-none">
-                        <VerifyUserButton item={item} />
-                      </DataListCell>
-                    </WithPermissions>
-                  </DataListRow>
-                ))}
-                <DataListRow>
-                  <DataListCell className="flex-none">
-                    <Button
-                      size="xs"
-                      variant="secondary"
-                      disabled={!usersQuery.hasNextPage}
-                      onClick={() => usersQuery.fetchNextPage()}
-                      loading={usersQuery.isFetchingNextPage}
-                    >
-                      {t('user:manager.list.loadMore')}
-                    </Button>
-                  </DataListCell>
-                  <DataListCell>
-                    <DataListText className="text-xs text-muted-foreground">
-                      {t('user:manager.list.showing', {
-                        count: items.length,
-                        total,
-                      })}
-                    </DataListText>
-                  </DataListCell>
-                </DataListRow>
-              </>
-            ))
-            .exhaustive()}
-        </DataList>
       </PageLayoutContent>
     </PageLayout>
   );
+};
+
+/** Columns of the users list: the sortable ones sort in the server */
+const userColumns = (t: TFunction<readonly ['user']>) => {
+  const column = pagedColumns<User>();
+  return column.columns([
+    column.accessor((item) => getDisplayName(item), {
+      id: 'name',
+      header: t('user:manager.list.columns.name'),
+      meta: { className: 'min-w-48' },
+      enableSorting: true,
+      // The link covers the whole row
+      cell: ({ row }) => (
+        <div className="flex items-center gap-3">
+          <Avatar>
+            <AvatarImage
+              src={
+                row.original.imageThumbnail ?? row.original.image ?? undefined
+              }
+              alt={row.original.name ?? ''}
+            />
+            <AvatarFallback variant="boring" name={row.original.name ?? ''} />
+          </Avatar>
+          <Link
+            to="/manager/users/$id"
+            params={{ id: row.original.id }}
+            className="font-medium"
+          >
+            {getDisplayName(row.original)}
+            <span className="absolute inset-0" />
+          </Link>
+        </div>
+      ),
+    }),
+    column.accessor((item) => item.email, {
+      id: 'email',
+      header: t('user:manager.list.columns.email'),
+      meta: { className: 'text-muted-foreground' },
+    }),
+    column.accessor((item) => item.personalData?.numeroDocumento ?? '—', {
+      id: 'document',
+      header: t('user:manager.list.columns.document'),
+      meta: {
+        className: 'whitespace-nowrap text-muted-foreground tabular-nums',
+      },
+    }),
+    column.display({
+      id: 'roles',
+      header: t('user:manager.list.columns.roles'),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex flex-wrap gap-1">
+          {row.original.roles?.map((r) => (
+            <Badge key={r.id} variant="secondary" className="text-xs">
+              {r.name}
+            </Badge>
+          ))}
+        </div>
+      ),
+    }),
+    column.accessor((item) => item.verifiedAt ?? null, {
+      id: 'verified',
+      header: t('user:manager.list.columns.status'),
+      meta: { className: 'whitespace-nowrap' },
+      cell: ({ row }) => (
+        <Badge variant={row.original.verifiedAt ? 'default' : 'secondary'}>
+          {row.original.verifiedAt
+            ? t('user:common.verifiedStatus.verifiedAt', {
+                time: dayjs(row.original.verifiedAt).fromNow(),
+              })
+            : t('user:common.verifiedStatus.notVerified')}
+        </Badge>
+      ),
+    }),
+    column.display({
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      meta: { className: 'w-10' },
+      cell: ({ row }) => (
+        <WithPermissions permissions={[{ user: ['update'] }]}>
+          {/* Above the row link overlay, so the button stays clickable */}
+          <div className="relative z-10">
+            <VerifyUserButton item={row.original} />
+          </div>
+        </WithPermissions>
+      ),
+    }),
+  ]);
 };
 
 const VerifyUserButton = ({ item }: { item: User }) => {
@@ -323,7 +307,7 @@ const VerifyUserButton = ({ item }: { item: User }) => {
     orpc.user.setVerified.mutationOptions({
       onSuccess: async (updatedUser) => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.user.getAll.key(),
+          queryKey: orpc.user.key(),
           type: 'all',
         });
         toast.success(

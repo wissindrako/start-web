@@ -40,7 +40,7 @@ export const PageUserNew = () => {
       onSuccess: async () => {
         // Invalidate Users list
         await queryClient.invalidateQueries({
-          queryKey: orpc.user.getAll.key(),
+          queryKey: orpc.user.key(),
           type: 'all',
         });
 

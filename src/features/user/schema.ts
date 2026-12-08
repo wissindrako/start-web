@@ -40,6 +40,10 @@ export const zUser = () =>
     roles: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
   });
 
+/** Columns the users list can be sorted by (in the server) */
+export const userSortKeys = ['name', 'email', 'document', 'verified'] as const;
+export type UserSortKey = (typeof userSortKeys)[number];
+
 export type Session = z.infer<ReturnType<typeof zSession>>;
 export const zSession = () =>
   z.object({

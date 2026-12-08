@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { stripSearchParams } from '@tanstack/react-router';
 import { zodValidator } from '@tanstack/zod-adapter';
 import { z } from 'zod';
 
@@ -9,17 +10,28 @@ import { PageOrganizacionEstructura } from '@/features/organizacion/manager/page
 
 export const Route = createFileRoute('/manager/organizacion/estructura/')({
   component: RouteComponent,
-  validateSearch: zodValidator(z.object({ fecha: z.string().optional() })),
+  validateSearch: zodValidator(
+    z.object({
+      // Same format the server takes; anything else is ignored (today)
+      fecha: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .optional()
+        .catch(undefined),
+      vista: z.enum(['lista', 'organigrama']).default('lista').catch('lista'),
+    })
+  ),
+  search: { middlewares: [stripSearchParams({ vista: 'lista' })] },
 });
 
 function RouteComponent() {
-  const { fecha } = Route.useSearch();
+  const { fecha, vista } = Route.useSearch();
   return (
     <WithPermissions
       permissions={[{ organizacion: ['read'] }]}
       fallback={<PageError type="403" />}
     >
-      <PageOrganizacionEstructura fecha={fecha} />
+      <PageOrganizacionEstructura fecha={fecha} vista={vista} />
     </WithPermissions>
   );
 }

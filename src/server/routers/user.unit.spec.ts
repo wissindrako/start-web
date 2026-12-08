@@ -134,6 +134,48 @@ describe('user router', () => {
     });
   });
 
+  describe('getPage', () => {
+    const listedUserFromDb = { ...mockUserFromDb, roles: [] };
+
+    it('should return the page with its total', async () => {
+      mockDb.user.count.mockResolvedValue(12);
+      mockDb.user.findMany.mockResolvedValue([listedUserFromDb]);
+
+      const result = await call(userRouter.getPage, { page: 2, pageSize: 5 });
+
+      expect(result).toEqual({
+        items: [listedUserFromDb],
+        total: 12,
+        page: 2,
+        pageSize: 5,
+      });
+      expect(mockDb.user.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 5, take: 5 })
+      );
+    });
+
+    it('should sort by the chosen column with a stable tie-break', async () => {
+      mockDb.user.count.mockResolvedValue(0);
+      mockDb.user.findMany.mockResolvedValue([]);
+
+      await call(userRouter.getPage, { sortBy: 'email', sortDesc: true });
+
+      expect(mockDb.user.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          orderBy: [{ email: 'desc' }, { name: 'asc' }, { id: 'asc' }],
+        })
+      );
+    });
+
+    it('should throw FORBIDDEN when user lacks permission', async () => {
+      mockUserPermissions({});
+
+      await expect(call(userRouter.getPage, {})).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
+    });
+  });
+
   describe('getById', () => {
     it('should return a user when found', async () => {
       mockDb.user.findUnique.mockResolvedValue(mockUserFromDb);

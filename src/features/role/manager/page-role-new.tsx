@@ -42,7 +42,7 @@ export const PageRoleNew = () => {
     orpc.role.create.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.role.getAll.key(),
+          queryKey: orpc.role.key(),
           type: 'all',
         });
         navigateBack({ ignoreBlocker: true });

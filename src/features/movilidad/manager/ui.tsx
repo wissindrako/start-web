@@ -40,15 +40,20 @@ export const FechaInput = (props: {
   className?: string;
 }) => {
   const { t } = useTranslation(['movilidad']);
+  // Not a search: the day the screen is looked at (posts, structure…)
   return (
-    <Input
-      type="date"
-      size="sm"
-      aria-label={t('movilidad:common.date')}
-      value={props.value}
-      onChange={(event) => props.onChange(event.target.value || hoyIso())}
-      className={cn('w-40', props.className)}
-    />
+    <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+      <span className="whitespace-nowrap">
+        {t('movilidad:common.asOfLabel')}
+      </span>
+      <Input
+        type="date"
+        size="sm"
+        value={props.value}
+        onChange={(event) => props.onChange(event.target.value || hoyIso())}
+        className={cn('w-40 text-foreground', props.className)}
+      />
+    </label>
   );
 };
 

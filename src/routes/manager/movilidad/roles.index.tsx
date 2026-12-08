@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
+import { zodValidator } from '@tanstack/zod-adapter';
+import { z } from 'zod';
+
+import { zPageSizeParam } from '@/lib/pagination';
 
 import { PageError } from '@/components/errors/page-error';
 
@@ -7,15 +11,28 @@ import { PageMovilidadRoles } from '@/features/movilidad/manager/page-movilidad-
 
 export const Route = createFileRoute('/manager/movilidad/roles/')({
   component: RouteComponent,
+  // Filter, page and sort in the URL: they can be shared and go back
+  validateSearch: zodValidator(
+    z.object({
+      todas: z.boolean().optional().catch(undefined),
+      page: z.number().int().min(1).optional().catch(undefined),
+      size: zPageSizeParam(),
+      sort: z.string().optional().catch(undefined),
+    })
+  ),
+  search: {
+    middlewares: [stripSearchParams({ todas: undefined })],
+  },
 });
 
 function RouteComponent() {
+  const search = Route.useSearch();
   return (
     <WithPermissions
       permissions={[{ role: ['read'] }]}
       fallback={<PageError type="403" />}
     >
-      <PageMovilidadRoles />
+      <PageMovilidadRoles search={search} />
     </WithPermissions>
   );
 }

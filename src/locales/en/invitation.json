@@ -5,6 +5,13 @@
     "empty": "No invitations yet",
     "invitedBy": "Invited by {{name}} on {{date}}",
     "expiresAt": "Expires on {{date}}",
+    "search": "Search by email",
+    "allStatuses": "All statuses",
+    "columns": {
+      "email": "Email",
+      "access": "System and roles",
+      "status": "Status"
+    },
     "signupOpen": "Public sign-up is open: anyone can create an account. Invitations assign roles in advance.",
     "signupClosed": "Public sign-up is closed: only existing users and invited people can get in."
   },

@@ -9,6 +9,10 @@ export const ROLE_SCOPES = ['local', 'external'] as const;
 export type RoleScope = (typeof ROLE_SCOPES)[number];
 export const zRoleScope = () => z.enum(ROLE_SCOPES);
 
+/** Columns the roles list can be sorted by (in the server) */
+export const roleSortKeys = ['name', 'scope'] as const;
+export type RoleSortKey = (typeof roleSortKeys)[number];
+
 // Scope of each subject: 'local' = only admin panel, 'external' = only other systems, 'both' = all roles
 export const AVAILABLE_PERMISSIONS = [
   { subject: 'apps', scope: 'local', actions: ['app', 'manager'] },

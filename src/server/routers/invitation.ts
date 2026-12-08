@@ -2,11 +2,22 @@ import { ORPCError } from '@orpc/client';
 import dayjs from 'dayjs';
 import { z } from 'zod';
 
+import { pageArgs, zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
+import type {
+  InvitationSortKey,
+  InvitationStatus,
+} from '@/features/invitation/schema';
+import {
+  invitationSortKeys,
+  invitationStatuses,
+} from '@/features/invitation/schema';
 import {
   assertEmailDomainAllowed,
   getAccessSettings,
 } from '@/server/access-settings';
 import { db } from '@/server/db';
+import { Prisma } from '@/server/db/generated/client';
 import {
   InvitationEmailError,
   normalizeEmail,
@@ -19,13 +30,11 @@ type Db = typeof db;
 
 const tags = ['invitations'];
 
-const INVITATION_STATUSES = ['pending', 'accepted', 'expired'] as const;
-
 const zInvitation = () =>
   z.object({
     id: z.string(),
     email: z.string(),
-    status: z.enum(INVITATION_STATUSES),
+    status: z.enum(invitationStatuses),
     expiresAt: z.date(),
     acceptedAt: z.date().nullish(),
     createdAt: z.date(),
@@ -87,7 +96,7 @@ export default {
   getAll: protectedProcedure({ permission: { user: ['list'] } })
     .route({ method: 'GET', path: '/invitations', tags })
     .input(
-      z.object({ status: z.enum(INVITATION_STATUSES).optional() }).prefault({})
+      z.object({ status: z.enum(invitationStatuses).optional() }).prefault({})
     )
     .output(z.array(zInvitation()))
     .handler(async ({ context, input }) => {
@@ -99,6 +108,77 @@ export default {
       return invitations
         .map(toInvitation)
         .filter((i) => !input.status || i.status === input.status);
+    }),
+
+  // The same invitations, a numbered page at a time (the invitations screen):
+  // searched by email, filtered by status and sorted in the server
+  getPage: protectedProcedure({ permission: { user: ['list'] } })
+    .route({ method: 'GET', path: '/invitations/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(invitationSortKeys).shape)
+        .extend({
+          searchTerm: z.string().trim().optional().prefault(''),
+          status: z.enum(invitationStatuses).optional(),
+        })
+        .prefault({})
+    )
+    .output(zPage(zInvitation()))
+    .handler(async ({ context, input }) => {
+      const now = new Date();
+      const statusWhere = (
+        status?: InvitationStatus
+      ): Prisma.InvitationWhereInput => {
+        if (status === 'accepted') return { acceptedAt: { not: null } };
+        if (status === 'pending') {
+          return { acceptedAt: null, expiresAt: { gt: now } };
+        }
+        if (status === 'expired') {
+          return { acceptedAt: null, expiresAt: { lte: now } };
+        }
+        return {};
+      };
+      const where: Prisma.InvitationWhereInput = {
+        ...statusWhere(input.status),
+        ...(input.searchTerm
+          ? {
+              email: {
+                contains: input.searchTerm,
+                mode: 'insensitive' as const,
+              },
+            }
+          : {}),
+      };
+      const dir = input.sortDesc ? 'desc' : 'asc';
+      const sortOrder: Record<
+        InvitationSortKey,
+        Prisma.InvitationOrderByWithRelationInput
+      > = {
+        email: { email: dir },
+        createdAt: { createdAt: dir },
+      };
+
+      const [total, invitations] = await Promise.all([
+        context.db.invitation.count({ where }),
+        context.db.invitation.findMany({
+          where,
+          include,
+          // Stable: the creation date and the id break ties
+          orderBy: [
+            ...(input.sortBy ? [sortOrder[input.sortBy]] : []),
+            { createdAt: 'desc' },
+            { id: 'asc' },
+          ],
+          ...pageArgs(input),
+        }),
+      ]);
+
+      return {
+        items: invitations.map(toInvitation),
+        total,
+        page: input.page,
+        pageSize: input.pageSize,
+      };
     }),
 
   // Invites an email that has no account yet. It gets the roles when the

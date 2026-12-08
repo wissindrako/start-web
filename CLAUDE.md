@@ -86,6 +86,33 @@ Its Windows sandbox leaves two side effects (found on 28/11/2026). Clean them be
 
 Give it its own worktree and a copy database, never this checkout or `app_db`.
 
+## Screen conventions
+
+Same rule as SIGECON (`E:\Desarrollo\sigec-uce`, "Convenciones de pantallas"); the model here is the **Users** list
+(`src/features/user/manager/page-users.tsx`, procedure `user.getPage`), then **Staff** (`movilidad.personasPagina`).
+
+- **Every listing is a paged table like the Users one**: `PagedTable` / `pagedColumns`
+  (`src/components/ui/paged-table.tsx`, over `@tanstack/react-table`), never a card list or a `<ul>` for data that
+  grows.
+- **The server does the work**: sorting per column, counting and cutting the page. The procedure takes
+  `zPageInput()` + `zSortInput(keys)` (`src/lib/pagination.ts`) plus its own filters and returns `zPage(item)`
+  (`items`, `total`, `page`, `pageSize`). Order must be stable (sort column, then a unique tie-break such as the id).
+  Sort keys live in the feature's client-safe `schema.ts`.
+- **Numbered pagination and rows per page** come with `PagedTable` (`PAGE_SIZES`, default `PAGE_SIZE`).
+- **Search and filters go right above the table**, not in the top bar.
+- **All of it lives in the URL**: `page`, `size` (`zPageSizeParam()`), `sort` (`"col"` / `"-col"`, `parseSortParam` /
+  `toSortParam`) and the filters, each optional filter with `.catch(undefined)`, and `stripSearchParams` for defaults.
+  Any change of filter, search or sort resets `page`. Queries use `placeholderData: keepPreviousData`, and columns are
+  memoized (`useMemo`) so TanStack Table does not rebuild its models.
+- **The main text links to the detail page and the link covers the row**
+  (`<Link>` with `<span className="absolute inset-0" />`); buttons inside a row go in a `relative z-10` wrapper.
+- **Amounts** right-aligned with `tabular-nums` (`meta: { className: 'text-right tabular-nums' }`).
+- **Data computed outside the database** is sorted and paged in memory, with a stable tie-break.
+- **Do not change the contract of an existing procedure** that the REST API or another system may consume: add a
+  paged one next to it (`user.getAll` stays, `user.getPage` is the screen's).
+- Listings that still use `DataList` (books, roles, invitations, external systems, posts, user privileges…) are
+  migrated to `PagedTable` little by little, when each is touched.
+
 ## Decisions (database layout)
 
 - **Ids are UUID** (v7 for new rows); migration in progress on branch `feat/uuid-ids`. Old text ids are converted

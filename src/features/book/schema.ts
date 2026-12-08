@@ -7,6 +7,10 @@ import { zGenre } from '@/features/genre/schema';
 
 export type Book = z.infer<ReturnType<typeof zBook>>;
 
+/** Columns the books list can be sorted by (in the server) */
+export const bookSortKeys = ['title', 'author'] as const;
+export type BookSortKey = (typeof bookSortKeys)[number];
+
 export const zBook = () =>
   z.object({
     id: z.string(),

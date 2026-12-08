@@ -50,7 +50,7 @@ export const PageBookUpdate = (props: { params: { id: string } }) => {
       onSuccess: async () => {
         // Invalidate Users list
         await queryClient.invalidateQueries({
-          queryKey: orpc.book.getAll.key(),
+          queryKey: orpc.book.key(),
           type: 'all',
         });
 

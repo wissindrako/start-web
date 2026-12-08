@@ -2,9 +2,11 @@ import { ORPCError } from '@orpc/client';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { z } from 'zod';
 
+import { pageArgs, zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
 import { zPassword } from '@/features/access-settings/schema';
 import { zRole } from '@/features/role/schema';
-import { zSession, zUser } from '@/features/user/schema';
+import { userSortKeys, zSession, zUser } from '@/features/user/schema';
 import { assertEmailDomainAllowed } from '@/server/access-settings';
 import { auth } from '@/server/auth';
 import { Prisma } from '@/server/db/generated/client';
@@ -13,6 +15,60 @@ import { hasPassword, setPassword } from '@/server/passwords';
 import { assertRequesterHolds } from '@/server/permissions';
 
 const tags = ['users'];
+
+/** Search (name, email, personal data) and role filter shared by the lists */
+const usersWhere = (input: { searchTerm?: string; roleId?: string }) =>
+  ({
+    AND: [
+      input.roleId ? { roles: { some: { roleId: input.roleId } } } : {},
+      {
+        OR: [
+          {
+            name: {
+              contains: input.searchTerm,
+              mode: 'insensitive' as const,
+            },
+          },
+          {
+            email: {
+              contains: input.searchTerm,
+              mode: 'insensitive' as const,
+            },
+          },
+          {
+            personalData: {
+              OR: [
+                {
+                  nombre: {
+                    contains: input.searchTerm,
+                    mode: 'insensitive' as const,
+                  },
+                },
+                {
+                  primerApellido: {
+                    contains: input.searchTerm,
+                    mode: 'insensitive' as const,
+                  },
+                },
+                {
+                  segundoApellido: {
+                    contains: input.searchTerm,
+                    mode: 'insensitive' as const,
+                  },
+                },
+                {
+                  numeroDocumento: {
+                    contains: input.searchTerm,
+                    mode: 'insensitive' as const,
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  }) satisfies Prisma.UserWhereInput;
 
 export default {
   getAll: protectedProcedure({
@@ -43,57 +99,7 @@ export default {
       })
     )
     .handler(async ({ context, input }) => {
-      const where = {
-        AND: [
-          input.roleId ? { roles: { some: { roleId: input.roleId } } } : {},
-          {
-            OR: [
-              {
-                name: {
-                  contains: input.searchTerm,
-                  mode: 'insensitive' as const,
-                },
-              },
-              {
-                email: {
-                  contains: input.searchTerm,
-                  mode: 'insensitive' as const,
-                },
-              },
-              {
-                personalData: {
-                  OR: [
-                    {
-                      nombre: {
-                        contains: input.searchTerm,
-                        mode: 'insensitive' as const,
-                      },
-                    },
-                    {
-                      primerApellido: {
-                        contains: input.searchTerm,
-                        mode: 'insensitive' as const,
-                      },
-                    },
-                    {
-                      segundoApellido: {
-                        contains: input.searchTerm,
-                        mode: 'insensitive' as const,
-                      },
-                    },
-                    {
-                      numeroDocumento: {
-                        contains: input.searchTerm,
-                        mode: 'insensitive' as const,
-                      },
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        ],
-      } satisfies Prisma.UserWhereInput;
+      const where = usersWhere(input);
 
       context.logger.info('Getting users from database');
       const [total, items] = await Promise.all([
@@ -139,6 +145,84 @@ export default {
         })),
         nextCursor,
         total,
+      };
+    }),
+
+  /**
+   * Users a numbered page at a time (the users screen): same search and role
+   * filter as `getAll`, sorted by one column in the server
+   */
+  getPage: protectedProcedure({
+    permission: {
+      user: ['list'],
+    },
+  })
+    .route({
+      method: 'GET',
+      path: '/users/page',
+      tags,
+    })
+    .input(
+      zPageInput()
+        .extend(zSortInput(userSortKeys).shape)
+        .extend({
+          searchTerm: z.string().trim().optional().prefault(''),
+          roleId: z.string().optional(),
+        })
+        .prefault({})
+    )
+    .output(zPage(zUser()))
+    .handler(async ({ context, input }) => {
+      const where = usersWhere(input);
+      const direction = input.sortDesc ? 'desc' : 'asc';
+      const sortOrder = {
+        name: { name: direction },
+        email: { email: direction },
+        document: { personalData: { numeroDocumento: direction } },
+        verified: { verifiedAt: direction },
+      } as const satisfies Record<
+        (typeof userSortKeys)[number],
+        Prisma.UserOrderByWithRelationInput
+      >;
+
+      context.logger.info('Getting a page of users from database');
+      const [total, items] = await Promise.all([
+        context.db.user.count({ where }),
+        context.db.user.findMany({
+          where,
+          // Stable: the name and the id break ties, so pages never repeat a row
+          orderBy: [
+            ...(input.sortBy ? [sortOrder[input.sortBy]] : []),
+            { name: 'asc' },
+            { id: 'asc' },
+          ],
+          include: {
+            personalData: {
+              select: {
+                nombre: true,
+                primerApellido: true,
+                segundoApellido: true,
+                numeroDocumento: true,
+              },
+            },
+            roles: {
+              select: {
+                role: { select: { id: true, name: true } },
+              },
+            },
+          },
+          ...pageArgs(input),
+        }),
+      ]);
+
+      return {
+        items: items.map((item) => ({
+          ...item,
+          roles: item.roles.map((r) => r.role),
+        })),
+        total,
+        page: input.page,
+        pageSize: input.pageSize,
       };
     }),
 

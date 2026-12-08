@@ -61,7 +61,7 @@ export const PageUserUpdate = (props: { params: { id: string } }) => {
             queryKey: orpc.user.getById.key({ input: { id: props.params.id } }),
           }),
           queryClient.invalidateQueries({
-            queryKey: orpc.user.getAll.key(),
+            queryKey: orpc.user.key(),
             type: 'all',
           }),
         ]);

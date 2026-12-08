@@ -52,7 +52,7 @@ export const PageBook = (props: { params: { id: string } }) => {
       await Promise.all([
         // Invalidate books list
         queryClient.invalidateQueries({
-          queryKey: orpc.book.getAll.key(),
+          queryKey: orpc.book.key(),
           type: 'all',
         }),
         // Remove user from cache

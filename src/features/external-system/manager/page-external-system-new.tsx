@@ -42,7 +42,7 @@ export const PageExternalSystemNew = () => {
     orpc.externalSystem.create.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.externalSystem.getAll.key(),
+          queryKey: orpc.externalSystem.key(),
           type: 'all',
         });
       },

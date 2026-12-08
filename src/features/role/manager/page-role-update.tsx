@@ -49,7 +49,7 @@ export const PageRoleUpdate = (props: { params: { id: string } }) => {
     orpc.role.updateById.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.role.getAll.key(),
+          queryKey: orpc.role.key(),
           type: 'all',
         });
         navigateBack({ ignoreBlocker: true });

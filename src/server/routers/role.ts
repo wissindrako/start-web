@@ -1,8 +1,17 @@
 import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
-import { zFormFieldsRole, zRole } from '@/features/role/schema';
+import { pageArgs, zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
+import type { RoleSortKey } from '@/features/role/schema';
+import {
+  roleSortKeys,
+  zFormFieldsRole,
+  zRole,
+  zRoleScope,
+} from '@/features/role/schema';
 import { db } from '@/server/db';
+import { Prisma } from '@/server/db/generated/client';
 import { protectedProcedure } from '@/server/orpc';
 import {
   assertRequesterHolds,
@@ -89,6 +98,71 @@ export default {
       }
 
       return { items, nextCursor, total };
+    }),
+
+  // Roles a numbered page at a time (the roles screen): searched by name,
+  // filtered by scope and sorted by one column in the server
+  getPage: protectedProcedure({
+    permission: { role: ['read'] },
+  })
+    .route({
+      method: 'GET',
+      path: '/roles/page',
+      tags,
+    })
+    .input(
+      zPageInput()
+        .extend(zSortInput(roleSortKeys).shape)
+        .extend({
+          searchTerm: z.string().trim().optional().prefault(''),
+          scope: zRoleScope().optional(),
+        })
+        .prefault({})
+    )
+    .output(zPage(zRole()))
+    .handler(async ({ context, input }) => {
+      const where: Prisma.RoleWhereInput = {
+        ...(input.searchTerm
+          ? {
+              name: {
+                contains: input.searchTerm,
+                mode: 'insensitive' as const,
+              },
+            }
+          : {}),
+        ...(input.scope ? { scope: input.scope } : {}),
+      };
+      const dir = input.sortDesc ? 'desc' : 'asc';
+      const sortOrder: Record<
+        RoleSortKey,
+        Prisma.RoleOrderByWithRelationInput
+      > = {
+        name: { name: dir },
+        scope: { scope: dir },
+      };
+
+      const [total, items] = await Promise.all([
+        context.db.role.count({ where }),
+        context.db.role.findMany({
+          where,
+          include: {
+            permissions: { include: { permission: true } },
+            _count: { select: { userAssignments: true } },
+            externalSystem: {
+              include: { modules: { orderBy: { order: 'asc' } } },
+            },
+          },
+          // Stable: the name and the id break ties, so pages never repeat a row
+          orderBy: [
+            ...(input.sortBy ? [sortOrder[input.sortBy]] : []),
+            { name: 'asc' },
+            { id: 'asc' },
+          ],
+          ...pageArgs(input),
+        }),
+      ]);
+
+      return { items, total, page: input.page, pageSize: input.pageSize };
     }),
 
   getById: protectedProcedure({

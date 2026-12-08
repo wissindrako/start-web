@@ -23,6 +23,10 @@ export const zExternalSystem = () =>
     updatedAt: z.date(),
   });
 
+/** Columns the external systems list can be sorted by (in the server) */
+export const externalSystemSortKeys = ['name', 'label'] as const;
+export type ExternalSystemSortKey = (typeof externalSystemSortKeys)[number];
+
 export const zExternalSystemWithKey = () =>
   zExternalSystem().extend({ apiKey: z.string() });
 

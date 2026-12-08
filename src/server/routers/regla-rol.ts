@@ -1,6 +1,12 @@
 import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
+import { pageArgs, zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
+import type { ReglaRolSortKey } from '@/features/movilidad/schema';
+import { reglaRolSortKeys, zReglaRolFila } from '@/features/movilidad/schema';
+import type { db as Db } from '@/server/db';
+import { Prisma } from '@/server/db/generated/client';
 import { dia } from '@/server/movilidad/consultas';
 import { protectedProcedure } from '@/server/orpc';
 import { cumpleRegla, reglaVigenteEl } from '@/server/roles-por-puesto';
@@ -9,6 +15,8 @@ const tags = ['roles por cargo'];
 const zDia = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const reader = () => protectedProcedure({ permission: { role: ['read'] } });
 const editor = () => protectedProcedure({ permission: { role: ['update'] } });
+
+type Client = typeof Db;
 
 const zCriterio = z
   .object({
@@ -19,6 +27,68 @@ const zCriterio = z
     denominacion: value.denominacion || null,
     dependenciaCodigo: value.dependenciaCodigo || null,
   }));
+
+const reglaInclude = {
+  role: {
+    select: {
+      id: true,
+      name: true,
+      externalSystem: { select: { name: true } },
+    },
+  },
+  registradoPor: { select: { name: true } },
+} satisfies Prisma.ReglaRolInclude;
+
+type ReglaConRelaciones = Prisma.ReglaRolGetPayload<{
+  include: typeof reglaInclude;
+}>;
+
+/** The posts in force on the day, as a rule compares them */
+const puestosVigentes = async (db: Client, d: Date) => {
+  const asignaciones = await db.asignacion.findMany({
+    where: {
+      desde: { lte: d },
+      OR: [{ hasta: null }, { hasta: { gte: d } }],
+    },
+    select: {
+      personaId: true,
+      puesto: {
+        select: {
+          denominacion: true,
+          dependencia: { select: { codigo: true } },
+        },
+      },
+    },
+  });
+  return asignaciones.map((a) => ({
+    personaId: a.personaId,
+    denominacion: a.puesto.denominacion,
+    dependenciaCodigo: a.puesto.dependencia.codigo,
+  }));
+};
+
+type PuestosVigentes = Awaited<ReturnType<typeof puestosVigentes>>;
+
+const filaRegla = (
+  regla: ReglaConRelaciones,
+  puestos: PuestosVigentes,
+  d: Date
+) => ({
+  id: regla.id,
+  rol: { id: regla.role.id, nombre: regla.role.name },
+  sistema: regla.role.externalSystem?.name ?? null,
+  denominacion: regla.denominacion,
+  dependenciaCodigo: regla.dependenciaCodigo,
+  vigenteDesde: regla.vigenteDesde,
+  vigenteHasta: regla.vigenteHasta,
+  vigente:
+    regla.vigenteDesde <= d && (!regla.vigenteHasta || regla.vigenteHasta >= d),
+  observaciones: regla.observaciones,
+  registradoPor: regla.registradoPor?.name ?? null,
+  personas: new Set(
+    puestos.filter((p) => cumpleRegla(regla, p)).map((p) => p.personaId)
+  ).size,
+});
 
 /**
  * Roles by post (acceso.regla_rol): who gets each role from the post they
@@ -36,59 +106,65 @@ export default {
     )
     .handler(async ({ context, input }) => {
       const d = dia(input.fecha);
-      const [reglas, asignaciones] = await Promise.all([
+      const [reglas, puestos] = await Promise.all([
         context.db.reglaRol.findMany({
           where: input.todas ? {} : reglaVigenteEl(d),
-          include: {
-            role: {
-              select: {
-                id: true,
-                name: true,
-                externalSystem: { select: { name: true } },
-              },
-            },
-            registradoPor: { select: { name: true } },
-          },
+          include: reglaInclude,
           orderBy: [{ role: { name: 'asc' } }, { vigenteDesde: 'desc' }],
         }),
-        context.db.asignacion.findMany({
-          where: {
-            desde: { lte: d },
-            OR: [{ hasta: null }, { hasta: { gte: d } }],
-          },
-          select: {
-            personaId: true,
-            puesto: {
-              select: {
-                denominacion: true,
-                dependencia: { select: { codigo: true } },
-              },
-            },
-          },
-        }),
+        puestosVigentes(context.db, d),
       ]);
-      const puestos = asignaciones.map((a) => ({
-        personaId: a.personaId,
-        denominacion: a.puesto.denominacion,
-        dependenciaCodigo: a.puesto.dependencia.codigo,
-      }));
-      return reglas.map((regla) => ({
-        id: regla.id,
-        rol: { id: regla.role.id, nombre: regla.role.name },
-        sistema: regla.role.externalSystem?.name ?? null,
-        denominacion: regla.denominacion,
-        dependenciaCodigo: regla.dependenciaCodigo,
-        vigenteDesde: regla.vigenteDesde,
-        vigenteHasta: regla.vigenteHasta,
-        vigente:
-          regla.vigenteDesde <= d &&
-          (!regla.vigenteHasta || regla.vigenteHasta >= d),
-        observaciones: regla.observaciones,
-        registradoPor: regla.registradoPor?.name ?? null,
-        personas: new Set(
-          puestos.filter((p) => cumpleRegla(regla, p)).map((p) => p.personaId)
-        ).size,
-      }));
+      return reglas.map((regla) => filaRegla(regla, puestos, d));
+    }),
+
+  // The same rules, a numbered page at a time (the roles-by-post screen)
+  pagina: reader()
+    .route({ method: 'GET', path: '/roles-por-cargo/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(reglaRolSortKeys).shape)
+        .extend({
+          fecha: zDia.optional(),
+          todas: z.boolean().default(false),
+        })
+    )
+    .output(zPage(zReglaRolFila()))
+    .handler(async ({ context, input }) => {
+      const d = dia(input.fecha);
+      const where: Prisma.ReglaRolWhereInput = input.todas
+        ? {}
+        : reglaVigenteEl(d);
+      const dir = input.sortDesc ? 'desc' : 'asc';
+      const sortOrder: Record<
+        ReglaRolSortKey,
+        Prisma.ReglaRolOrderByWithRelationInput[]
+      > = {
+        rol: [{ role: { name: dir } }],
+        desde: [{ vigenteDesde: dir }],
+      };
+
+      const [total, reglas, puestos] = await Promise.all([
+        context.db.reglaRol.count({ where }),
+        context.db.reglaRol.findMany({
+          where,
+          include: reglaInclude,
+          // Stable: the role name, the start date and the id break ties
+          orderBy: [
+            ...(input.sortBy ? sortOrder[input.sortBy] : []),
+            { role: { name: 'asc' } },
+            { vigenteDesde: 'desc' },
+            { id: 'asc' },
+          ],
+          ...pageArgs(input),
+        }),
+        puestosVigentes(context.db, d),
+      ]);
+      return {
+        items: reglas.map((regla) => filaRegla(regla, puestos, d)),
+        total,
+        page: input.page,
+        pageSize: input.pageSize,
+      };
     }),
 
   // What a rule can point to: roles, post names and dependencies in use

@@ -58,7 +58,7 @@ export const PageExternalSystemUpdate = (props: { params: { id: string } }) => {
     orpc.externalSystem.updateById.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.externalSystem.getAll.key(),
+          queryKey: orpc.externalSystem.key(),
           type: 'all',
         });
         await queryClient.invalidateQueries({
@@ -89,7 +89,7 @@ export const PageExternalSystemUpdate = (props: { params: { id: string } }) => {
     orpc.externalSystem.deleteById.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.externalSystem.getAll.key(),
+          queryKey: orpc.externalSystem.key(),
           type: 'all',
         });
         toast.success(t('external-system:manager.detail.deleted'));

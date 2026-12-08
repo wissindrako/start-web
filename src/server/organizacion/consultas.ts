@@ -4,6 +4,7 @@
  * dependency choices of the forms. Posts are not here: they belong to the SAP
  * and live in src/server/movilidad.
  */
+import type { NivelJerarquico } from '@/features/organizacion/schema';
 import type { db as Db } from '@/server/db';
 
 type Client = typeof Db;
@@ -81,6 +82,7 @@ export async function organigrama(db: Client, fecha: Date) {
       sigla: d.sigla,
       nombre: d.nombre,
       nivel: d.nivel,
+      nivelJerarquico: d.nivelJerarquico,
       padreId: d.padreId,
       jefe: jefe
         ? {
@@ -110,4 +112,21 @@ export async function listarDependencias(db: Client, fecha: Date = hoy()) {
 /** Choices for the forms: dependencies of the organic structure */
 export async function opcionesOrganizacion(db: Client) {
   return { dependencias: await listarDependencias(db) };
+}
+
+/**
+ * Sets the hierarchical level of a dependency (null: inherits its parent's).
+ * The spreadsheet of RR.HH. sets it too when it has that column.
+ */
+export async function cambiarNivelJerarquico(
+  db: Client,
+  id: string,
+  nivelJerarquico: NivelJerarquico | null
+) {
+  const { codigo } = await db.dependencia.update({
+    where: { id },
+    data: { nivelJerarquico },
+    select: { codigo: true },
+  });
+  return { id, codigo, nivelJerarquico };
 }

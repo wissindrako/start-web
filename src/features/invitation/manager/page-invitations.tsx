@@ -1,9 +1,14 @@
-import { getUiState } from '@bearstudio/ui-state';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ORPCError } from '@orpc/client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { Link, useRouter } from '@tanstack/react-router';
 import dayjs from 'dayjs';
+import type { TFunction } from 'i18next';
 import { t } from 'i18next';
 import {
   MailPlusIcon,
@@ -11,13 +16,14 @@ import {
   SendIcon,
   Trash2Icon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { orpc } from '@/lib/orpc/client';
+import { PAGE_SIZE, parseSortParam, toSortParam } from '@/lib/pagination';
 
 import { BackButton } from '@/components/back-button';
 import {
@@ -30,15 +36,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ConfirmResponsiveDrawer } from '@/components/ui/confirm-responsive-drawer';
-import {
-  DataList,
-  DataListCell,
-  DataListEmptyState,
-  DataListErrorState,
-  DataListLoadingState,
-  DataListRow,
-  DataListText,
-} from '@/components/ui/datalist';
+import { pagedColumns, PagedTable } from '@/components/ui/paged-table';
 import {
   ResponsiveDrawer,
   ResponsiveDrawerContent,
@@ -48,15 +46,32 @@ import {
   ResponsiveDrawerTitle,
 } from '@/components/ui/responsive-drawer';
 import { ResponsiveIconButton } from '@/components/ui/responsive-icon-button';
+import { SearchInput } from '@/components/ui/search-input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 import { useAccessSettings } from '@/features/access-settings/use-access-settings';
 import { WithPermissions } from '@/features/auth/with-permission';
+import type {
+  InvitationSortKey,
+  InvitationStatus,
+} from '@/features/invitation/schema';
+import {
+  invitationSortKeys,
+  invitationStatuses,
+} from '@/features/invitation/schema';
 import {
   PageLayout,
   PageLayoutContent,
   PageLayoutTopBar,
   PageLayoutTopBarTitle,
 } from '@/layout/manager/page-layout';
+import type { Outputs } from '@/server/router';
 
 const STATUS_VARIANT = {
   pending: 'warning',
@@ -67,7 +82,7 @@ const STATUS_VARIANT = {
 const useInvalidateInvitations = () => {
   const queryClient = useQueryClient();
   return () =>
-    queryClient.invalidateQueries({ queryKey: orpc.invitation.getAll.key() });
+    queryClient.invalidateQueries({ queryKey: orpc.invitation.key() });
 };
 
 // Invitations to join while public sign-up is closed: who was invited,
@@ -75,17 +90,54 @@ const useInvalidateInvitations = () => {
 const formatDomains = (domains: string[]) =>
   domains.map((domain) => `@${domain}`).join(', ');
 
-export const PageInvitations = () => {
-  const { t } = useTranslation(['invitation']);
-  const invitationsQuery = useQuery(orpc.invitation.getAll.queryOptions());
-  const { settings } = useAccessSettings();
+export type InvitationsSearch = {
+  searchTerm?: string;
+  status?: InvitationStatus;
+  page?: number;
+  size?: number;
+  /** "email" ascending, "-email" descending */
+  sort?: string;
+};
 
-  const ui = getUiState((set) => {
-    if (invitationsQuery.status === 'pending') return set('pending');
-    if (invitationsQuery.status === 'error') return set('error');
-    if (!invitationsQuery.data.length) return set('empty');
-    return set('default', { items: invitationsQuery.data });
-  });
+type Invitation = Outputs['invitation']['getPage']['items'][number];
+
+export const PageInvitations = (props: { search: InvitationsSearch }) => {
+  const { t } = useTranslation(['invitation']);
+  const router = useRouter();
+  const { settings } = useAccessSettings();
+  const { search } = props;
+
+  // Any change of filter or sort goes back to the first page
+  const setSearch = (patch: Partial<InvitationsSearch>) =>
+    router.navigate({
+      to: '.',
+      search: (prev: InvitationsSearch) => ({
+        ...prev,
+        page: undefined,
+        ...patch,
+      }),
+      replace: true,
+    });
+
+  const sorting = parseSortParam(search.sort, invitationSortKeys);
+
+  // One page at a time, searched, filtered and sorted by the server
+  const invitationsQuery = useQuery(
+    orpc.invitation.getPage.queryOptions({
+      input: {
+        searchTerm: search.searchTerm,
+        status: search.status,
+        page: search.page ?? 1,
+        pageSize: search.size ?? PAGE_SIZE,
+        sortBy: sorting[0]?.id as InvitationSortKey | undefined,
+        sortDesc: sorting[0]?.desc,
+      },
+      placeholderData: keepPreviousData,
+    })
+  );
+
+  // Stable columns: TanStack Table rebuilds its models when they change
+  const columns = useMemo(() => invitationColumns(t), [t]);
 
   return (
     <PageLayout>
@@ -112,88 +164,155 @@ export const PageInvitations = () => {
           {t('invitation:list.title')}
         </PageLayoutTopBarTitle>
       </PageLayoutTopBar>
-      <PageLayoutContent className="flex flex-col gap-4">
+      <PageLayoutContent className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
           {settings.signupEnabled
             ? t('invitation:list.signupOpen')
             : t('invitation:list.signupClosed')}
         </p>
-        <DataList>
-          {ui
-            .match('pending', () => <DataListLoadingState />)
-            .match('error', () => (
-              <DataListErrorState retry={() => invitationsQuery.refetch()} />
-            ))
-            .match('empty', () => (
-              <DataListEmptyState>
-                {t('invitation:list.empty')}
-              </DataListEmptyState>
-            ))
-            .match('default', ({ items }) =>
-              items.map((invitation) => (
-                <DataListRow key={invitation.id} data-testid="invitation-row">
-                  <DataListCell>
-                    <DataListText className="font-medium">
-                      {invitation.email}
-                    </DataListText>
-                    <DataListText className="text-xs text-muted-foreground">
-                      {invitation.invitedBy
-                        ? t('invitation:list.invitedBy', {
-                            name: invitation.invitedBy.name,
-                            date: dayjs(invitation.createdAt).format(
-                              'DD/MM/YYYY'
-                            ),
-                          })
-                        : dayjs(invitation.createdAt).format('DD/MM/YYYY')}
-                    </DataListText>
-                  </DataListCell>
-                  <DataListCell className="flex-row flex-wrap items-center justify-start gap-1 max-md:hidden">
-                    <Badge
-                      variant={invitation.system ? 'default' : 'secondary'}
-                    >
-                      {invitation.system
-                        ? (invitation.system.label ?? invitation.system.name)
-                        : t('invitation:invite.localSystem')}
-                    </Badge>
-                    {invitation.roles.map((role) => (
-                      <Badge key={role.id} variant="secondary">
-                        {role.name}
-                      </Badge>
-                    ))}
-                  </DataListCell>
-                  <DataListCell className="flex-none">
-                    <Badge variant={STATUS_VARIANT[invitation.status]}>
-                      {t(`invitation:status.${invitation.status}`)}
-                    </Badge>
-                    <DataListText className="text-xs text-muted-foreground">
-                      {invitation.status === 'accepted' && invitation.acceptedAt
-                        ? dayjs(invitation.acceptedAt).format('DD/MM/YYYY')
-                        : t('invitation:list.expiresAt', {
-                            date: dayjs(invitation.expiresAt).format(
-                              'DD/MM/YYYY'
-                            ),
-                          })}
-                    </DataListText>
-                  </DataListCell>
-                  <DataListCell className="flex-none flex-row gap-1">
-                    {invitation.status !== 'accepted' && (
-                      <WithPermissions permissions={[{ user: ['create'] }]}>
-                        <ResendButton id={invitation.id} />
-                        <RevokeButton
-                          id={invitation.id}
-                          email={invitation.email}
-                        />
-                      </WithPermissions>
-                    )}
-                  </DataListCell>
-                </DataListRow>
-              ))
-            )
-            .exhaustive()}
-        </DataList>
+        {/* Search and filter right above the table they act on */}
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchInput
+            size="sm"
+            className="w-full sm:w-72"
+            placeholder={t('invitation:list.search')}
+            value={search.searchTerm ?? ''}
+            onChange={(value) => setSearch({ searchTerm: value ?? '' })}
+            // While the next results arrive (the table keeps the last ones)
+            loading={invitationsQuery.isPlaceholderData}
+          />
+          <Select
+            value={search.status ?? ''}
+            onValueChange={(value) =>
+              setSearch({ status: (value || undefined) as InvitationStatus })
+            }
+          >
+            <SelectTrigger size="sm" className="w-44 max-w-full">
+              <SelectValue placeholder={t('invitation:list.allStatuses')}>
+                {search.status
+                  ? t(`invitation:status.${search.status}`)
+                  : t('invitation:list.allStatuses')}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">
+                {t('invitation:list.allStatuses')}
+              </SelectItem>
+              {invitationStatuses.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {t(`invitation:status.${status}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <PagedTable
+          query={invitationsQuery}
+          columns={columns}
+          page={search.page ?? 1}
+          pageSize={search.size ?? PAGE_SIZE}
+          sorting={sorting}
+          onSortingChange={(next) => setSearch({ sort: toSortParam(next) })}
+          onPageChange={(page) =>
+            router.navigate({
+              to: '.',
+              search: (prev: InvitationsSearch) => ({
+                ...prev,
+                page: page > 1 ? page : undefined,
+              }),
+              replace: true,
+            })
+          }
+          onPageSizeChange={(size) =>
+            setSearch({ size: size === PAGE_SIZE ? undefined : size })
+          }
+          searchTerm={search.searchTerm}
+          onClearSearch={() => setSearch({ searchTerm: '' })}
+          filtered={!!search.status}
+        />
       </PageLayoutContent>
     </PageLayout>
   );
+};
+
+/** Columns of the invitations list: the email sorts in the server */
+const invitationColumns = (t: TFunction<readonly ['invitation']>) => {
+  const column = pagedColumns<Invitation>();
+  return column.columns([
+    column.accessor((item) => item.email, {
+      id: 'email',
+      header: t('invitation:list.columns.email'),
+      enableSorting: true,
+      meta: { className: 'min-w-56' },
+      cell: ({ row }) => (
+        <div className="flex flex-col gap-0.5">
+          <span className="font-medium">{row.original.email}</span>
+          <span className="text-xs text-muted-foreground">
+            {row.original.invitedBy
+              ? t('invitation:list.invitedBy', {
+                  name: row.original.invitedBy.name,
+                  date: dayjs(row.original.createdAt).format('DD/MM/YYYY'),
+                })
+              : dayjs(row.original.createdAt).format('DD/MM/YYYY')}
+          </span>
+        </div>
+      ),
+    }),
+    column.display({
+      id: 'access',
+      header: t('invitation:list.columns.access'),
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex flex-wrap items-center gap-1">
+          <Badge variant={row.original.system ? 'default' : 'secondary'}>
+            {row.original.system
+              ? (row.original.system.label ?? row.original.system.name)
+              : t('invitation:invite.localSystem')}
+          </Badge>
+          {row.original.roles.map((role) => (
+            <Badge key={role.id} variant="secondary">
+              {role.name}
+            </Badge>
+          ))}
+        </div>
+      ),
+    }),
+    column.display({
+      id: 'status',
+      header: t('invitation:list.columns.status'),
+      enableSorting: false,
+      meta: { className: 'whitespace-nowrap' },
+      cell: ({ row }) => (
+        <div className="flex flex-col gap-0.5">
+          <Badge variant={STATUS_VARIANT[row.original.status]}>
+            {t(`invitation:status.${row.original.status}`)}
+          </Badge>
+          <span className="text-xs text-muted-foreground">
+            {row.original.status === 'accepted' && row.original.acceptedAt
+              ? dayjs(row.original.acceptedAt).format('DD/MM/YYYY')
+              : t('invitation:list.expiresAt', {
+                  date: dayjs(row.original.expiresAt).format('DD/MM/YYYY'),
+                })}
+          </span>
+        </div>
+      ),
+    }),
+    column.display({
+      id: 'actions',
+      header: '',
+      enableSorting: false,
+      meta: { className: 'w-24 whitespace-nowrap' },
+      cell: ({ row }) =>
+        row.original.status !== 'accepted' ? (
+          <WithPermissions permissions={[{ user: ['create'] }]}>
+            <div className="relative z-10 flex gap-1">
+              <ResendButton id={row.original.id} />
+              <RevokeButton id={row.original.id} email={row.original.email} />
+            </div>
+          </WithPermissions>
+        ) : null,
+    }),
+  ]);
 };
 
 // The select needs a value for "this center"

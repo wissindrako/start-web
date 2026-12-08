@@ -47,7 +47,11 @@ test.describe('User management as manager', () => {
   });
 
   test('Edit a user', async ({ page }) => {
-    await page.getByText('admin@admin.com').click({
+    // The list is paged: find the user first
+    await page
+      .getByPlaceholder(t.components.searchInput.placeholder)
+      .fill('admin@admin.com');
+    await page.getByText('admin@admin.com', { exact: true }).click({
       force: true,
     });
 
@@ -66,12 +70,13 @@ test.describe('User management as manager', () => {
   });
 
   test('Delete a user', async ({ page }) => {
+    // The list is paged: find the user first
     await page
-      .getByText('user', {
-        exact: true,
-      })
-      .first()
-      .click({ force: true });
+      .getByPlaceholder(t.components.searchInput.placeholder)
+      .fill('user@user.com');
+    await page.getByText('user@user.com', { exact: true }).click({
+      force: true,
+    });
 
     await page
       .getByRole('button', { name: t.user.manager.detail.deleteButton.label })

@@ -1,22 +1,25 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 import { zodValidator } from '@tanstack/zod-adapter';
-import { z } from 'zod';
 
 import { PageError } from '@/components/errors/page-error';
 
 import { WithPermissions } from '@/features/auth/with-permission';
 import { PageMovilidadPersonal } from '@/features/movilidad/manager/page-movilidad-personal';
+import { zPersonalSearch } from '@/features/movilidad/schema';
 
 export const Route = createFileRoute('/manager/movilidad/personal/')({
   component: RouteComponent,
-  validateSearch: zodValidator(
-    z.object({
-      busqueda: z.string().optional(),
-      dependenciaId: z.string().optional(),
-      fecha: z.string().optional(),
-      todos: z.boolean().optional(),
-    })
-  ),
+  validateSearch: zodValidator(zPersonalSearch()),
+  search: {
+    middlewares: [
+      stripSearchParams({
+        busqueda: undefined,
+        dependenciaId: undefined,
+        fecha: undefined,
+        todos: undefined,
+      }),
+    ],
+  },
 });
 
 function RouteComponent() {

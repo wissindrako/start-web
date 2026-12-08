@@ -750,24 +750,38 @@ enum NivelDependencia {
   @@schema("organizacion")
 }
 
+/// Hierarchical level of the organic structure (Bolivian SOA norm): it says
+/// where a dependency sits in the chart, apart from its kind (NivelDependencia)
+enum NivelJerarquico {
+  DIRECTIVO
+  APOYO
+  CONTROL
+  EJECUTIVO_ADMINISTRATIVO
+  EJECUTIVO_SUSTANTIVO
+
+  @@schema("organizacion")
+}
+
 /// A box of the organization chart (DGE → unit → area). Renaming or closing
 /// keeps the row: vigente_hasta closes it and a new row opens the next one.
 model Dependencia {
-  id            String           @id @default(uuid(7)) @db.Uuid
-  codigo        String           @unique
-  sigla         String?
-  nombre        String
-  nivel         NivelDependencia
-  padreId       String?          @map("padre_id") @db.Uuid
-  padre         Dependencia?     @relation("arbol", fields: [padreId], references: [id])
-  hijas         Dependencia[]    @relation("arbol")
-  orden         Int              @default(0)
-  vigenteDesde  DateTime         @map("vigente_desde") @db.Date
-  vigenteHasta  DateTime?        @map("vigente_hasta") @db.Date
-  observaciones String?
-  puestos       Puesto[]
-  createdAt     DateTime         @default(now()) @map("created_at")
-  updatedAt     DateTime         @updatedAt @map("updated_at")
+  id              String           @id @default(uuid(7)) @db.Uuid
+  codigo          String           @unique
+  sigla           String?
+  nombre          String
+  nivel           NivelDependencia
+  /// Null: inherits its parent's (an area takes its unit's)
+  nivelJerarquico NivelJerarquico? @map("nivel_jerarquico")
+  padreId         String?          @map("padre_id") @db.Uuid
+  padre           Dependencia?     @relation("arbol", fields: [padreId], references: [id])
+  hijas           Dependencia[]    @relation("arbol")
+  orden           Int              @default(0)
+  vigenteDesde    DateTime         @map("vigente_desde") @db.Date
+  vigenteHasta    DateTime?        @map("vigente_hasta") @db.Date
+  observaciones   String?
+  puestos         Puesto[]
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
 
   @@index([padreId])
   @@map("dependencia")

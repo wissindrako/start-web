@@ -3,7 +3,11 @@ import { getRequestHeaders } from '@tanstack/react-start/server';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
+import { pageArgs, zPage, zPageInput, zSortInput } from '@/lib/pagination';
+
+import type { ExternalSystemSortKey } from '@/features/external-system/schema';
 import {
+  externalSystemSortKeys,
   zExternalSystem,
   zExternalSystemWithKey,
   zFormFieldsExternalModule,
@@ -11,6 +15,7 @@ import {
 } from '@/features/external-system/schema';
 import { auth } from '@/server/auth';
 import { db } from '@/server/db';
+import { Prisma } from '@/server/db/generated/client';
 import {
   CENTER_API_RESOURCE,
   ISSUER,
@@ -116,6 +121,65 @@ export default {
         orderBy: { name: 'asc' },
         include: includeModules,
       });
+    }),
+
+  // The same systems, a numbered page at a time (the systems screen)
+  getPage: protectedProcedure({
+    permission: { role: ['read'] },
+  })
+    .route({ method: 'GET', path: '/external-systems/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(externalSystemSortKeys).shape)
+        .extend({
+          searchTerm: z.string().trim().optional().prefault(''),
+        })
+        .prefault({})
+    )
+    .output(zPage(zExternalSystem()))
+    .handler(async ({ context, input }) => {
+      const where: Prisma.ExternalSystemWhereInput = input.searchTerm
+        ? {
+            OR: [
+              {
+                name: {
+                  contains: input.searchTerm,
+                  mode: 'insensitive',
+                },
+              },
+              {
+                label: {
+                  contains: input.searchTerm,
+                  mode: 'insensitive',
+                },
+              },
+            ],
+          }
+        : {};
+      const dir = input.sortDesc ? 'desc' : 'asc';
+      const sortOrder: Record<
+        ExternalSystemSortKey,
+        Prisma.ExternalSystemOrderByWithRelationInput
+      > = {
+        name: { name: dir },
+        label: { label: dir },
+      };
+
+      const [total, items] = await Promise.all([
+        context.db.externalSystem.count({ where }),
+        context.db.externalSystem.findMany({
+          where,
+          include: includeModules,
+          // Stable: the name and the id break ties
+          orderBy: [
+            ...(input.sortBy ? [sortOrder[input.sortBy]] : []),
+            { name: 'asc' },
+            { id: 'asc' },
+          ],
+          ...pageArgs(input),
+        }),
+      ]);
+      return { items, total, page: input.page, pageSize: input.pageSize };
     }),
 
   // Returns the API key: only for those who manage external systems

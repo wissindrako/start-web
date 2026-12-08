@@ -2,12 +2,39 @@
   "organigrama": {
     "title": "Estructura orgánica",
     "help": "Quién ejerce cada jefatura, cuántas personas y puestos tiene cada dependencia en la fecha elegida.",
-    "seePosts": "Ver puestos"
+    "seePosts": "Ver puestos",
+    "view": "Vista",
+    "vista": {
+      "lista": "Lista",
+      "organigrama": "Organigrama"
+    },
+    "expandAll": "Expandir todo",
+    "collapseAll": "Contraer todo",
+    "exportPng": "Exportar PNG",
+    "hierarchicalLevel": "Nivel jerárquico",
+    "inherits": "Hereda de la que depende",
+    "inherited": "Heredado de la dependencia superior",
+    "levelSaved": "Nivel jerárquico guardado",
+    "levelError": "No se pudo guardar el nivel jerárquico"
   },
   "nivel": {
     "DIRECCION": "Dirección",
     "UNIDAD": "Unidad",
     "AREA": "Área"
+  },
+  "nivelJerarquico": {
+    "DIRECTIVO": "Directivo",
+    "APOYO": "Apoyo",
+    "CONTROL": "Control",
+    "EJECUTIVO_ADMINISTRATIVO": "Ejecutivo administrativo",
+    "EJECUTIVO_SUSTANTIVO": "Ejecutivo sustantivo"
+  },
+  "banda": {
+    "directivo": "Nivel directivo",
+    "apoyo": "Nivel de apoyo",
+    "control": "Nivel de control",
+    "ejecutivo": "Nivel ejecutivo",
+    "operativo": "Nivel operativo"
   },
   "tipo": {
     "TITULAR": "Titular",
