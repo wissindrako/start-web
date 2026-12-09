@@ -47,6 +47,7 @@
     "db:from-mysql": "dotenv -- cross-env node ./run-jiti ./prisma/from-mysql.ts",
     "db:roles": "dotenv -- cross-env node ./run-jiti ./prisma/seed/roles-locales.ts",
     "db:seed": "dotenv -- cross-env node ./run-jiti ./prisma/seed/index.ts",
+    "db:archivos-clave": "dotenv -- cross-env node ./run-jiti ./prisma/archivos-a-clave.ts",
     "rrhh:importar": "dotenv -- cross-env node ./run-jiti ./prisma/rrhh-importar.ts"
   },
   "prisma": {

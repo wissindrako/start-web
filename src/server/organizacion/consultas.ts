@@ -68,6 +68,9 @@ export async function organigrama(db: Client, fecha: Date) {
   ]);
   const jefes = await db.personalData.findMany({
     where: { id: { in: jefaturas.map((j) => j.persona_id) } },
+    include: {
+      user: { select: { image: true, imageThumbnail: true } },
+    },
   });
   const jefeById = new Map(jefes.map((j) => [j.id, j]));
   const personas = new Map(conteos.map((c) => [c.dependencia_id, c.personas]));
@@ -90,6 +93,8 @@ export async function organigrama(db: Client, fecha: Date) {
             nombre: nombreDe(jefe),
             tipo: jefatura!.tipo,
             porDelegacion: jefatura!.por_delegacion,
+            // Account photo (MinIO key), if the person has an account
+            imagen: jefe.user?.imageThumbnail ?? jefe.user?.image ?? null,
           }
         : null,
       personas: personas.get(d.id) ?? 0,

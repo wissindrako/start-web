@@ -6,12 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { orpc } from '@/lib/orpc/client';
+import { fileUrl } from '@/lib/storage';
 import { resizeImageToSquare } from '@/lib/utils/resize-image';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-
-import { envClient } from '@/env/client';
 
 // Profile size: 400×400 — used in detail and edit views
 const PROFILE_SIZE = 400;
@@ -77,14 +76,11 @@ export const UserAvatarUpload = (props: {
         uploadFile({ file: thumbnailFile, route: 'userAvatar' }),
       ]);
 
-      const baseUrl = envClient.VITE_S3_BUCKET_PUBLIC_URL;
-      const imageUrl = `${baseUrl}/${profileResult.file.objectInfo.key}`;
-      const thumbnailUrl = `${baseUrl}/${thumbnailResult.file.objectInfo.key}`;
-
+      // Only the keys: the files are served at /files/<key>
       await updateImage.mutateAsync({
         id: props.userId,
-        image: imageUrl,
-        imageThumbnail: thumbnailUrl,
+        image: profileResult.file.objectInfo.key,
+        imageThumbnail: thumbnailResult.file.objectInfo.key,
       });
     } catch {
       toast.error(t('user:manager.update.avatarUploadError'));
@@ -96,7 +92,7 @@ export const UserAvatarUpload = (props: {
     }
   };
 
-  const displayImage = preview ?? props.currentImage ?? null;
+  const displayImage = preview ?? fileUrl(props.currentImage) ?? null;
   const initials = (props.userName ?? '?')
     .split(' ')
     .map((n) => n[0])

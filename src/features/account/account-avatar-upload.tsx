@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { orpc } from '@/lib/orpc/client';
+import { fileUrl } from '@/lib/storage';
 import { resizeImageToSquare } from '@/lib/utils/resize-image';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 
-import { envClient } from '@/env/client';
 import { authClient } from '@/features/auth/client';
 
 const PROFILE_SIZE = 400;
@@ -64,13 +64,10 @@ export const AccountAvatarUpload = () => {
         uploadFile({ file: thumbnailFile, route: 'userAvatar' }),
       ]);
 
-      const baseUrl = envClient.VITE_S3_BUCKET_PUBLIC_URL;
-      const imageUrl = `${baseUrl}/${profileResult.file.objectInfo.key}`;
-      const thumbnailUrl = `${baseUrl}/${thumbnailResult.file.objectInfo.key}`;
-
+      // Only the keys: the files are served at /files/<key>
       await updateImage.mutateAsync({
-        image: imageUrl,
-        imageThumbnail: thumbnailUrl,
+        image: profileResult.file.objectInfo.key,
+        imageThumbnail: thumbnailResult.file.objectInfo.key,
       });
     } catch {
       toast.error(t('account:avatar.uploadError'));
@@ -82,7 +79,7 @@ export const AccountAvatarUpload = () => {
   };
 
   const currentImage = session.data?.user.image ?? null;
-  const displayImage = preview ?? currentImage;
+  const displayImage = preview ?? fileUrl(currentImage) ?? null;
 
   return (
     <div className="flex items-center gap-4">

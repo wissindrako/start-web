@@ -8,7 +8,7 @@ export const userAvatar = route({
   fileTypes: ['image/png', 'image/jpeg', 'image/webp'],
   maxFileSize: 1024 * 1024 * 5, // 5MB
   onBeforeUpload: async ({ req, file }) => {
-    const session = await auth.api.getSession(req);
+    const session = await auth.api.getSession({ headers: req.headers });
     if (!session?.user) {
       throw new RejectUpload(
         i18n.t('user:manager.uploadErrors.NOT_AUTHENTICATED')

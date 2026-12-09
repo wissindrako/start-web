@@ -11,6 +11,7 @@ import { admin, emailOTP, jwt, openAPI, twoFactor } from 'better-auth/plugins';
 import { match } from 'ts-pattern';
 
 import i18n from '@/lib/i18n';
+import { absoluteFileUrl } from '@/lib/storage';
 
 import TemplateLoginCode from '@/emails/templates/login-code';
 import { envClient } from '@/env/client';
@@ -299,6 +300,13 @@ export const auth = betterAuth({
         envServer.AUTH_OAUTH_ACCESS_TOKEN_EXPIRATION_IN_SECONDS,
       customAccessTokenClaims: ({ user, resources }) =>
         user ? systemAccessClaims(user.id, resources) : {},
+      // The profile image is stored as a key and served at /files/<key>;
+      // other systems get it (`picture`) as an absolute URL of this server,
+      // built at the moment so it follows VITE_BASE_URL (localhost, network)
+      customUserInfoClaims: ({ user, scopes }) =>
+        scopes.includes('profile') && user.image
+          ? { picture: absoluteFileUrl(user.image, envClient.VITE_BASE_URL) }
+          : {},
       // OAuth clients and resources belong to external systems: only those
       // who manage external systems can create or change them
       clientPrivileges: ({ user }) => canManageExternalSystems(user?.id),

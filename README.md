@@ -134,7 +134,29 @@ The maildev UI is available at [localhost:1080](http://localhost:1080).
 
 ### Files (MinIO)
 
-MinIO is shared too and runs from its own project (`docker compose -f E:\Desarrollo\minio\docker-compose.yml up -d`). Its `setup` service creates this system's bucket (`S3_BUCKET_NAME`, public download) and its own user, allowed only on that bucket: copy that user's key and secret from `E:\Desarrollo\minio\.env` (`NUCLEO_ACCESS_KEY_ID`, `NUCLEO_SECRET_ACCESS_KEY`) to `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
+MinIO is shared too and runs from its own project (`docker compose -f E:\Desarrollo\minio\docker-compose.yml up -d`). Its `setup` service creates this system's bucket (`S3_BUCKET_NAME`, public download) and its own user, allowed only on that bucket: copy that user's key and secret from `E:\Desarrollo\minio\.env` (`NUCLEO_ACCESS_KEY_ID`, `NUCLEO_SECRET_ACCESS_KEY`) to `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, and set `VITE_S3_ENABLED=true`.
+
+How files are stored and served (since 09/12/2026):
+
+- **The database keeps only the object's key** (`users/<uuid>.png`, `system/<uuid>.png`, `books/<uuid>.jpg`), never the
+  bucket's URL: `user.image` / `imageThumbnail`, `system_config.logoUrl` (the column keeps its old name) and
+  `book.coverId`. A full `http(s)://` URL is still accepted and shown as it is (e.g. an image from another provider).
+- **This server serves them at `/files/<key>`** (`src/routes/files.$.ts`, `src/server/files.ts`), reading the bucket
+  with its own credentials: only the `users/`, `system/` and `books/` prefixes, no `..`. Profile images and the logo
+  are public (the logo shows on the login page, and other systems show the profile image from their own pages);
+  book covers need a session with `book: read`. Keys with a uuid name are cached for good (`immutable`), others by
+  ETag. The screens build the address with `fileUrl()` (`src/lib/storage.ts`); the host of MinIO no longer matters
+  to the browser except for uploading.
+- **Other systems** get the profile image in the OpenID Connect `picture` claim (userinfo) as an absolute URL,
+  `${VITE_BASE_URL}/files/<key>`, built when asked (`customUserInfoClaims` in `src/server/auth.tsx`).
+- **Uploads still go straight from the browser to MinIO** (better-upload, presigned URL at `S3_HOST`), so in network
+  mode MinIO must still be reachable on the LAN to upload.
+- **Data saved as URLs before**: `pnpm db:archivos-clave` shows what it would convert and `--aplicar` saves it
+  (idempotent; external URLs are left alone).
+- **The bucket can become private**: nothing reads it from the browser any more. That is done in the MinIO project
+  (`E:\Desarrollo\minio\setup.sh`: drop the anonymous download policy on `default`); uploads keep working because
+  they use presigned URLs. `VITE_S3_BUCKET_PUBLIC_URL` is obsolete: it only switches storage on when
+  `VITE_S3_ENABLED` is missing; replace it with `VITE_S3_ENABLED=true`.
 
 #### Preview emails
 

@@ -135,6 +135,9 @@ PostgreSQL distingue mayúsculas y MySQL no.
   correos se escriben en el log. En desarrollo, si el servidor de correo no
   responde (Maildev apagado), también van al log; el código de ingreso fijo
   (`000000`) sigue funcionando. El correo de prueba del Manager sí falla.
-- **Archivos (S3 / MinIO):** sin `S3_HOST`, las claves y
-  `VITE_S3_BUCKET_PUBLIC_URL`, se ocultan las subidas (avatar, logo, portada)
-  y `/api/upload` responde 503.
+- **Archivos (S3 / MinIO):** sin `S3_HOST`, las claves y `VITE_S3_ENABLED`
+  (antes `VITE_S3_BUCKET_PUBLIC_URL`, obsoleto), se ocultan las subidas
+  (avatar, logo, portada) y `/api/upload` responde 503. La base guarda solo la
+  clave del objeto (`users/<uuid>.png`) y el servidor lo entrega en
+  `/files/<clave>`; ver README, "Files (MinIO)". Los datos guardados antes como
+  URL se convierten con `pnpm db:archivos-clave [--aplicar]`.

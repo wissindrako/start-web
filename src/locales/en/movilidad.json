@@ -128,7 +128,7 @@
       "lista": "List",
       "arbol": "Tree"
     },
-    "treeHelp": "The posts of the dependency and of the ones under it, as a tree. This is the view opened from “See posts” in the org chart.",
+    "treeHelp": "The posts of the dependency and of the ones under it, as a tree.",
     "noPosts": "No posts on that date",
     "until": "until {{date}}",
     "count_one": "{{count}} post",

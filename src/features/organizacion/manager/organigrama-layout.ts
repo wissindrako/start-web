@@ -1,7 +1,7 @@
 import ELK from 'elkjs/lib/elk.bundled.js';
 
-export const NODE_WIDTH = 240;
-export const NODE_HEIGHT = 128;
+export const NODE_WIDTH = 260;
+export const NODE_HEIGHT = 180;
 
 export type OrgNode = {
   id: string;
@@ -58,6 +58,20 @@ export const visibleNodes = <T extends OrgNode>(
     for (const c of children.get(n.id) ?? []) visit(c);
   };
   roots.forEach(visit);
+  return out;
+};
+
+/** A node and every descendant under it (focusing one branch) */
+export const subtreeNodes = <T extends OrgNode>(nodos: T[], id: string) => {
+  const { children } = buildTree(nodos);
+  const root = nodos.find((n) => n.id === id);
+  if (!root) return [];
+  const out: T[] = [];
+  const visit = (n: T) => {
+    out.push(n);
+    for (const c of children.get(n.id) ?? []) visit(c);
+  };
+  visit(root);
   return out;
 };
 
@@ -384,6 +398,8 @@ export type Nodo = OrgNode & {
     nombre: string;
     tipo: string;
     porDelegacion: boolean;
+    /** Account avatar (a storage key), if the person has one */
+    imagen: string | null;
   } | null;
   personas: number;
   puestos: number;

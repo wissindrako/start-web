@@ -90,6 +90,8 @@ export const zPuestoFila = () =>
         nombre: z.string(),
         tipo: zTipoAsignacion(),
         hasta: z.date().nullable(),
+        /** Account avatar (a storage key), if the person has one */
+        imagen: z.string().nullable(),
       })
     ),
   });

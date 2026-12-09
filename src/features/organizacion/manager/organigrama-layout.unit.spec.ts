@@ -6,6 +6,7 @@ import {
   nivelesEfectivos,
   NODE_HEIGHT,
   NODE_WIDTH,
+  subtreeNodes,
   visibleNodes,
 } from './organigrama-layout';
 
@@ -69,6 +70,17 @@ describe('organigrama layout', () => {
     const big = [n('r', null), n('u', 'r'), n('v', 'u'), n('w', 'v')];
     for (let i = 0; i < 40; i++) big.push(n(`f${i}`, 'r'));
     expect([...defaultCollapsed(big)]).toEqual(['u']);
+  });
+
+  it('takes a node and all its descendants', () => {
+    expect(subtreeNodes(tree, 'b').map((v) => v.id)).toEqual(['b', 'd']);
+    expect(subtreeNodes(tree, 'a').map((v) => v.id)).toEqual([
+      'a',
+      'b',
+      'd',
+      'c',
+    ]);
+    expect(subtreeNodes(tree, 'gone')).toEqual([]);
   });
 });
 

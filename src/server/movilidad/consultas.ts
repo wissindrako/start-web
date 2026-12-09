@@ -345,7 +345,13 @@ const puestoInclude = (fecha: Date) =>
     tipoVinculo: { select: { nombre: true } },
     asignaciones: {
       where: vigenteEn(fecha),
-      include: { persona: true },
+      include: {
+        persona: {
+          include: {
+            user: { select: { image: true, imageThumbnail: true } },
+          },
+        },
+      },
       orderBy: { desde: 'asc' },
     },
   }) satisfies Prisma.PuestoInclude;
@@ -368,6 +374,8 @@ const filaPuesto = (p: PuestoConRelaciones) => ({
     nombre: nombreDe(a.persona),
     tipo: a.tipo,
     hasta: a.hasta,
+    // Account photo (a storage key), when the person has an account
+    imagen: a.persona.user?.imageThumbnail ?? a.persona.user?.image ?? null,
   })),
 });
 

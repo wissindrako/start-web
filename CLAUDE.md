@@ -86,6 +86,14 @@ Its Windows sandbox leaves two side effects (found on 28/11/2026). Clean them be
 
 Give it its own worktree and a copy database, never this checkout or `app_db`.
 
+### Stored files: save the key, show `fileUrl()`
+
+Images in MinIO (avatars, logo, book covers) are saved as the object's **key** (`users/<uuid>.png`), never as the
+bucket's URL (its host changes between localhost, the LAN and a tunnel). Show them with `fileUrl(key)`
+(`src/lib/storage.ts`, gives `/files/<key>`, served by `src/routes/files.$.ts`); hand them to other systems as
+`absoluteFileUrl(key, VITE_BASE_URL)` (OIDC `picture` already does). A new prefix must be added to `STORAGE_PREFIXES`
+and to `FILE_ACCESS` (`src/server/files.ts`). Details in README, "Files (MinIO)".
+
 ## Screen conventions
 
 Same rule as SIGECON (`E:\Desarrollo\sigec-uce`, "Convenciones de pantallas"); the model here is the **Users** list

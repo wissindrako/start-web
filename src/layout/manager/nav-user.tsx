@@ -13,6 +13,8 @@ import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 import { match } from 'ts-pattern';
 
+import { fileUrl } from '@/lib/storage';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
@@ -47,7 +49,7 @@ export function NavUser() {
   const { theme, setTheme } = useTheme();
 
   const user = {
-    avatar: session.data?.user.image ?? undefined,
+    avatar: fileUrl(session.data?.user.image),
     name: session.data?.user.name,
     email: session.data?.user.email,
   };

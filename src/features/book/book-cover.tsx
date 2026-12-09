@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { isStorageEnabled } from '@/lib/storage';
+import { fileUrl, isStorageEnabled } from '@/lib/storage';
 import { cn } from '@/lib/tailwind/utils';
 
-import { envClient } from '@/env/client';
 import { Book } from '@/features/book/schema';
 
 export const BookCover = (props: {
@@ -38,7 +37,7 @@ export const BookCover = (props: {
           <img
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            src={`${envClient.VITE_S3_BUCKET_PUBLIC_URL}/${props.book.coverId}`}
+            src={fileUrl(props.book.coverId)}
           />
         </>
       )}

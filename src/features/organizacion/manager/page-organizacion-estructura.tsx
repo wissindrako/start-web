@@ -42,6 +42,7 @@ export type Vista = 'lista' | 'organigrama';
 export const PageOrganizacionEstructura = (props: {
   fecha?: string;
   vista?: Vista;
+  puestos?: string;
 }) => {
   const { t } = useTranslation(['organizacion']);
   const router = useRouter();
@@ -107,7 +108,18 @@ export const PageOrganizacionEstructura = (props: {
           <Estado loading={query.isPending} error={query.isError} />
           {!query.isPending && (
             <Suspense fallback={<Estado loading={true} error={false} />}>
-              <OrganigramaGrafico nodos={nodos} fecha={fecha} />
+              <OrganigramaGrafico
+                nodos={nodos}
+                fecha={fecha}
+                puestosId={props.puestos}
+                onClosePosts={() =>
+                  router.navigate({
+                    to: '.',
+                    search: (prev) => ({ ...prev, puestos: undefined }),
+                    replace: true,
+                  })
+                }
+              />
             </Suspense>
           )}
         </div>
@@ -200,8 +212,8 @@ const Rama = (props: {
             ` · ${nodo.vacantes} ${t('organizacion:common.vacancies')}`}
           {' · '}
           <Link
-            to="/manager/movilidad/puestos"
-            search={{ dependenciaId: nodo.id, fecha }}
+            to="/manager/organizacion/estructura"
+            search={{ vista: 'organigrama', fecha, puestos: nodo.id }}
             className="underline"
           >
             {t('organizacion:organigrama.seePosts')}

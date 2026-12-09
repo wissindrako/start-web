@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 
 import { orpc } from '@/lib/orpc/client';
 import { PAGE_SIZE, parseSortParam, toSortParam } from '@/lib/pagination';
+import { fileUrl } from '@/lib/storage';
 
 import { PageError } from '@/components/errors/page-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -223,9 +224,7 @@ const userColumns = (t: TFunction<readonly ['user']>) => {
         <div className="flex items-center gap-3">
           <Avatar>
             <AvatarImage
-              src={
-                row.original.imageThumbnail ?? row.original.image ?? undefined
-              }
+              src={fileUrl(row.original.imageThumbnail ?? row.original.image)}
               alt={row.original.name ?? ''}
             />
             <AvatarFallback variant="boring" name={row.original.name ?? ''} />

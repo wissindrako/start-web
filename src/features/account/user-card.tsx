@@ -1,6 +1,8 @@
 import { LogOutIcon, PenLineIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { fileUrl } from '@/lib/storage';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -20,7 +22,7 @@ export const UserCard = () => {
         <div className="flex min-w-0 items-center gap-3">
           <Avatar>
             <AvatarImage
-              src={session.data?.user.image ?? undefined}
+              src={fileUrl(session.data?.user.image)}
               alt={session.data?.user.name ?? ''}
             />
             <AvatarFallback

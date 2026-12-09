@@ -26,6 +26,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { orpc } from '@/lib/orpc/client';
+import { fileUrl } from '@/lib/storage';
 import { useNavigateBack } from '@/hooks/use-navigate-back';
 
 import { BackButton } from '@/components/back-button';
@@ -224,7 +225,7 @@ export const PageUser = (props: { params: { id: string } }) => {
                   <div className="flex items-center gap-3">
                     <Avatar>
                       <AvatarImage
-                        src={user.image ?? undefined}
+                        src={fileUrl(user.image)}
                         alt={user.name ?? ''}
                       />
                       <AvatarFallback variant="boring" name={user.name ?? ''} />

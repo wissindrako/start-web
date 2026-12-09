@@ -49,6 +49,12 @@ export const envClient = createEnv({
       .optional()
       .transform((value) => value ?? (isDev ? 'gold' : 'plum')),
     // Optional: without it the upload controls are hidden (src/lib/storage.ts)
+    VITE_S3_ENABLED: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((v) => (v === undefined ? undefined : v === 'true')),
+    // Obsolete: files are served at /files/<key>. Only read as the switch
+    // when VITE_S3_ENABLED is missing (see src/lib/storage.ts)
     VITE_S3_BUCKET_PUBLIC_URL: z.url().optional(),
   },
   runtimeEnv: {

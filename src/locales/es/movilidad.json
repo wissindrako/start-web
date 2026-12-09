@@ -128,7 +128,7 @@
       "lista": "Lista",
       "arbol": "Árbol"
     },
-    "treeHelp": "Los puestos de la dependencia y de las que dependen de ella, en forma de árbol. Es la vista que se abre desde «Ver puestos» en el organigrama.",
+    "treeHelp": "Los puestos de la dependencia y de las que dependen de ella, en forma de árbol.",
     "noPosts": "Sin puestos en esa fecha",
     "until": "hasta {{date}}",
     "count_one": "{{count}} puesto",

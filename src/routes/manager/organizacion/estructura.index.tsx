@@ -19,19 +19,27 @@ export const Route = createFileRoute('/manager/organizacion/estructura/')({
         .optional()
         .catch(undefined),
       vista: z.enum(['lista', 'organigrama']).default('lista').catch('lista'),
+      // Dependency whose posts open in the side panel
+      puestos: z.string().uuid().optional().catch(undefined),
     })
   ),
-  search: { middlewares: [stripSearchParams({ vista: 'lista' })] },
+  search: {
+    middlewares: [stripSearchParams({ vista: 'lista', puestos: undefined })],
+  },
 });
 
 function RouteComponent() {
-  const { fecha, vista } = Route.useSearch();
+  const { fecha, vista, puestos } = Route.useSearch();
   return (
     <WithPermissions
       permissions={[{ organizacion: ['read'] }]}
       fallback={<PageError type="403" />}
     >
-      <PageOrganizacionEstructura fecha={fecha} vista={vista} />
+      <PageOrganizacionEstructura
+        fecha={fecha}
+        vista={vista}
+        puestos={puestos}
+      />
     </WithPermissions>
   );
 }

@@ -18,6 +18,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ManagerIndexRouteImport } from './routes/manager/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as FilesSplatRouteImport } from './routes/files.$'
 import { Route as ApiUploadRouteImport } from './routes/api/upload'
 import { Route as ManagerUsersIndexRouteImport } from './routes/manager/users/index'
 import { Route as ManagerSettingsIndexRouteImport } from './routes/manager/settings/index'
@@ -106,6 +107,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRouteRoute,
+} as any)
+const FilesSplatRoute = FilesSplatRouteImport.update({
+  id: '/files/$',
+  path: '/files/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiUploadRoute = ApiUploadRouteImport.update({
   id: '/api/upload',
@@ -347,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/logout': typeof LogoutRoute
   '/two-factor-setup': typeof TwoFactorSetupRoute
   '/api/upload': typeof ApiUploadRoute
+  '/files/$': typeof FilesSplatRoute
   '/app/': typeof AppIndexRoute
   '/login/': typeof LoginIndexRoute
   '/manager/': typeof ManagerIndexRoute
@@ -398,6 +405,7 @@ export interface FileRoutesByTo {
   '/logout': typeof LogoutRoute
   '/two-factor-setup': typeof TwoFactorSetupRoute
   '/api/upload': typeof ApiUploadRoute
+  '/files/$': typeof FilesSplatRoute
   '/app': typeof AppIndexRoute
   '/login': typeof LoginIndexRoute
   '/manager': typeof ManagerIndexRoute
@@ -453,6 +461,7 @@ export interface FileRoutesById {
   '/logout': typeof LogoutRoute
   '/two-factor-setup': typeof TwoFactorSetupRoute
   '/api/upload': typeof ApiUploadRoute
+  '/files/$': typeof FilesSplatRoute
   '/app/': typeof AppIndexRoute
   '/login/': typeof LoginIndexRoute
   '/manager/': typeof ManagerIndexRoute
@@ -509,6 +518,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/two-factor-setup'
     | '/api/upload'
+    | '/files/$'
     | '/app/'
     | '/login/'
     | '/manager/'
@@ -560,6 +570,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/two-factor-setup'
     | '/api/upload'
+    | '/files/$'
     | '/app'
     | '/login'
     | '/manager'
@@ -614,6 +625,7 @@ export interface FileRouteTypes {
     | '/logout'
     | '/two-factor-setup'
     | '/api/upload'
+    | '/files/$'
     | '/app/'
     | '/login/'
     | '/manager/'
@@ -669,6 +681,7 @@ export interface RootRouteChildren {
   LogoutRoute: typeof LogoutRoute
   TwoFactorSetupRoute: typeof TwoFactorSetupRoute
   ApiUploadRoute: typeof ApiUploadRoute
+  FilesSplatRoute: typeof FilesSplatRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOpenapiAppRoute: typeof ApiOpenapiAppRouteWithChildren
   ApiOpenapiAuthRoute: typeof ApiOpenapiAuthRouteWithChildren
@@ -741,6 +754,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRouteRoute
+    }
+    '/files/$': {
+      id: '/files/$'
+      path: '/files/$'
+      fullPath: '/files/$'
+      preLoaderRoute: typeof FilesSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/upload': {
       id: '/api/upload'
@@ -1185,6 +1205,7 @@ const rootRouteChildren: RootRouteChildren = {
   LogoutRoute: LogoutRoute,
   TwoFactorSetupRoute: TwoFactorSetupRoute,
   ApiUploadRoute: ApiUploadRoute,
+  FilesSplatRoute: FilesSplatRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOpenapiAppRoute: ApiOpenapiAppRouteWithChildren,
   ApiOpenapiAuthRoute: ApiOpenapiAuthRouteWithChildren,

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { orpc } from '@/lib/orpc/client';
+import { fileUrl } from '@/lib/storage';
 import { useNavigateBack } from '@/hooks/use-navigate-back';
 
 import { BackButton } from '@/components/back-button';
@@ -72,7 +73,7 @@ const RoleUsersCard = (props: { roleId: string }) => {
                 >
                   <Avatar className="size-7">
                     <AvatarImage
-                      src={user.imageThumbnail ?? user.image ?? undefined}
+                      src={fileUrl(user.imageThumbnail ?? user.image)}
                       alt={user.name ?? ''}
                     />
                     <AvatarFallback variant="boring" name={user.name ?? ''} />

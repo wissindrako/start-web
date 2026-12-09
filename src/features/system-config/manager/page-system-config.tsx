@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 import { orpc } from '@/lib/orpc/client';
-import { isStorageEnabled } from '@/lib/storage';
+import { fileUrl, isStorageEnabled } from '@/lib/storage';
 
 import {
   Form,
@@ -20,7 +20,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { envClient } from '@/env/client';
 import { AccessSettingsCard } from '@/features/access-settings/manager/access-settings-card';
 import { MailSettingsCard } from '@/features/mail-settings/manager/mail-settings-card';
 import { FormFieldsSystemConfig } from '@/features/system-config/schema';
@@ -152,9 +151,8 @@ const LogoUpload = (props: {
     try {
       setPreview(URL.createObjectURL(file));
       const result = await uploadFile({ file, route: 'systemLogo' });
-      const baseUrl = envClient.VITE_S3_BUCKET_PUBLIC_URL;
-      const logoUrl = `${baseUrl}/${result.file.objectInfo.key}`;
-      props.onLogoChange(logoUrl);
+      // Only the key: the file is served at /files/<key>
+      props.onLogoChange(result.file.objectInfo.key);
     } catch {
       toast.error(t('system-config:manager.update.logoUploadError'));
       setPreview(null);
@@ -164,7 +162,7 @@ const LogoUpload = (props: {
     }
   };
 
-  const displayLogo = preview ?? props.currentLogoUrl;
+  const displayLogo = preview ?? fileUrl(props.currentLogoUrl) ?? null;
 
   return (
     <div className="flex flex-col gap-2">

@@ -19,6 +19,7 @@ import { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { orpc } from '@/lib/orpc/client';
+import { fileUrl } from '@/lib/storage';
 
 import { Logo } from '@/components/brand/logo';
 import { IconBookOpen } from '@/components/icons/generated';
@@ -51,7 +52,7 @@ export const NavSidebar = (props: { children?: ReactNode }) => {
   if (logoUrl) {
     brandLogo = (
       <img
-        src={logoUrl}
+        src={fileUrl(logoUrl)}
         alt={systemName ?? 'Logo'}
         className="h-8 w-auto object-contain group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:object-cover"
       />
