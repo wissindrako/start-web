@@ -70,7 +70,7 @@ export const envServer = createEnv({
     // File storage (S3 / MinIO) is optional: without it there are no uploads
     S3_ACCESS_KEY_ID: z.string().optional(),
     S3_SECRET_ACCESS_KEY: z.string().optional(),
-    S3_BUCKET_NAME: z.string().default('default'),
+    S3_BUCKET_NAME: z.string().default('nucleo'),
     S3_REGION: z.string().default('auto'),
     S3_HOST: z.string().optional(),
     S3_SECURE: z.stringbool().default(true),
