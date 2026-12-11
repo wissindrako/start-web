@@ -34,7 +34,7 @@ export const envClient = createEnv({
     VITE_AUTH_SIGNUP_ENABLED: z
       .enum(['true', 'false'])
       .optional()
-      .prefault('true')
+      .prefault('false')
       .transform((v) => v === 'true'),
     VITE_ENV_NAME: z
       .string()
