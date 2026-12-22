@@ -140,7 +140,8 @@ invalidates the old ones immediately.
 
 | Endpoint | Scope | What it does |
 |---|---|---|
-| `GET /api/rest/external/users/{userId}/permissions` | `permissions:read` | `{ roles: [{id, name}], permissions: [{subject, action}] }` of the user in the calling system. |
+| `GET /api/rest/external/users/{userId}/permissions` | `permissions:read` | `{ roles: [{id, name}], permissions: [{subject, action}], picture }` of the user in the calling system; `picture` is their current profile image (absolute URL, or null). |
+| `PUT /api/rest/external/users/{userId}/picture` | `picture:write` | A person changes their profile image from the calling system: `{ image, thumbnail }`, base64 (PNG, JPG or WebP, up to 1 MB each), or null to remove it. Only of users with access to that system. Returns `{ picture }`. |
 | `PUT /api/rest/external/modules` | `catalog:write` | Declares the system's permission catalog: `{ modules: [{ name, actions: [...] }] }`. Modules not listed are removed (except `account`). Call it on startup. |
 | `GET /api/rest/external/hr/heads?date=YYYY-MM-DD` | `hr:read` | Who exercised each head post on the date (default today), one per dependency: `{ date, heads: [{ unitCode, unitName, position, name, email, kind, byDelegation, delegatorName }] }`. Cover (suplencia, interino…) wins over the titular and a delegation gives the delegate; `name: null` = vacant. |
 | `GET /api/rest/external/hr/positions?date=YYYY-MM-DD&emails=a@x,b@x` | `hr:read` | The post each person held on the date (a head post wins): `{ date, positions: [{ email, name, position, unitCode, kind }] }`. People without an assignment that day are left out. Up to 50 emails. |

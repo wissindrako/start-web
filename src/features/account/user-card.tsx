@@ -10,10 +10,11 @@ import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { AccountCardRow } from '@/features/account/account-card-row';
 import { ChangeNameDrawer } from '@/features/account/change-name-drawer';
+import { MyPost } from '@/features/account/my-post';
 import { authClient } from '@/features/auth/client';
 import { ConfirmSignOut } from '@/features/auth/confirm-signout';
 
-export const UserCard = () => {
+export const UserCard = (props: { nameReadOnly?: boolean }) => {
   const { t } = useTranslation(['auth', 'account']);
   const session = authClient.useSession();
   return (
@@ -36,6 +37,7 @@ export const UserCard = () => {
                 <span className="text-xs text-muted-foreground">--</span>
               )}
             </CardTitle>
+            <MyPost />
           </div>
         </div>
         <CardAction>
@@ -49,19 +51,23 @@ export const UserCard = () => {
       </CardHeader>
 
       <AccountCardRow label={t('account:userCard.name.label')}>
-        <ChangeNameDrawer>
-          <Button variant="link" size="sm" className="-my-1.5">
-            <span className="truncate">
-              {session.data?.user.name || (
-                <span className="text-xs text-muted-foreground">--</span>
-              )}
-            </span>
-            <PenLineIcon className="size-3" />
-            <span className="sr-only">
-              {t('account:userCard.name.updateAction')}
-            </span>
-          </Button>
-        </ChangeNameDrawer>
+        {props.nameReadOnly ? (
+          <p className="truncate">{session.data?.user.name}</p>
+        ) : (
+          <ChangeNameDrawer>
+            <Button variant="link" size="sm" className="-my-1.5">
+              <span className="truncate">
+                {session.data?.user.name || (
+                  <span className="text-xs text-muted-foreground">--</span>
+                )}
+              </span>
+              <PenLineIcon className="size-3" />
+              <span className="sr-only">
+                {t('account:userCard.name.updateAction')}
+              </span>
+            </Button>
+          </ChangeNameDrawer>
+        )}
       </AccountCardRow>
       <AccountCardRow label={t('account:userCard.email.label')}>
         <p className="flex-1 truncate underline-offset-4">

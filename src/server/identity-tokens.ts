@@ -13,6 +13,7 @@ export const SERVICE_SCOPES = [
   'permissions:read',
   'catalog:write',
   'hr:read',
+  'picture:write',
 ] as const;
 export type ServiceScope = (typeof SERVICE_SCOPES)[number];
 

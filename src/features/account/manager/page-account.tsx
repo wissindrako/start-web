@@ -1,7 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { Button } from '@/components/ui/button';
+import { isStorageEnabled } from '@/lib/storage';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import { AccountAvatarUpload } from '@/features/account/account-avatar-upload';
 import { DisplayPreferences } from '@/features/account/display-preferences';
 import { TwoFactorCard } from '@/features/account/two-factor-card';
 import { UserCard } from '@/features/account/user-card';
@@ -24,6 +28,16 @@ export const PageAccount = () => {
       <PageLayoutContent>
         <div className="flex flex-col gap-4">
           <UserCard />
+          {isStorageEnabled && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('account:avatar.title')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AccountAvatarUpload />
+              </CardContent>
+            </Card>
+          )}
           <TwoFactorCard />
           <DisplayPreferences />
           <BuildInfoDrawer>

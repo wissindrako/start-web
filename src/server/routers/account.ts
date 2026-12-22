@@ -8,8 +8,11 @@ import {
   zPersonalData,
 } from '@/features/personal-data/schema';
 import { zUser } from '@/features/user/schema';
+import { dia } from '@/server/movilidad/consultas';
+import { puestosEnFecha } from '@/server/movilidad/externo';
 import { protectedProcedure } from '@/server/orpc';
 import { hasPassword, setPassword, verifyPassword } from '@/server/passwords';
+import { rolesPorPuesto } from '@/server/roles-por-puesto';
 
 const tags = ['account'];
 
@@ -57,6 +60,34 @@ export default {
           name: input.name ?? '',
         },
       });
+    }),
+
+  // The post the person holds today and their roles in every system (the
+  // assigned ones and those their post gives), shown under their name
+  getPost: protectedProcedure({ permission: null })
+    .route({ method: 'GET', path: '/account/post', tags })
+    .input(z.object({}))
+    .output(
+      z.object({ position: z.string().nullable(), roles: z.array(z.string()) })
+    )
+    .handler(async ({ context }) => {
+      const { id, email } = context.user;
+      const [posts, assigned, byPost] = await Promise.all([
+        puestosEnFecha(context.db, dia(), [email]),
+        context.db.userRoleAssignment.findMany({
+          where: { userId: id },
+          select: { role: { select: { name: true } } },
+        }),
+        rolesPorPuesto(context.db, id),
+      ]);
+      const names = new Set([
+        ...assigned.map(({ role }) => role.name),
+        ...byPost.map((role) => role.name),
+      ]);
+      return {
+        position: posts[0]?.position ?? null,
+        roles: [...names].sort((a, b) => a.localeCompare(b, 'es')),
+      };
     }),
 
   passwordStatus: protectedProcedure({ permission: null })

@@ -3,6 +3,7 @@ import { ContactIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { isStorageEnabled } from '@/lib/storage';
+import { useMyPermissions } from '@/hooks/use-my-permissions';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,6 +24,8 @@ import {
 
 export const PageAccount = () => {
   const { t } = useTranslation(['account']);
+  // Who only uses other systems: their name and personal data are RR.HH.'s
+  const canEditData = useMyPermissions().checkPermission({ apps: ['app'] });
 
   return (
     <PageLayout>
@@ -33,7 +36,7 @@ export const PageAccount = () => {
       </PageLayoutTopBar>
       <PageLayoutContent>
         <div className="flex flex-col gap-4">
-          <UserCard />
+          <UserCard nameReadOnly={!canEditData} />
           {isStorageEnabled && (
             <Card>
               <CardHeader>
@@ -44,25 +47,27 @@ export const PageAccount = () => {
               </CardContent>
             </Card>
           )}
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('account:personalData.title')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Link to="/app/account/personal-data">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  render={<span />}
-                  nativeButton={false}
-                >
-                  <ContactIcon className="mr-1.5 size-3.5" />
-                  {t('account:personalData.editButton')}
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+          {canEditData && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('account:personalData.title')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Link to="/app/account/personal-data">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    render={<span />}
+                    nativeButton={false}
+                  >
+                    <ContactIcon className="mr-1.5 size-3.5" />
+                    {t('account:personalData.editButton')}
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          )}
           <Card>
             <CardHeader>
               <CardTitle>{t('account:sessions.title')}</CardTitle>

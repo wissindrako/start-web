@@ -1,9 +1,12 @@
 import { call } from '@orpc/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import accountRouter from '@/server/routers/account';
 import {
+  mockDb,
   mockGetSession,
+  mockSession,
+  mockUser,
   mockUserHasPermission,
 } from '@/server/routers/test-utils';
 
@@ -31,6 +34,34 @@ describe('account router', () => {
       ).rejects.toMatchObject({
         code: 'UNAUTHORIZED',
       });
+    });
+  });
+
+  describe('getPost', () => {
+    it('gives the post of today and the roles, without any permission', async () => {
+      mockGetSession.mockResolvedValue({
+        user: { ...mockUser, email: 'eva@uce.test' },
+        session: mockSession,
+      });
+      (mockDb as ExplicitAny).$queryRaw = vi.fn(async () => [
+        {
+          email: 'eva@uce.test',
+          name: 'Eva Ríos',
+          position: 'PLANIFICADOR DE MEDIOS',
+          unit_code: 'UPCC-PC',
+          kind: 'TITULAR',
+        },
+      ]);
+      mockDb.userRoleAssignment.findMany.mockResolvedValue([
+        { role: { name: 'SIGECON - Pautas' } },
+      ]);
+      mockDb.personalData.findUnique.mockResolvedValue(null);
+
+      await expect(call(accountRouter.getPost, {})).resolves.toEqual({
+        position: 'PLANIFICADOR DE MEDIOS',
+        roles: ['SIGECON - Pautas'],
+      });
+      expect(mockUserHasPermission).not.toHaveBeenCalled();
     });
   });
 

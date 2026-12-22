@@ -2,6 +2,9 @@ import { ORPCError } from '@orpc/client';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { z } from 'zod';
 
+import { absoluteFileUrl } from '@/lib/storage';
+
+import { envClient } from '@/env/client';
 import {
   type ServiceScope,
   verifyServiceToken,
@@ -10,6 +13,7 @@ import { dia } from '@/server/movilidad/consultas';
 import { jefaturasEnFecha, puestosEnFecha } from '@/server/movilidad/externo';
 import { publicProcedure } from '@/server/orpc';
 import { getEffectivePermissions } from '@/server/permissions';
+import { MAX_PICTURE_BYTES, storePicture } from '@/server/user-picture';
 
 const tags = ['external-api'];
 
@@ -77,6 +81,9 @@ const zDate = () =>
 const zKind = () =>
   z.enum(['TITULAR', 'INTERINO', 'ROTACION', 'COMISION', 'SUPLENCIA']);
 
+/** Base64 takes 4 characters for every 3 bytes */
+const zPicture = () => z.string().max(Math.ceil(MAX_PICTURE_BYTES / 3) * 4);
+
 const zModule = () =>
   z.object({
     name: z.string().trim().toLowerCase().min(1),
@@ -99,20 +106,81 @@ export default {
         permissions: z.array(
           z.object({ subject: z.string(), action: z.string() })
         ),
+        // The profile image as it is now (null: none): `picture` only
+        // reaches the systems at sign-in
+        picture: z.string().nullable(),
       })
     )
+    .handler(async ({ context, input }) => {
+      const [{ roles, permissions }, user] = await Promise.all([
+        getEffectivePermissions(context.db, {
+          userId: input.userId,
+          systemId: context.system.id,
+        }),
+        context.db.user.findUnique({
+          where: { id: input.userId },
+          select: { image: true },
+        }),
+      ]);
+
+      return {
+        roles,
+        picture: absoluteFileUrl(user?.image, envClient.VITE_BASE_URL) ?? null,
+        permissions: permissions.map(({ subject, action }) => ({
+          subject,
+          action,
+        })),
+      };
+    }),
+
+  // A person changes (or removes: null) their profile image from the calling
+  // system, which answers for who they are. Only of who uses that system
+  setUserPicture: externalApiProcedure('picture:write')
+    .route({
+      method: 'PUT',
+      path: '/external/users/{userId}/picture',
+      tags,
+    })
+    .input(
+      z.object({
+        userId: z.string().uuid(),
+        /** Base64, already resized; `thumbnail` is the small one */
+        image: zPicture().nullable(),
+        thumbnail: zPicture().nullable(),
+      })
+    )
+    .output(z.object({ picture: z.string().nullable() }))
     .handler(async ({ context, input }) => {
       const { roles, permissions } = await getEffectivePermissions(context.db, {
         userId: input.userId,
         systemId: context.system.id,
       });
-
+      if (!roles.length && !permissions.length) {
+        throw new ORPCError('FORBIDDEN', {
+          message: 'The user has no access to the calling system',
+        });
+      }
+      let image: string | null = null;
+      let imageThumbnail: string | null = null;
+      if (input.image) {
+        image = await storePicture(input.image);
+        imageThumbnail = input.thumbnail
+          ? await storePicture(input.thumbnail)
+          : image;
+        if (!image || !imageThumbnail) {
+          throw new ORPCError('BAD_REQUEST', { message: 'Not a valid image' });
+        }
+      }
+      await context.db.user.update({
+        where: { id: input.userId },
+        data: { image, imageThumbnail },
+      });
+      context.logger.info(
+        { systemId: context.system.id, userId: input.userId },
+        'Profile image changed from an external system'
+      );
       return {
-        roles,
-        permissions: permissions.map(({ subject, action }) => ({
-          subject,
-          action,
-        })),
+        picture: absoluteFileUrl(image, envClient.VITE_BASE_URL) ?? null,
       };
     }),
 
