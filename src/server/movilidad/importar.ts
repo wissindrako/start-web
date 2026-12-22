@@ -11,6 +11,7 @@
 import { isEmailDomainAllowed } from '@/features/access-settings/domains';
 import { getAccessSettings } from '@/server/access-settings';
 import type { db as Db } from '@/server/db';
+import { hoy } from '@/server/movilidad/consultas';
 
 import {
   type AsignacionRow,
@@ -377,9 +378,6 @@ type PuestoRow = Planilla['puestos'][number];
 
 const nombreCompleto = (p: PersonaRow) =>
   [p.nombre, p.primerApellido, p.segundoApellido].filter(Boolean).join(' ');
-
-/** Today at 00:00 UTC, like the dates read from the spreadsheet */
-const hoy = () => new Date(new Date().toISOString().slice(0, 10));
 
 /** Posts each person holds today, by C.I. */
 function puestosVigentes(planilla: Planilla) {

@@ -14,9 +14,14 @@ import type { db } from '@/server/db';
 
 type Db = typeof db;
 
-/** Day at 00:00 UTC, as the HR dates are stored */
+/**
+ * The day in Bolivia of a moment, at 00:00 UTC as the HR dates are stored: a
+ * post gives its roles until its last day ends here, not at 20:00 (UTC)
+ */
 export const dia = (date = new Date()) =>
-  new Date(date.toISOString().slice(0, 10));
+  new Date(
+    `${date.toLocaleDateString('en-CA', { timeZone: 'America/La_Paz' })}T00:00:00Z`
+  );
 
 /** Text compared without accents, case or extra spaces */
 export const plano = (text: string) =>

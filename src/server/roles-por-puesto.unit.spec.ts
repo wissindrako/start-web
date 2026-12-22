@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
-import { cumpleRegla, plano } from '@/server/roles-por-puesto';
+import { cumpleRegla, dia, plano } from '@/server/roles-por-puesto';
 
 const puesto = {
   denominacion: 'Técnico de  Contrataciones',
   dependenciaCodigo: 'UAF-ADM',
 };
+
+describe('dia', () => {
+  it('is the day in Bolivia until midnight there', () => {
+    // 30 December, 23:59 in Bolivia: already the 31st in UTC
+    expect(dia(new Date('2026-12-31T03:59:00Z')).toISOString()).toBe(
+      '2026-12-30T00:00:00.000Z'
+    );
+    expect(dia(new Date('2026-12-31T04:00:00Z')).toISOString()).toBe(
+      '2026-12-31T00:00:00.000Z'
+    );
+  });
+});
 
 describe('plano', () => {
   it('ignores accents, case and extra spaces', () => {
