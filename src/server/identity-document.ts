@@ -5,14 +5,23 @@ import { getEffectivePermissions } from '@/server/permissions';
 
 type Db = typeof db;
 
-/** Who corrects a person's document: HR (`persona:update`) and the admin */
-export const canEditDocument = async (prisma: Db, userId: string) => {
+/**
+ * Who sees (`read`) or corrects (`update`) other people's data and anyone's
+ * document: HR and the admin (`persona`). Not `personalData`, which the base
+ * role has: with it everyone reached everyone's data.
+ */
+export const canManagePeople = async (
+  prisma: Db,
+  userId: string,
+  action: 'read' | 'update'
+) => {
   const { permissions } = await getEffectivePermissions(prisma, {
     userId,
     systemId: null,
   });
   return permissions.some(
-    ({ subject, action }) => subject === 'persona' && action === 'update'
+    (permission) =>
+      permission.subject === 'persona' && permission.action === action
   );
 };
 

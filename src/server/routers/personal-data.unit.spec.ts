@@ -25,18 +25,7 @@ beforeEach(() => {
   mockDb.personalData.upsert.mockResolvedValue(row({}));
   // The base `user` role: it may update personal data
   mockUserPermissions({ personalData: ['read', 'update'] });
-  mockDb.user.findUnique.mockResolvedValue({
-    id: other,
-    roles: [
-      {
-        role: {
-          permissions: [
-            { permission: { subject: 'personalData', action: 'update' } },
-          ],
-        },
-      },
-    ],
-  });
+  mockDb.user.findUnique.mockResolvedValue({ id: other });
 });
 
 const saved = () => mockDb.personalData.upsert.mock.calls.at(-1)?.[0];
@@ -69,18 +58,15 @@ describe('the identity document', () => {
     }
   });
 
-  it.each([mockUser.id, other])(
-    'is not changed by the personal data endpoint without HR permission (%s)',
-    async (userId) => {
-      await expect(
-        call(personalDataRouter.upsertByUserId, {
-          userId,
-          numeroDocumento: '222',
-        })
-      ).rejects.toMatchObject(refused);
-      expect(mockDb.personalData.upsert).not.toHaveBeenCalled();
-    }
-  );
+  it('is not changed by the personal data endpoint without HR permission', async () => {
+    await expect(
+      call(personalDataRouter.upsertByUserId, {
+        userId: mockUser.id,
+        numeroDocumento: '222',
+      })
+    ).rejects.toMatchObject(refused);
+    expect(mockDb.personalData.upsert).not.toHaveBeenCalled();
+  });
 
   it('is corrected by HR', async () => {
     mockUserPermissions({ persona: ['update'] });
@@ -89,5 +75,45 @@ describe('the identity document', () => {
       numeroDocumento: '222',
     });
     expect(saved().update).toEqual({ numeroDocumento: '222' });
+  });
+});
+
+describe("other people's data", () => {
+  const read = (userId: string) =>
+    call(personalDataRouter.getByUserId, { userId });
+  const write = (userId: string) =>
+    call(personalDataRouter.upsertByUserId, { userId, telefono: '700' });
+
+  it('is neither seen nor changed with the base role', async () => {
+    await expect(read(other)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(write(other)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect(mockDb.personalData.findUnique).not.toHaveBeenCalled();
+    expect(mockDb.personalData.upsert).not.toHaveBeenCalled();
+  });
+
+  it('is seen, not changed, by who only consults HR', async () => {
+    mockUserPermissions({ persona: ['read'] });
+    mockDb.personalData.findUnique.mockResolvedValue(row({ userId: other }));
+    await expect(read(other)).resolves.toMatchObject({ userId: other });
+    await expect(write(other)).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  });
+
+  it('is changed by HR', async () => {
+    mockUserPermissions({ persona: ['update'] });
+    await call(personalDataRouter.upsertByUserId, {
+      userId: other,
+      telefono: '700',
+    });
+    expect(saved().update).toEqual({ telefono: '700' });
+  });
+
+  it('the own data needs no permission', async () => {
+    mockUserPermissions({});
+    mockDb.personalData.findUnique.mockResolvedValue(row({}));
+    await expect(read(mockUser.id)).resolves.toMatchObject({
+      userId: mockUser.id,
+    });
+    await write(mockUser.id);
+    expect(saved().update).toEqual({ telefono: '700' });
   });
 });

@@ -260,9 +260,7 @@ export const PageUser = (props: { params: { id: string } }) => {
                           </Button>
                         </Link>
                       </WithPermissions>
-                      <WithPermissions
-                        permissions={[{ personalData: ['read'] }]}
-                      >
+                      <WithPermissions permissions={[{ persona: ['read'] }]}>
                         <Link
                           to="/manager/users/$id/personal-data"
                           params={props.params}
@@ -325,7 +323,7 @@ export const PageUser = (props: { params: { id: string } }) => {
               </Card>
 
               <div className="flex min-w-0 flex-2 flex-col gap-4">
-                <WithPermissions permissions={[{ personalData: ['read'] }]}>
+                <WithPermissions permissions={[{ persona: ['read'] }]}>
                   <PersonalDataCard userId={props.params.id} />
                 </WithPermissions>
                 <WithPermissions permissions={[{ role: ['read'] }]}>

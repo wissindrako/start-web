@@ -2,7 +2,7 @@ import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
 import { zPersonalData } from '@/features/personal-data/schema';
-import { canEditDocument, withoutDocument } from '@/server/identity-document';
+import { canManagePeople, withoutDocument } from '@/server/identity-document';
 import { protectedProcedure } from '@/server/orpc';
 
 const tags = ['personal-data'];
@@ -21,27 +21,11 @@ export default {
     )
     .output(zPersonalData().nullable())
     .handler(async ({ context, input }) => {
-      if (context.user.id !== input.userId) {
-        const userWithRoles = await context.db.user.findUnique({
-          where: { id: context.user.id },
-          include: {
-            roles: {
-              include: {
-                role: {
-                  include: { permissions: { include: { permission: true } } },
-                },
-              },
-            },
-          },
-        });
-        const canRead = userWithRoles?.roles.some((assignment) =>
-          assignment.role.permissions.some(
-            (rp) =>
-              rp.permission.subject === 'personalData' &&
-              rp.permission.action === 'read'
-          )
-        );
-        if (!canRead) throw new ORPCError('FORBIDDEN');
+      if (
+        context.user.id !== input.userId &&
+        !(await canManagePeople(context.db, context.user.id, 'read'))
+      ) {
+        throw new ORPCError('FORBIDDEN');
       }
 
       context.logger.info('Getting personal data');
@@ -77,27 +61,9 @@ export default {
     )
     .output(zPersonalData())
     .handler(async ({ context, input }) => {
-      if (context.user.id !== input.userId) {
-        const userWithRoles = await context.db.user.findUnique({
-          where: { id: context.user.id },
-          include: {
-            roles: {
-              include: {
-                role: {
-                  include: { permissions: { include: { permission: true } } },
-                },
-              },
-            },
-          },
-        });
-        const canUpdate = userWithRoles?.roles.some((assignment) =>
-          assignment.role.permissions.some(
-            (rp) =>
-              rp.permission.subject === 'personalData' &&
-              rp.permission.action === 'update'
-          )
-        );
-        if (!canUpdate) throw new ORPCError('FORBIDDEN');
+      const isHr = await canManagePeople(context.db, context.user.id, 'update');
+      if (context.user.id !== input.userId && !isHr) {
+        throw new ORPCError('FORBIDDEN');
       }
 
       const user = await context.db.user.findUnique({
@@ -109,7 +75,7 @@ export default {
       }
 
       const { userId, ...fields } = input;
-      const data = (await canEditDocument(context.db, context.user.id))
+      const data = isHr
         ? fields
         : withoutDocument(
             fields,
