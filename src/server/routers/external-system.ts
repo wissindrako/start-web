@@ -18,6 +18,7 @@ import { db } from '@/server/db';
 import { Prisma } from '@/server/db/generated/client';
 import {
   CENTER_API_RESOURCE,
+  DOCUMENT_SCOPE,
   ISSUER,
   SERVICE_SCOPES,
 } from '@/server/identity-tokens';
@@ -81,6 +82,7 @@ const zServiceClient = () =>
     tokenEndpoint: z.string(),
     audience: z.string(),
     scopes: z.array(z.string()),
+    documentAccess: z.boolean(),
   });
 
 export default {
@@ -475,7 +477,45 @@ export default {
         select: { serviceClientId: true },
       });
       if (!system) throw new ORPCError('NOT_FOUND');
-      return toServiceClient(system.serviceClientId);
+      return toServiceClient(
+        system.serviceClientId,
+        await getServiceScopes(context.db, system.serviceClientId)
+      );
+    }),
+
+  // Lets one system read the identity document of its users (HR, to find
+  // each person's file). Kept when the credentials are regenerated.
+  setDocumentAccess: protectedProcedure({
+    permission: { externalSystem: ['update'] },
+  })
+    .route({
+      method: 'PUT',
+      path: '/external-systems/{id}/document-access',
+      tags,
+    })
+    .input(z.object({ id: z.string(), allowed: z.boolean() }))
+    .output(zServiceClient())
+    .handler(async ({ context, input }) => {
+      const { serviceClientId } = await assertExists(context.db, input.id);
+      if (!serviceClientId) {
+        throw new ORPCError('BAD_REQUEST', {
+          message: 'The system has no service credentials',
+        });
+      }
+      const current = await getServiceScopes(context.db, serviceClientId);
+      const scopes = current.filter((scope) => scope !== DOCUMENT_SCOPE);
+      if (input.allowed) scopes.push(DOCUMENT_SCOPE);
+
+      // Written as JSON text, as the column keeps it (server/db/oauth-lists)
+      await context.db.oauthClient.update({
+        where: { clientId: serviceClientId },
+        data: { clientCredentialsScopes: JSON.stringify(scopes) },
+      });
+      context.logger.info(
+        { systemId: input.id, allowed: input.allowed },
+        'External system access to identity documents changed'
+      );
+      return toServiceClient(serviceClientId, scopes);
     }),
 
   // Creates the credentials, or replaces them (new id and secret: the old
@@ -497,6 +537,13 @@ export default {
         });
         if (!system) throw new ORPCError('NOT_FOUND');
 
+        const previous = await getServiceScopes(
+          context.db,
+          system.serviceClientId
+        );
+        const scopes: string[] = [...SERVICE_SCOPES];
+        if (previous.includes(DOCUMENT_SCOPE)) scopes.push(DOCUMENT_SCOPE);
+
         const centerResource = await context.db.oauthResource.findUnique({
           where: { identifier: CENTER_API_RESOURCE },
           select: { id: true },
@@ -517,7 +564,7 @@ export default {
             client_name: `${system.label ?? system.name} (service)`,
             grant_types: ['client_credentials'],
             token_endpoint_auth_method: 'client_secret_basic',
-            client_credentials_scopes: [...SERVICE_SCOPES],
+            client_credentials_scopes: scopes,
             resources: [CENTER_API_RESOURCE],
           },
         });
@@ -553,7 +600,7 @@ export default {
         );
 
         return {
-          ...toServiceClient(client.client_id),
+          ...toServiceClient(client.client_id, scopes),
           clientSecret: client.client_secret,
         };
       });
@@ -622,12 +669,24 @@ function toOAuthConfig(
   };
 }
 
-function toServiceClient(clientId: string | null) {
+/** What the system's credentials may do (without them, what new ones get) */
+async function getServiceScopes(prisma: Db, clientId: string | null) {
+  const client = clientId
+    ? await prisma.oauthClient.findUnique({
+        where: { clientId },
+        select: { clientCredentialsScopes: true },
+      })
+    : null;
+  return parseList(client?.clientCredentialsScopes) ?? [...SERVICE_SCOPES];
+}
+
+function toServiceClient(clientId: string | null, scopes: string[]) {
   return {
     clientId,
     tokenEndpoint: `${ISSUER}/oauth2/token`,
     audience: CENTER_API_RESOURCE,
-    scopes: [...SERVICE_SCOPES],
+    scopes,
+    documentAccess: scopes.includes(DOCUMENT_SCOPE),
   };
 }
 

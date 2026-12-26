@@ -15,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmResponsiveDrawer } from '@/components/ui/confirm-responsive-drawer';
 import { Spinner } from '@/components/ui/spinner';
 
@@ -48,6 +49,21 @@ export const ExternalSystemServiceClientCard = (props: {
         toast.success(t('external-system:manager.service.issued'));
       },
       onError: () => toast.error(t('external-system:manager.service.error')),
+    })
+  );
+
+  const documentAccess = useMutation(
+    orpc.externalSystem.setDocumentAccess.mutationOptions({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          queryKey: orpc.externalSystem.getServiceClient.key({
+            input: { id: props.systemId },
+          }),
+        });
+        toast.success(t('external-system:manager.service.documentSaved'));
+      },
+      onError: () =>
+        toast.error(t('external-system:manager.service.documentError')),
     })
   );
 
@@ -119,6 +135,23 @@ export const ExternalSystemServiceClientCard = (props: {
               onCopy={copy}
             />
           </dl>
+        )}
+
+        {data?.clientId && (
+          <div className="flex flex-col gap-1">
+            <Checkbox
+              checked={data.documentAccess}
+              disabled={documentAccess.isPending}
+              onCheckedChange={(allowed) =>
+                documentAccess.mutate({ id: props.systemId, allowed })
+              }
+            >
+              {t('external-system:manager.service.document')}
+            </Checkbox>
+            <p className="text-xs text-muted-foreground">
+              {t('external-system:manager.service.documentHelp')}
+            </p>
+          </div>
         )}
 
         {clientSecret && (

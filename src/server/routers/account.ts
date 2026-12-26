@@ -4,10 +4,11 @@ import { z } from 'zod';
 import { zPassword } from '@/features/access-settings/schema';
 import { zFormFieldsOnboarding } from '@/features/auth/schema';
 import {
-  zFormFieldsPersonalData,
+  zFormFieldsOwnPersonalData,
   zPersonalData,
 } from '@/features/personal-data/schema';
 import { zUser } from '@/features/user/schema';
+import { withoutDocument } from '@/server/identity-document';
 import { dia } from '@/server/movilidad/consultas';
 import { puestosEnFecha } from '@/server/movilidad/externo';
 import { protectedProcedure } from '@/server/orpc';
@@ -152,14 +153,23 @@ export default {
 
   upsertPersonalData: protectedProcedure({ permission: null })
     .route({ method: 'POST', path: '/account/personal-data', tags })
-    .input(zFormFieldsPersonalData())
+    .input(zFormFieldsOwnPersonalData())
     .output(zPersonalData())
     .handler(async ({ context, input }) => {
       context.logger.info('Upsert account personal data');
+      // Never the document, not even HR's own: it is corrected on the
+      // person's page
+      const data = withoutDocument(
+        input,
+        await context.db.personalData.findUnique({
+          where: { userId: context.user.id },
+          select: { numeroDocumento: true },
+        })
+      );
       return await context.db.personalData.upsert({
         where: { userId: context.user.id },
-        update: input,
-        create: { userId: context.user.id, ...input },
+        update: data,
+        create: { userId: context.user.id, ...data },
       });
     }),
 };

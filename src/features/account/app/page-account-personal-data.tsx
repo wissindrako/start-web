@@ -60,7 +60,9 @@ export const PageAccountPersonalData = () => {
   );
 
   const form = useForm<FormFieldsPersonalData>({
-    resolver: personalDataResolver() as Resolver<FormFieldsPersonalData>,
+    resolver: personalDataResolver({
+      own: true,
+    }) as Resolver<FormFieldsPersonalData>,
     values: toFormValues(personalDataQuery.data),
   });
 
@@ -117,7 +119,7 @@ export const PageAccountPersonalData = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <FormPersonalData />
+                <FormPersonalData documentLocked />
               </CardContent>
             </Card>
           </PageLayoutContent>

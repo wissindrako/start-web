@@ -129,7 +129,11 @@
       "rotateConfirmTitle": "¿Regenerar las credenciales de servicio?",
       "rotateConfirmDescription": "Se crea un client ID y un secreto nuevos. Los actuales dejan de funcionar en el momento: actualizá el backend del sistema.",
       "issued": "Credenciales de servicio creadas",
-      "error": "No se pudieron crear las credenciales"
+      "error": "No se pudieron crear las credenciales",
+      "document": "Puede consultar el documento de identidad",
+      "documentHelp": "Solo para el sistema que guarda la ficha de cada persona (RR.HH.). Los demás no lo necesitan.",
+      "documentSaved": "Acceso al documento actualizado",
+      "documentError": "No se pudo cambiar el acceso al documento"
     }
   }
 }

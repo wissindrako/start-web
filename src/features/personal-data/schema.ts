@@ -59,6 +59,12 @@ export const zFormFieldsPersonalData = () =>
     codigoPostal: zu.fieldText.nullish(),
   });
 
+/** The own data: the document is shown, but only HR changes it */
+export const zFormFieldsOwnPersonalData = () =>
+  zFormFieldsPersonalData().extend({
+    numeroDocumento: zu.fieldText.nullish(),
+  });
+
 /**
  * Resolver personalizado que combina zodResolver con validaciones cruzadas.
  * Esto permite que todos los errores aparezcan simultáneamente al enviar el
@@ -75,9 +81,9 @@ type AnyResolver = (
   errors: Record<string, { type: string; message?: string } | undefined>;
 }>;
 
-export const personalDataResolver = () => {
+export const personalDataResolver = ({ own = false } = {}) => {
   const zResolver = zodResolver(
-    zFormFieldsPersonalData()
+    own ? zFormFieldsOwnPersonalData() : zFormFieldsPersonalData()
   ) as unknown as AnyResolver;
   return async (
     values: FormFieldsPersonalData,

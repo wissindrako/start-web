@@ -6,6 +6,7 @@ import { absoluteFileUrl } from '@/lib/storage';
 
 import { envClient } from '@/env/client';
 import {
+  DOCUMENT_SCOPE,
   type ServiceScope,
   verifyServiceToken,
 } from '@/server/identity-tokens';
@@ -58,6 +59,11 @@ const externalApiProcedure = (scope: ServiceScope) =>
       throw new ORPCError('UNAUTHORIZED', {
         message: 'Missing Authorization (Bearer) or X-Api-Key header',
       });
+    }
+
+    // The API key has no scopes: what is given system by system needs a token
+    if (scope === DOCUMENT_SCOPE) {
+      throw new ORPCError('FORBIDDEN', { message: `Missing scope ${scope}` });
     }
 
     const system = await context.db.externalSystem.findUnique({
@@ -181,6 +187,42 @@ export default {
       );
       return {
         picture: absoluteFileUrl(image, envClient.VITE_BASE_URL) ?? null,
+      };
+    }),
+
+  // The person's identity document, for the system that keeps their file
+  // (HR) to find it. null: no person linked to the account, or no document
+  getUserDocument: externalApiProcedure(DOCUMENT_SCOPE)
+    .route({
+      method: 'GET',
+      path: '/external/users/{userId}/document',
+      tags,
+    })
+    .input(z.object({ userId: z.string().uuid() }))
+    .output(
+      z.object({
+        type: z.string().nullable(),
+        number: z.string().nullable(),
+        complement: z.string().nullable(),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const person = await context.db.personalData.findUnique({
+        where: { userId: input.userId },
+        select: {
+          tipoDocumento: true,
+          numeroDocumento: true,
+          complementoDocumento: true,
+        },
+      });
+      context.logger.info(
+        { systemId: context.system.id, userId: input.userId },
+        'Identity document read by an external system'
+      );
+      return {
+        type: person?.tipoDocumento ?? null,
+        number: person?.numeroDocumento ?? null,
+        complement: person?.complementoDocumento ?? null,
       };
     }),
 

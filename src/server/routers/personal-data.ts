@@ -2,6 +2,7 @@ import { ORPCError } from '@orpc/client';
 import { z } from 'zod';
 
 import { zPersonalData } from '@/features/personal-data/schema';
+import { canEditDocument, withoutDocument } from '@/server/identity-document';
 import { protectedProcedure } from '@/server/orpc';
 
 const tags = ['personal-data'];
@@ -107,7 +108,16 @@ export default {
         throw new ORPCError('NOT_FOUND');
       }
 
-      const { userId, ...data } = input;
+      const { userId, ...fields } = input;
+      const data = (await canEditDocument(context.db, context.user.id))
+        ? fields
+        : withoutDocument(
+            fields,
+            await context.db.personalData.findUnique({
+              where: { userId },
+              select: { numeroDocumento: true },
+            })
+          );
 
       context.logger.info('Upserting personal data');
       return await context.db.personalData.upsert({

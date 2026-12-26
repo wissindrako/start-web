@@ -129,7 +129,11 @@
       "rotateConfirmTitle": "Regenerate the service credentials?",
       "rotateConfirmDescription": "A new client ID and secret are created. The current ones stop working right away: update the system's backend.",
       "issued": "Service credentials created",
-      "error": "The credentials could not be created"
+      "error": "The credentials could not be created",
+      "document": "Can read the identity document",
+      "documentHelp": "Only for the system that keeps each person's file (HR). The others do not need it.",
+      "documentSaved": "Document access updated",
+      "documentError": "The document access could not be changed"
     }
   }
 }

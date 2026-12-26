@@ -142,12 +142,13 @@ invalidates the old ones immediately.
 |---|---|---|
 | `GET /api/rest/external/users/{userId}/permissions` | `permissions:read` | `{ roles: [{id, name}], permissions: [{subject, action}], picture }` of the user in the calling system; `picture` is their current profile image (absolute URL, or null). |
 | `PUT /api/rest/external/users/{userId}/picture` | `picture:write` | A person changes their profile image from the calling system: `{ image, thumbnail }`, base64 (PNG, JPG or WebP, up to 1 MB each), or null to remove it. Only of users with access to that system. Returns `{ picture }`. |
+| `GET /api/rest/external/users/{userId}/document` | `document:read` | The person's identity document, `{ type, number, complement }` (null when missing), for the HR system to find their file. Not given by default: turn it on in the system's service credentials card. Never with the API key. |
 | `PUT /api/rest/external/modules` | `catalog:write` | Declares the system's permission catalog: `{ modules: [{ name, actions: [...] }] }`. Modules not listed are removed (except `account`). Call it on startup. |
 | `GET /api/rest/external/hr/heads?date=YYYY-MM-DD` | `hr:read` | Who exercised each head post on the date (default today), one per dependency: `{ date, heads: [{ unitCode, unitName, position, name, email, kind, byDelegation, delegatorName }] }`. Cover (suplencia, interino…) wins over the titular and a delegation gives the delegate; `name: null` = vacant. |
 | `GET /api/rest/external/hr/positions?date=YYYY-MM-DD&emails=a@x,b@x` | `hr:read` | The post each person held on the date (a head post wins): `{ date, positions: [{ email, name, position, unitCode, kind }] }`. People without an assignment that day are left out. Up to 50 emails. |
 
 The system's **API key** (`X-Api-Key` header) still works for these
-endpoints, for older integrations. Prefer the service credentials.
+endpoints (except the identity document), for older integrations. Prefer the service credentials.
 
 ### Permission catalog
 

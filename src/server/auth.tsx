@@ -28,7 +28,7 @@ import {
 } from '@/server/access-settings';
 import { db } from '@/server/db';
 import { sendEmail } from '@/server/email';
-import { SERVICE_SCOPES } from '@/server/identity-tokens';
+import { DOCUMENT_SCOPE, SERVICE_SCOPES } from '@/server/identity-tokens';
 import { acceptInvitation, findPendingInvitation } from '@/server/invitations';
 import { getEffectivePermissions, hasPermissions } from '@/server/permissions';
 import { getUserLanguage } from '@/server/utils';
@@ -295,6 +295,7 @@ export const auth = betterAuth({
         'email',
         'offline_access',
         ...SERVICE_SCOPES,
+        DOCUMENT_SCOPE,
       ],
       accessTokenExpiresIn:
         envServer.AUTH_OAUTH_ACCESS_TOKEN_EXPIRATION_IN_SECONDS,

@@ -12,7 +12,10 @@
         "PASAPORTE": "Passport"
       }
     },
-    "numeroDocumento": { "label": "Document number" },
+    "numeroDocumento": {
+      "label": "Document number",
+      "locked": "If it is missing or wrong, ask HR to correct it."
+    },
     "fechaNacimiento": { "label": "Date of birth" },
     "genero": {
       "label": "Gender",

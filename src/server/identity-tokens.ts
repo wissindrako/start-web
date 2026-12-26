@@ -15,7 +15,14 @@ export const SERVICE_SCOPES = [
   'hr:read',
   'picture:write',
 ] as const;
-export type ServiceScope = (typeof SERVICE_SCOPES)[number];
+
+// Given one system at a time (Manager → External systems), never by default:
+// the person's identity document is not for every connected system
+export const DOCUMENT_SCOPE = 'document:read';
+
+export type ServiceScope =
+  | (typeof SERVICE_SCOPES)[number]
+  | typeof DOCUMENT_SCOPE;
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 

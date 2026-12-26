@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   FormField,
   FormFieldController,
+  FormFieldHelper,
   FormFieldLabel,
 } from '@/components/form';
 
@@ -13,7 +14,8 @@ import {
   TIPO_DOCUMENTO_OPTIONS,
 } from '@/features/personal-data/schema';
 
-export const FormPersonalData = () => {
+/** `documentLocked`: the document is shown but not edited (the own data) */
+export const FormPersonalData = ({ documentLocked = false }) => {
   const { t } = useTranslation(['personal-data']);
   const form = useFormContext<FormFieldsPersonalData>();
 
@@ -61,6 +63,7 @@ export const FormPersonalData = () => {
             type="select"
             control={form.control}
             name="tipoDocumento"
+            disabled={documentLocked}
             placeholder={t('personal-data:common.tipoDocumento.placeholder')}
             items={TIPO_DOCUMENTO_OPTIONS.map((value) => ({
               value,
@@ -76,7 +79,13 @@ export const FormPersonalData = () => {
             type="text"
             control={form.control}
             name="numeroDocumento"
+            disabled={documentLocked}
           />
+          {documentLocked && (
+            <FormFieldHelper>
+              {t('personal-data:common.numeroDocumento.locked')}
+            </FormFieldHelper>
+          )}
         </FormField>
       </div>
 
