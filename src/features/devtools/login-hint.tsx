@@ -6,11 +6,23 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { envClient } from '@/env/client';
 import { AUTH_EMAIL_OTP_MOCKED } from '@/features/auth/config';
 
+/**
+ * Development only, and only on this very machine: when the app is served to
+ * other devices (network address or tunnel, as the pilot is), the default user
+ * and code must not be on screen.
+ */
+const SHOW_LOGIN_HINTS =
+  envClient.VITE_IS_DEMO ||
+  (import.meta.env.DEV &&
+    ['localhost', '127.0.0.1'].includes(
+      new URL(envClient.VITE_BASE_URL).hostname
+    ));
+
 export const LoginEmailHint = () => {
   const form = useFormContext();
   const mockedEmail = 'admin@admin.com';
 
-  if (import.meta.env.PROD && !envClient.VITE_IS_DEMO) {
+  if (!SHOW_LOGIN_HINTS) {
     return null;
   }
 
@@ -41,7 +53,7 @@ export const LoginEmailHint = () => {
 export const LoginEmailOtpHint = () => {
   const form = useFormContext();
 
-  if (import.meta.env.PROD && !envClient.VITE_IS_DEMO) {
+  if (!SHOW_LOGIN_HINTS) {
     return null;
   }
 

@@ -30,7 +30,7 @@ export default function PageLogin({
 }) {
   const { t } = useTranslation(['auth', 'common']);
   const router = useRouter();
-  const { settings } = useAccessSettings();
+  const { data, settings } = useAccessSettings();
   const session = authClient.useSession();
   // The sign-in methods the access settings leave on
   const [chosenMode, setChosenMode] = useState<'code' | 'password'>('code');
@@ -243,28 +243,34 @@ export default function PageLogin({
         {mode === 'code' && <LoginEmailHint />}
       </div>
 
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1 bg-white/10" />
-        <span className="text-xs text-neutral-500">
-          {t(`${I18N_KEY_PAGE_PREFIX}.spacer`)}
-        </span>
-        <Separator className="flex-1 bg-white/10" />
-      </div>
+      {data?.githubLogin && (
+        <>
+          <div className="flex items-center gap-3">
+            <Separator className="flex-1 bg-white/10" />
+            <span className="text-xs text-neutral-500">
+              {t(`${I18N_KEY_PAGE_PREFIX}.spacer`)}
+            </span>
+            <Separator className="flex-1 bg-white/10" />
+          </div>
 
-      <Button
-        className="w-full border-white/15 bg-white/5 hover:bg-white/10 hover:text-white"
-        variant="secondary"
-        disabled={envClient.VITE_IS_DEMO}
-        loading={
-          social.variables === 'github' &&
-          (social.isPending || social.isSuccess)
-        }
-        size="lg"
-        onClick={() => social.mutate('github')}
-      >
-        <GithubIcon />
-        {t(`${I18N_KEY_PAGE_PREFIX}.loginWithSocial`, { provider: 'GitHub' })}
-      </Button>
+          <Button
+            className="w-full border-white/15 bg-white/5 hover:bg-white/10 hover:text-white"
+            variant="secondary"
+            disabled={envClient.VITE_IS_DEMO}
+            loading={
+              social.variables === 'github' &&
+              (social.isPending || social.isSuccess)
+            }
+            size="lg"
+            onClick={() => social.mutate('github')}
+          >
+            <GithubIcon />
+            {t(`${I18N_KEY_PAGE_PREFIX}.loginWithSocial`, {
+              provider: 'GitHub',
+            })}
+          </Button>
+        </>
+      )}
     </Form>
   );
 }

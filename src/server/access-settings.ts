@@ -1,6 +1,7 @@
 import { ORPCError } from '@orpc/client';
 
 import { envClient } from '@/env/client';
+import { envServer } from '@/env/server';
 import { isEmailDomainAllowed } from '@/features/access-settings/domains';
 import {
   ACCESS_DEFAULTS,
@@ -13,6 +14,11 @@ import { getEffectivePermissions, hasPermissions } from '@/server/permissions';
 
 // The singleton row of access settings (see prisma/schema.prisma)
 export const ACCESS_SETTINGS_ID = '00000000-0000-0000-0000-000000000001';
+
+// GitHub sign-in only works with its credentials in the environment
+export const isGithubLoginEnabled = !!(
+  envServer.GITHUB_CLIENT_ID && envServer.GITHUB_CLIENT_SECRET
+);
 
 const load = async (): Promise<AccessSettings> => {
   const row = await db.accessSettings.findUnique({

@@ -139,9 +139,11 @@ const fixedLoginCode =
     ? AUTH_EMAIL_OTP_MOCKED
     : undefined);
 // The pilot's administrators have a code of their own
+const hasOwnLoginCode = (email: string) =>
+  !!envServer.AUTH_EMAIL_OTP_FIXED_ADMIN &&
+  envServer.AUTH_EMAIL_OTP_FIXED_ADMIN_EMAILS.includes(email.toLowerCase());
 const fixedLoginCodeFor = (email: string) =>
-  envServer.AUTH_EMAIL_OTP_FIXED_ADMIN &&
-  envServer.AUTH_EMAIL_OTP_FIXED_ADMIN_EMAILS.includes(email.toLowerCase())
+  hasOwnLoginCode(email)
     ? envServer.AUTH_EMAIL_OTP_FIXED_ADMIN
     : fixedLoginCode;
 
@@ -250,6 +252,8 @@ export const auth = betterAuth({
         await match(type)
           .with('sign-in', async () => {
             if (!(await canSignIn(email))) return;
+            // They already know it, and a shared test inbox would show it
+            if (fixedLoginCode && hasOwnLoginCode(email)) return;
             const { loginCodeMinutes } = await getAccessSettings();
             await sendEmail({
               to: email,

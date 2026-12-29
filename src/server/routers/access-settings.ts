@@ -5,11 +5,15 @@ import {
   isValidDomain,
   normalizeDomain,
 } from '@/features/access-settings/domains';
-import { zAccessSettings } from '@/features/access-settings/schema';
+import {
+  zAccessSettings,
+  zPublicAccessSettings,
+} from '@/features/access-settings/schema';
 import { Permission } from '@/features/auth/permissions';
 import {
   ACCESS_SETTINGS_ID,
   getAccessSettings,
+  isGithubLoginEnabled,
   reloadAccessSettings,
 } from '@/server/access-settings';
 import { protectedProcedure, publicProcedure } from '@/server/orpc';
@@ -23,8 +27,11 @@ export default {
   // Public: the login pages and the manager show what they imply
   get: publicProcedure()
     .route({ method: 'GET', path: '/access-settings', tags })
-    .output(zAccessSettings())
-    .handler(() => getAccessSettings()),
+    .output(zPublicAccessSettings())
+    .handler(async () => ({
+      ...(await getAccessSettings()),
+      githubLogin: isGithubLoginEnabled,
+    })),
 
   update: protectedProcedure({ permission })
     .route({ method: 'PUT', path: '/access-settings', tags })

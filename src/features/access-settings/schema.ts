@@ -36,6 +36,13 @@ export const zAccessSettings = () =>
     passwordLogin: z.boolean(),
   });
 
+// What the login pages read: the settings and what the environment turns on
+export const zPublicAccessSettings = () =>
+  zAccessSettings().extend({
+    // Whether GitHub sign-in has its credentials (GITHUB_CLIENT_ID/SECRET)
+    githubLogin: z.boolean(),
+  });
+
 export const PASSWORD_LENGTH = { min: 8, max: 128 } as const;
 export const zPassword = () =>
   z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max);
