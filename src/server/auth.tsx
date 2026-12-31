@@ -1,4 +1,3 @@
-import { expo } from '@better-auth/expo';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
@@ -29,6 +28,7 @@ import {
 import { db } from '@/server/db';
 import { sendEmail } from '@/server/email';
 import { DOCUMENT_SCOPE, SERVICE_SCOPES } from '@/server/identity-tokens';
+import { isInsecureRedirectAllowed } from '@/server/insecure-redirect';
 import { acceptInvitation, findPendingInvitation } from '@/server/invitations';
 import { getEffectivePermissions, hasPermissions } from '@/server/permissions';
 import { getUserLanguage } from '@/server/utils';
@@ -231,7 +231,6 @@ export const auth = betterAuth({
   plugins: [
     // Signing keys (JWKS) for id tokens and JWT access tokens
     jwt(),
-    expo(), // Allows an Expo native app to use auth, can be delete if no needed
     openAPI({
       disableDefaultReference: true, // Use custom exposition in /routes/api/openapi folder
     }),
@@ -293,6 +292,11 @@ export const auth = betterAuth({
     oauthProvider({
       loginPage: '/login',
       consentPage: '/oauth/consent',
+      allowInsecureRedirectUri: (url) =>
+        isInsecureRedirectAllowed(url, {
+          isProduction: !!import.meta.env?.PROD,
+          allowNetwork: envServer.OAUTH_DEV_ALLOW_HTTP,
+        }),
       scopes: [
         'openid',
         'profile',

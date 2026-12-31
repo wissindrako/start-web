@@ -11,6 +11,21 @@ const DELAY = 50;
 const afterDebounce = () =>
   new Promise((resolve) => setTimeout(resolve, DELAY * 4));
 
+/**
+ * Types without a pause between keys: sent one by one from the test, a busy
+ * computer can take longer than the debounce between two of them
+ */
+const typeFast = (input: HTMLInputElement, text: string) => {
+  const setValue = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value'
+  )?.set;
+  for (let length = 1; length <= text.length; length++) {
+    setValue?.call(input, text.slice(0, length));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+};
+
 /** Controlled like the lists: the value comes back from the URL */
 const Controlled = (props: {
   initial: string;
@@ -59,10 +74,12 @@ describe('SearchInput', () => {
   });
 
   it('emits once what is typed, after the delay', async () => {
-    const user = setupUser();
     const onChange = vi.fn();
     render(<Controlled initial="" onChange={onChange} />);
-    await user.type(page.getByLabelText('search'), 'abc');
+    const input = page.getByLabelText('search');
+    await expect.element(input).toBeVisible();
+    typeFast(input.element() as HTMLInputElement, 'abc');
+    await expect.element(input).toHaveValue('abc');
     await expect.poll(() => onChange.mock.calls.length).toBe(1);
     await afterDebounce();
     expect(onChange).toHaveBeenCalledTimes(1);

@@ -50,6 +50,13 @@ export const envServer = createEnv({
             .filter(Boolean) ?? []
       ),
 
+    // Development only, set by SIGECOM's `pnpm red`: systems on the local
+    // network may sign in over plain http (src/server/insecure-redirect.ts)
+    OAUTH_DEV_ALLOW_HTTP: z
+      .enum(['true', 'false'])
+      .prefault('false')
+      .transform((value) => value === 'true'),
+
     // Name shown in authenticator apps next to the user's email
     AUTH_TWO_FACTOR_ISSUER: z.string().prefault('Nucleo'),
 

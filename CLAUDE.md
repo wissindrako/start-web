@@ -57,18 +57,13 @@ Better Auth stores several OAuth fields as lists (scopes, redirect URIs, grant t
 
 **Fix (applied here on 10/11/2026, when nucleo-admin moved to PostgreSQL):** keep the columns as text, as in MySQL, and add a Prisma client extension (`src/server/db/oauth-lists.ts`) that does what the adapter did on MySQL: on write, serialize lists to JSON; on read, parse them back to lists, or `null` when empty. Better Auth then sees exactly what it saw with MySQL.
 
-### Patched Better Auth: http on the local network (dev only)
+### Better Auth over http on the local network (dev only)
 
-`patches/` holds two `pnpm patch` files (`patchedDependencies` in `package.json`) so SIGEC's `pnpm red` can sign in
-through this PC's LAN IP over plain http (`http://192.168.x.x:3004`):
-
-- `@better-auth/core` — `SafeUrlSchema` (`dist/utils/redirect-uri.mjs`) accepts http redirect URIs off loopback.
-- `@better-auth/oauth-provider` — `validateIssuerUrl` keeps an http issuer instead of forcing https.
-
-Both apply **only** when `OAUTH_DEV_ALLOW_HTTP=true` **and** `NODE_ENV !== 'production'`; SIGEC's script sets the
-variable only on the dev servers it starts. Without it, behaviour is upstream's. **When upgrading Better Auth**, pnpm
-fails if a patch no longer applies: redo it with `pnpm patch <pkg>@<version>` (search for `OAUTH_DEV_ALLOW_HTTP`) or
-drop it if upstream gained an option for this. Never set the variable in a deployed `.env`.
+SIGECOM's `pnpm red` signs in through this PC's LAN IP over plain http (`http://192.168.x.x:3004`). Better Auth accepts
+it through its own option, `allowInsecureRedirectUri` (`src/server/auth.tsx`); the rule is in
+`src/server/insecure-redirect.ts`: nothing in production, this PC in development, and the local network only with
+`OAUTH_DEV_ALLOW_HTTP=true`, which SIGECOM's script sets on the dev servers it starts. Never set it in a deployed
+`.env`. The two `pnpm patch` files used before were removed on 30/12/2026 (Better Auth 1.7.31).
 
 ### After a DeepSeek Harness run (`dsh --profile headless`)
 
@@ -81,7 +76,7 @@ Its Windows sandbox leaves two side effects (found on 28/11/2026). Clean them be
    `Get-Acl`/`Set-Acl`, then remove the temporary grant.
 2. **Patched packages.** To run tests it may edit files under `node_modules` (it stubbed Vite's `replaceDefine`,
    so the browser showed a spinner with `process is not defined`). pnpm hard-links the store, so every project with
-   that version breaks. Run `pnpm store status`: only the two Better Auth patches above may be listed. Otherwise
+   that version breaks. Run `pnpm store status`: nothing should be listed. Otherwise
    `pnpm install --force` here, and restore the same files in other projects.
 
 Give it its own worktree and a copy database, never this checkout or `app_db`.

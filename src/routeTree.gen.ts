@@ -9,63 +9,73 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TwoFactorSetupRouteImport } from './routes/two-factor-setup'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteRouteImport } from './routes/app/route'
+import { Route as LoginRouteRouteImport } from './routes/login/route'
 import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as ManagerRouteRouteImport } from './routes/manager/route'
-import { Route as LoginRouteRouteImport } from './routes/login/route'
-import { Route as AppRouteRouteImport } from './routes/app/route'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ManagerIndexRouteImport } from './routes/manager/index'
-import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as TwoFactorSetupRouteImport } from './routes/two-factor-setup'
+import { Route as ApiUploadRouteImport } from './routes/api/upload'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as FilesSplatRouteImport } from './routes/files.$'
-import { Route as ApiUploadRouteImport } from './routes/api/upload'
-import { Route as ManagerUsersIndexRouteImport } from './routes/manager/users/index'
-import { Route as ManagerSettingsIndexRouteImport } from './routes/manager/settings/index'
-import { Route as ManagerRolesIndexRouteImport } from './routes/manager/roles/index'
-import { Route as ManagerExternalSystemsIndexRouteImport } from './routes/manager/external-systems/index'
-import { Route as ManagerDashboardIndexRouteImport } from './routes/manager/dashboard.index'
-import { Route as ManagerBooksIndexRouteImport } from './routes/manager/books/index'
-import { Route as ManagerAccountIndexRouteImport } from './routes/manager/account.index'
-import { Route as LoginVerifyIndexRouteImport } from './routes/login/verify.index'
-import { Route as LoginTwoFactorIndexRouteImport } from './routes/login/two-factor.index'
-import { Route as LoginErrorIndexRouteImport } from './routes/login/error.index'
-import { Route as AppBooksIndexRouteImport } from './routes/app/books/index'
-import { Route as AppAccountIndexRouteImport } from './routes/app/account.index'
-import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc.$'
-import { Route as ApiRestSplatRouteImport } from './routes/api/rest.$'
-import { Route as ApiOpenapiAuthRouteImport } from './routes/api/openapi/auth'
-import { Route as ApiOpenapiAppRouteImport } from './routes/api/openapi/app'
+import { Route as LoginIndexRouteImport } from './routes/login/index'
+import { Route as ManagerIndexRouteImport } from './routes/manager/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
-import { Route as ManagerUsersNewIndexRouteImport } from './routes/manager/users/new.index'
-import { Route as ManagerUsersInvitationsIndexRouteImport } from './routes/manager/users/invitations.index'
-import { Route as ManagerUsersIdIndexRouteImport } from './routes/manager/users/$id.index'
-import { Route as ManagerRolesNewIndexRouteImport } from './routes/manager/roles/new.index'
-import { Route as ManagerRolesIdIndexRouteImport } from './routes/manager/roles/$id.index'
-import { Route as ManagerOrganizacionEstructuraIndexRouteImport } from './routes/manager/organizacion/estructura.index'
-import { Route as ManagerMovilidadRolesIndexRouteImport } from './routes/manager/movilidad/roles.index'
-import { Route as ManagerMovilidadPuestosIndexRouteImport } from './routes/manager/movilidad/puestos.index'
-import { Route as ManagerMovilidadPersonalIndexRouteImport } from './routes/manager/movilidad/personal.index'
-import { Route as ManagerMovilidadImportarIndexRouteImport } from './routes/manager/movilidad/importar.index'
-import { Route as ManagerMovilidadDelegacionesIndexRouteImport } from './routes/manager/movilidad/delegaciones.index'
-import { Route as ManagerExternalSystemsNewIndexRouteImport } from './routes/manager/external-systems/new.index'
-import { Route as ManagerBooksNewIndexRouteImport } from './routes/manager/books/new.index'
-import { Route as ManagerBooksIdIndexRouteImport } from './routes/manager/books/$id.index'
-import { Route as AppBooksIdIndexRouteImport } from './routes/app/books/$id.index'
-import { Route as AppAccountPersonalDataIndexRouteImport } from './routes/app/account.personal-data.index'
-import { Route as ApiOpenapiAuthSchemaRouteImport } from './routes/api/openapi/auth.schema'
-import { Route as ApiOpenapiAppSchemaRouteImport } from './routes/api/openapi/app.schema'
+import { Route as ApiOpenapiAppRouteImport } from './routes/api/openapi/app'
+import { Route as ApiOpenapiAuthRouteImport } from './routes/api/openapi/auth'
+import { Route as ApiRestSplatRouteImport } from './routes/api/rest.$'
+import { Route as ApiRpcSplatRouteImport } from './routes/api/rpc.$'
+import { Route as AppAccountIndexRouteImport } from './routes/app/account.index'
+import { Route as AppBooksIndexRouteImport } from './routes/app/books/index'
+import { Route as LoginErrorIndexRouteImport } from './routes/login/error.index'
+import { Route as LoginTwoFactorIndexRouteImport } from './routes/login/two-factor.index'
+import { Route as LoginVerifyIndexRouteImport } from './routes/login/verify.index'
+import { Route as ManagerAccountIndexRouteImport } from './routes/manager/account.index'
+import { Route as ManagerBooksIndexRouteImport } from './routes/manager/books/index'
+import { Route as ManagerDashboardIndexRouteImport } from './routes/manager/dashboard.index'
+import { Route as ManagerExternalSystemsIndexRouteImport } from './routes/manager/external-systems/index'
+import { Route as ManagerRolesIndexRouteImport } from './routes/manager/roles/index'
+import { Route as ManagerSettingsIndexRouteImport } from './routes/manager/settings/index'
+import { Route as ManagerUsersIndexRouteImport } from './routes/manager/users/index'
 import { Route as ApiDevEmailTemplateRouteImport } from './routes/api/dev.email.$template'
-import { Route as ManagerUsersIdUpdateIndexRouteImport } from './routes/manager/users/$id.update.index'
-import { Route as ManagerUsersIdPersonalDataIndexRouteImport } from './routes/manager/users/$id.personal-data.index'
-import { Route as ManagerRolesIdUpdateIndexRouteImport } from './routes/manager/roles/$id.update.index'
-import { Route as ManagerMovilidadPersonalIdIndexRouteImport } from './routes/manager/movilidad/personal.$id.index'
-import { Route as ManagerExternalSystemsIdUpdateIndexRouteImport } from './routes/manager/external-systems/$id.update.index'
+import { Route as ApiOpenapiAppSchemaRouteImport } from './routes/api/openapi/app.schema'
+import { Route as ApiOpenapiAuthSchemaRouteImport } from './routes/api/openapi/auth.schema'
+import { Route as AppAccountPersonalDataIndexRouteImport } from './routes/app/account.personal-data.index'
+import { Route as AppBooksIdIndexRouteImport } from './routes/app/books/$id.index'
+import { Route as ManagerBooksIdIndexRouteImport } from './routes/manager/books/$id.index'
+import { Route as ManagerBooksNewIndexRouteImport } from './routes/manager/books/new.index'
+import { Route as ManagerExternalSystemsNewIndexRouteImport } from './routes/manager/external-systems/new.index'
+import { Route as ManagerMovilidadDelegacionesIndexRouteImport } from './routes/manager/movilidad/delegaciones.index'
+import { Route as ManagerMovilidadImportarIndexRouteImport } from './routes/manager/movilidad/importar.index'
+import { Route as ManagerMovilidadPersonalIndexRouteImport } from './routes/manager/movilidad/personal.index'
+import { Route as ManagerMovilidadPuestosIndexRouteImport } from './routes/manager/movilidad/puestos.index'
+import { Route as ManagerMovilidadRolesIndexRouteImport } from './routes/manager/movilidad/roles.index'
+import { Route as ManagerOrganizacionEstructuraIndexRouteImport } from './routes/manager/organizacion/estructura.index'
+import { Route as ManagerRolesIdIndexRouteImport } from './routes/manager/roles/$id.index'
+import { Route as ManagerRolesNewIndexRouteImport } from './routes/manager/roles/new.index'
+import { Route as ManagerUsersIdIndexRouteImport } from './routes/manager/users/$id.index'
+import { Route as ManagerUsersInvitationsIndexRouteImport } from './routes/manager/users/invitations.index'
+import { Route as ManagerUsersNewIndexRouteImport } from './routes/manager/users/new.index'
 import { Route as ManagerBooksIdUpdateIndexRouteImport } from './routes/manager/books/$id.update.index'
+import { Route as ManagerExternalSystemsIdUpdateIndexRouteImport } from './routes/manager/external-systems/$id.update.index'
+import { Route as ManagerMovilidadPersonalIdIndexRouteImport } from './routes/manager/movilidad/personal.$id.index'
+import { Route as ManagerRolesIdUpdateIndexRouteImport } from './routes/manager/roles/$id.update.index'
+import { Route as ManagerUsersIdPersonalDataIndexRouteImport } from './routes/manager/users/$id.personal-data.index'
+import { Route as ManagerUsersIdUpdateIndexRouteImport } from './routes/manager/users/$id.update.index'
 
-const TwoFactorSetupRoute = TwoFactorSetupRouteImport.update({
-  id: '/two-factor-setup',
-  path: '/two-factor-setup',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRouteRoute = AppRouteRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRouteRoute = LoginRouteRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogoutRoute = LogoutRouteImport.update({
@@ -78,30 +88,15 @@ const ManagerRouteRoute = ManagerRouteRouteImport.update({
   path: '/manager',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LoginRouteRoute = LoginRouteRouteImport.update({
-  id: '/login',
-  path: '/login',
+const TwoFactorSetupRoute = TwoFactorSetupRouteImport.update({
+  id: '/two-factor-setup',
+  path: '/two-factor-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRouteRoute = AppRouteRouteImport.update({
-  id: '/app',
-  path: '/app',
+const ApiUploadRoute = ApiUploadRouteImport.update({
+  id: '/api/upload',
+  path: '/api/upload',
   getParentRoute: () => rootRouteImport,
-} as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManagerIndexRoute = ManagerIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ManagerRouteRoute,
-} as any)
-const LoginIndexRoute = LoginIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => LoginRouteRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
@@ -113,24 +108,79 @@ const FilesSplatRoute = FilesSplatRouteImport.update({
   path: '/files/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiUploadRoute = ApiUploadRouteImport.update({
-  id: '/api/upload',
-  path: '/api/upload',
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LoginRouteRoute,
+} as any)
+const ManagerIndexRoute = ManagerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ManagerUsersIndexRoute = ManagerUsersIndexRouteImport.update({
-  id: '/users/',
-  path: '/users/',
+const ApiOpenapiAppRoute = ApiOpenapiAppRouteImport.update({
+  id: '/api/openapi/app',
+  path: '/api/openapi/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOpenapiAuthRoute = ApiOpenapiAuthRouteImport.update({
+  id: '/api/openapi/auth',
+  path: '/api/openapi/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRestSplatRoute = ApiRestSplatRouteImport.update({
+  id: '/api/rest/$',
+  path: '/api/rest/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
+  id: '/api/rpc/$',
+  path: '/api/rpc/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAccountIndexRoute = AppAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppBooksIndexRoute = AppBooksIndexRouteImport.update({
+  id: '/books/',
+  path: '/books/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const LoginErrorIndexRoute = LoginErrorIndexRouteImport.update({
+  id: '/error/',
+  path: '/error/',
+  getParentRoute: () => LoginRouteRoute,
+} as any)
+const LoginTwoFactorIndexRoute = LoginTwoFactorIndexRouteImport.update({
+  id: '/two-factor/',
+  path: '/two-factor/',
+  getParentRoute: () => LoginRouteRoute,
+} as any)
+const LoginVerifyIndexRoute = LoginVerifyIndexRouteImport.update({
+  id: '/verify/',
+  path: '/verify/',
+  getParentRoute: () => LoginRouteRoute,
+} as any)
+const ManagerAccountIndexRoute = ManagerAccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerSettingsIndexRoute = ManagerSettingsIndexRouteImport.update({
-  id: '/settings/',
-  path: '/settings/',
+const ManagerBooksIndexRoute = ManagerBooksIndexRouteImport.update({
+  id: '/books/',
+  path: '/books/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerRolesIndexRoute = ManagerRolesIndexRouteImport.update({
-  id: '/roles/',
-  path: '/roles/',
+const ManagerDashboardIndexRoute = ManagerDashboardIndexRouteImport.update({
+  id: '/dashboard/',
+  path: '/dashboard/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
 const ManagerExternalSystemsIndexRoute =
@@ -139,125 +189,61 @@ const ManagerExternalSystemsIndexRoute =
     path: '/external-systems/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
-const ManagerDashboardIndexRoute = ManagerDashboardIndexRouteImport.update({
-  id: '/dashboard/',
-  path: '/dashboard/',
+const ManagerRolesIndexRoute = ManagerRolesIndexRouteImport.update({
+  id: '/roles/',
+  path: '/roles/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerBooksIndexRoute = ManagerBooksIndexRouteImport.update({
-  id: '/books/',
-  path: '/books/',
+const ManagerSettingsIndexRoute = ManagerSettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerAccountIndexRoute = ManagerAccountIndexRouteImport.update({
-  id: '/account/',
-  path: '/account/',
+const ManagerUsersIndexRoute = ManagerUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const LoginVerifyIndexRoute = LoginVerifyIndexRouteImport.update({
-  id: '/verify/',
-  path: '/verify/',
-  getParentRoute: () => LoginRouteRoute,
+const ApiDevEmailTemplateRoute = ApiDevEmailTemplateRouteImport.update({
+  id: '/api/dev/email/$template',
+  path: '/api/dev/email/$template',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const LoginTwoFactorIndexRoute = LoginTwoFactorIndexRouteImport.update({
-  id: '/two-factor/',
-  path: '/two-factor/',
-  getParentRoute: () => LoginRouteRoute,
+const ApiOpenapiAppSchemaRoute = ApiOpenapiAppSchemaRouteImport.update({
+  id: '/schema',
+  path: '/schema',
+  getParentRoute: () => ApiOpenapiAppRoute,
 } as any)
-const LoginErrorIndexRoute = LoginErrorIndexRouteImport.update({
-  id: '/error/',
-  path: '/error/',
-  getParentRoute: () => LoginRouteRoute,
+const ApiOpenapiAuthSchemaRoute = ApiOpenapiAuthSchemaRouteImport.update({
+  id: '/schema',
+  path: '/schema',
+  getParentRoute: () => ApiOpenapiAuthRoute,
 } as any)
-const AppBooksIndexRoute = AppBooksIndexRouteImport.update({
-  id: '/books/',
-  path: '/books/',
+const AppAccountPersonalDataIndexRoute =
+  AppAccountPersonalDataIndexRouteImport.update({
+    id: '/account/personal-data/',
+    path: '/account/personal-data/',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppBooksIdIndexRoute = AppBooksIdIndexRouteImport.update({
+  id: '/books/$id/',
+  path: '/books/$id/',
   getParentRoute: () => AppRouteRoute,
 } as any)
-const AppAccountIndexRoute = AppAccountIndexRouteImport.update({
-  id: '/account/',
-  path: '/account/',
-  getParentRoute: () => AppRouteRoute,
-} as any)
-const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
-  id: '/api/rpc/$',
-  path: '/api/rpc/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiRestSplatRoute = ApiRestSplatRouteImport.update({
-  id: '/api/rest/$',
-  path: '/api/rest/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiOpenapiAuthRoute = ApiOpenapiAuthRouteImport.update({
-  id: '/api/openapi/auth',
-  path: '/api/openapi/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiOpenapiAppRoute = ApiOpenapiAppRouteImport.update({
-  id: '/api/openapi/app',
-  path: '/api/openapi/app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
-  id: '/api/auth/$',
-  path: '/api/auth/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManagerUsersNewIndexRoute = ManagerUsersNewIndexRouteImport.update({
-  id: '/users/new/',
-  path: '/users/new/',
+const ManagerBooksIdIndexRoute = ManagerBooksIdIndexRouteImport.update({
+  id: '/books/$id/',
+  path: '/books/$id/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerUsersInvitationsIndexRoute =
-  ManagerUsersInvitationsIndexRouteImport.update({
-    id: '/users/invitations/',
-    path: '/users/invitations/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerUsersIdIndexRoute = ManagerUsersIdIndexRouteImport.update({
-  id: '/users/$id/',
-  path: '/users/$id/',
+const ManagerBooksNewIndexRoute = ManagerBooksNewIndexRouteImport.update({
+  id: '/books/new/',
+  path: '/books/new/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerRolesNewIndexRoute = ManagerRolesNewIndexRouteImport.update({
-  id: '/roles/new/',
-  path: '/roles/new/',
-  getParentRoute: () => ManagerRouteRoute,
-} as any)
-const ManagerRolesIdIndexRoute = ManagerRolesIdIndexRouteImport.update({
-  id: '/roles/$id/',
-  path: '/roles/$id/',
-  getParentRoute: () => ManagerRouteRoute,
-} as any)
-const ManagerOrganizacionEstructuraIndexRoute =
-  ManagerOrganizacionEstructuraIndexRouteImport.update({
-    id: '/organizacion/estructura/',
-    path: '/organizacion/estructura/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerMovilidadRolesIndexRoute =
-  ManagerMovilidadRolesIndexRouteImport.update({
-    id: '/movilidad/roles/',
-    path: '/movilidad/roles/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerMovilidadPuestosIndexRoute =
-  ManagerMovilidadPuestosIndexRouteImport.update({
-    id: '/movilidad/puestos/',
-    path: '/movilidad/puestos/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerMovilidadPersonalIndexRoute =
-  ManagerMovilidadPersonalIndexRouteImport.update({
-    id: '/movilidad/personal/',
-    path: '/movilidad/personal/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerMovilidadImportarIndexRoute =
-  ManagerMovilidadImportarIndexRouteImport.update({
-    id: '/movilidad/importar/',
-    path: '/movilidad/importar/',
+const ManagerExternalSystemsNewIndexRoute =
+  ManagerExternalSystemsNewIndexRouteImport.update({
+    id: '/external-systems/new/',
+    path: '/external-systems/new/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
 const ManagerMovilidadDelegacionesIndexRoute =
@@ -266,70 +252,66 @@ const ManagerMovilidadDelegacionesIndexRoute =
     path: '/movilidad/delegaciones/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
-const ManagerExternalSystemsNewIndexRoute =
-  ManagerExternalSystemsNewIndexRouteImport.update({
-    id: '/external-systems/new/',
-    path: '/external-systems/new/',
+const ManagerMovilidadImportarIndexRoute =
+  ManagerMovilidadImportarIndexRouteImport.update({
+    id: '/movilidad/importar/',
+    path: '/movilidad/importar/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
-const ManagerBooksNewIndexRoute = ManagerBooksNewIndexRouteImport.update({
-  id: '/books/new/',
-  path: '/books/new/',
+const ManagerMovilidadPersonalIndexRoute =
+  ManagerMovilidadPersonalIndexRouteImport.update({
+    id: '/movilidad/personal/',
+    path: '/movilidad/personal/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerMovilidadPuestosIndexRoute =
+  ManagerMovilidadPuestosIndexRouteImport.update({
+    id: '/movilidad/puestos/',
+    path: '/movilidad/puestos/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerMovilidadRolesIndexRoute =
+  ManagerMovilidadRolesIndexRouteImport.update({
+    id: '/movilidad/roles/',
+    path: '/movilidad/roles/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerOrganizacionEstructuraIndexRoute =
+  ManagerOrganizacionEstructuraIndexRouteImport.update({
+    id: '/organizacion/estructura/',
+    path: '/organizacion/estructura/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerRolesIdIndexRoute = ManagerRolesIdIndexRouteImport.update({
+  id: '/roles/$id/',
+  path: '/roles/$id/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const ManagerBooksIdIndexRoute = ManagerBooksIdIndexRouteImport.update({
-  id: '/books/$id/',
-  path: '/books/$id/',
+const ManagerRolesNewIndexRoute = ManagerRolesNewIndexRouteImport.update({
+  id: '/roles/new/',
+  path: '/roles/new/',
   getParentRoute: () => ManagerRouteRoute,
 } as any)
-const AppBooksIdIndexRoute = AppBooksIdIndexRouteImport.update({
-  id: '/books/$id/',
-  path: '/books/$id/',
-  getParentRoute: () => AppRouteRoute,
+const ManagerUsersIdIndexRoute = ManagerUsersIdIndexRouteImport.update({
+  id: '/users/$id/',
+  path: '/users/$id/',
+  getParentRoute: () => ManagerRouteRoute,
 } as any)
-const AppAccountPersonalDataIndexRoute =
-  AppAccountPersonalDataIndexRouteImport.update({
-    id: '/account/personal-data/',
-    path: '/account/personal-data/',
-    getParentRoute: () => AppRouteRoute,
-  } as any)
-const ApiOpenapiAuthSchemaRoute = ApiOpenapiAuthSchemaRouteImport.update({
-  id: '/schema',
-  path: '/schema',
-  getParentRoute: () => ApiOpenapiAuthRoute,
-} as any)
-const ApiOpenapiAppSchemaRoute = ApiOpenapiAppSchemaRouteImport.update({
-  id: '/schema',
-  path: '/schema',
-  getParentRoute: () => ApiOpenapiAppRoute,
-} as any)
-const ApiDevEmailTemplateRoute = ApiDevEmailTemplateRouteImport.update({
-  id: '/api/dev/email/$template',
-  path: '/api/dev/email/$template',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ManagerUsersIdUpdateIndexRoute =
-  ManagerUsersIdUpdateIndexRouteImport.update({
-    id: '/users/$id/update/',
-    path: '/users/$id/update/',
+const ManagerUsersInvitationsIndexRoute =
+  ManagerUsersInvitationsIndexRouteImport.update({
+    id: '/users/invitations/',
+    path: '/users/invitations/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
-const ManagerUsersIdPersonalDataIndexRoute =
-  ManagerUsersIdPersonalDataIndexRouteImport.update({
-    id: '/users/$id/personal-data/',
-    path: '/users/$id/personal-data/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerRolesIdUpdateIndexRoute =
-  ManagerRolesIdUpdateIndexRouteImport.update({
-    id: '/roles/$id/update/',
-    path: '/roles/$id/update/',
-    getParentRoute: () => ManagerRouteRoute,
-  } as any)
-const ManagerMovilidadPersonalIdIndexRoute =
-  ManagerMovilidadPersonalIdIndexRouteImport.update({
-    id: '/movilidad/personal/$id/',
-    path: '/movilidad/personal/$id/',
+const ManagerUsersNewIndexRoute = ManagerUsersNewIndexRouteImport.update({
+  id: '/users/new/',
+  path: '/users/new/',
+  getParentRoute: () => ManagerRouteRoute,
+} as any)
+const ManagerBooksIdUpdateIndexRoute =
+  ManagerBooksIdUpdateIndexRouteImport.update({
+    id: '/books/$id/update/',
+    path: '/books/$id/update/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
 const ManagerExternalSystemsIdUpdateIndexRoute =
@@ -338,10 +320,28 @@ const ManagerExternalSystemsIdUpdateIndexRoute =
     path: '/external-systems/$id/update/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
-const ManagerBooksIdUpdateIndexRoute =
-  ManagerBooksIdUpdateIndexRouteImport.update({
-    id: '/books/$id/update/',
-    path: '/books/$id/update/',
+const ManagerMovilidadPersonalIdIndexRoute =
+  ManagerMovilidadPersonalIdIndexRouteImport.update({
+    id: '/movilidad/personal/$id/',
+    path: '/movilidad/personal/$id/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerRolesIdUpdateIndexRoute =
+  ManagerRolesIdUpdateIndexRouteImport.update({
+    id: '/roles/$id/update/',
+    path: '/roles/$id/update/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerUsersIdPersonalDataIndexRoute =
+  ManagerUsersIdPersonalDataIndexRouteImport.update({
+    id: '/users/$id/personal-data/',
+    path: '/users/$id/personal-data/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
+const ManagerUsersIdUpdateIndexRoute =
+  ManagerUsersIdUpdateIndexRouteImport.update({
+    id: '/users/$id/update/',
+    path: '/users/$id/update/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
 
@@ -692,11 +692,25 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/two-factor-setup': {
-      id: '/two-factor-setup'
-      path: '/two-factor-setup'
-      fullPath: '/two-factor-setup'
-      preLoaderRoute: typeof TwoFactorSetupRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logout': {
@@ -713,40 +727,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteRouteImport
+    '/two-factor-setup': {
+      id: '/two-factor-setup'
+      path: '/two-factor-setup'
+      fullPath: '/two-factor-setup'
+      preLoaderRoute: typeof TwoFactorSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteRouteImport
+    '/api/upload': {
+      id: '/api/upload'
+      path: '/api/upload'
+      fullPath: '/api/upload'
+      preLoaderRoute: typeof ApiUploadRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manager/': {
-      id: '/manager/'
-      path: '/'
-      fullPath: '/manager/'
-      preLoaderRoute: typeof ManagerIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/login/': {
-      id: '/login/'
-      path: '/'
-      fullPath: '/login/'
-      preLoaderRoute: typeof LoginIndexRouteImport
-      parentRoute: typeof LoginRouteRoute
     }
     '/app/': {
       id: '/app/'
@@ -762,116 +755,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilesSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/upload': {
-      id: '/api/upload'
-      path: '/api/upload'
-      fullPath: '/api/upload'
-      preLoaderRoute: typeof ApiUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manager/users/': {
-      id: '/manager/users/'
-      path: '/users'
-      fullPath: '/manager/users/'
-      preLoaderRoute: typeof ManagerUsersIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/manager/settings/': {
-      id: '/manager/settings/'
-      path: '/settings'
-      fullPath: '/manager/settings/'
-      preLoaderRoute: typeof ManagerSettingsIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/manager/roles/': {
-      id: '/manager/roles/'
-      path: '/roles'
-      fullPath: '/manager/roles/'
-      preLoaderRoute: typeof ManagerRolesIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/manager/external-systems/': {
-      id: '/manager/external-systems/'
-      path: '/external-systems'
-      fullPath: '/manager/external-systems/'
-      preLoaderRoute: typeof ManagerExternalSystemsIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/manager/dashboard/': {
-      id: '/manager/dashboard/'
-      path: '/dashboard'
-      fullPath: '/manager/dashboard/'
-      preLoaderRoute: typeof ManagerDashboardIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/manager/books/': {
-      id: '/manager/books/'
-      path: '/books'
-      fullPath: '/manager/books/'
-      preLoaderRoute: typeof ManagerBooksIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/manager/account/': {
-      id: '/manager/account/'
-      path: '/account'
-      fullPath: '/manager/account/'
-      preLoaderRoute: typeof ManagerAccountIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
-    }
-    '/login/verify/': {
-      id: '/login/verify/'
-      path: '/verify'
-      fullPath: '/login/verify/'
-      preLoaderRoute: typeof LoginVerifyIndexRouteImport
+    '/login/': {
+      id: '/login/'
+      path: '/'
+      fullPath: '/login/'
+      preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof LoginRouteRoute
     }
-    '/login/two-factor/': {
-      id: '/login/two-factor/'
-      path: '/two-factor'
-      fullPath: '/login/two-factor/'
-      preLoaderRoute: typeof LoginTwoFactorIndexRouteImport
-      parentRoute: typeof LoginRouteRoute
+    '/manager/': {
+      id: '/manager/'
+      path: '/'
+      fullPath: '/manager/'
+      preLoaderRoute: typeof ManagerIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
     }
-    '/login/error/': {
-      id: '/login/error/'
-      path: '/error'
-      fullPath: '/login/error/'
-      preLoaderRoute: typeof LoginErrorIndexRouteImport
-      parentRoute: typeof LoginRouteRoute
-    }
-    '/app/books/': {
-      id: '/app/books/'
-      path: '/books'
-      fullPath: '/app/books/'
-      preLoaderRoute: typeof AppBooksIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/app/account/': {
-      id: '/app/account/'
-      path: '/account'
-      fullPath: '/app/account/'
-      preLoaderRoute: typeof AppAccountIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/api/rpc/$': {
-      id: '/api/rpc/$'
-      path: '/api/rpc/$'
-      fullPath: '/api/rpc/$'
-      preLoaderRoute: typeof ApiRpcSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/rest/$': {
-      id: '/api/rest/$'
-      path: '/api/rest/$'
-      fullPath: '/api/rest/$'
-      preLoaderRoute: typeof ApiRestSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/openapi/auth': {
-      id: '/api/openapi/auth'
-      path: '/api/openapi/auth'
-      fullPath: '/api/openapi/auth'
-      preLoaderRoute: typeof ApiOpenapiAuthRouteImport
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/openapi/app': {
@@ -881,95 +783,151 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOpenapiAppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/auth/$': {
-      id: '/api/auth/$'
-      path: '/api/auth/$'
-      fullPath: '/api/auth/$'
-      preLoaderRoute: typeof ApiAuthSplatRouteImport
+    '/api/openapi/auth': {
+      id: '/api/openapi/auth'
+      path: '/api/openapi/auth'
+      fullPath: '/api/openapi/auth'
+      preLoaderRoute: typeof ApiOpenapiAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/manager/users/new/': {
-      id: '/manager/users/new/'
-      path: '/users/new'
-      fullPath: '/manager/users/new/'
-      preLoaderRoute: typeof ManagerUsersNewIndexRouteImport
+    '/api/rest/$': {
+      id: '/api/rest/$'
+      path: '/api/rest/$'
+      fullPath: '/api/rest/$'
+      preLoaderRoute: typeof ApiRestSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/rpc/$': {
+      id: '/api/rpc/$'
+      path: '/api/rpc/$'
+      fullPath: '/api/rpc/$'
+      preLoaderRoute: typeof ApiRpcSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/account/': {
+      id: '/app/account/'
+      path: '/account'
+      fullPath: '/app/account/'
+      preLoaderRoute: typeof AppAccountIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/books/': {
+      id: '/app/books/'
+      path: '/books'
+      fullPath: '/app/books/'
+      preLoaderRoute: typeof AppBooksIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/login/error/': {
+      id: '/login/error/'
+      path: '/error'
+      fullPath: '/login/error/'
+      preLoaderRoute: typeof LoginErrorIndexRouteImport
+      parentRoute: typeof LoginRouteRoute
+    }
+    '/login/two-factor/': {
+      id: '/login/two-factor/'
+      path: '/two-factor'
+      fullPath: '/login/two-factor/'
+      preLoaderRoute: typeof LoginTwoFactorIndexRouteImport
+      parentRoute: typeof LoginRouteRoute
+    }
+    '/login/verify/': {
+      id: '/login/verify/'
+      path: '/verify'
+      fullPath: '/login/verify/'
+      preLoaderRoute: typeof LoginVerifyIndexRouteImport
+      parentRoute: typeof LoginRouteRoute
+    }
+    '/manager/account/': {
+      id: '/manager/account/'
+      path: '/account'
+      fullPath: '/manager/account/'
+      preLoaderRoute: typeof ManagerAccountIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/users/invitations/': {
-      id: '/manager/users/invitations/'
-      path: '/users/invitations'
-      fullPath: '/manager/users/invitations/'
-      preLoaderRoute: typeof ManagerUsersInvitationsIndexRouteImport
+    '/manager/books/': {
+      id: '/manager/books/'
+      path: '/books'
+      fullPath: '/manager/books/'
+      preLoaderRoute: typeof ManagerBooksIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/users/$id/': {
-      id: '/manager/users/$id/'
-      path: '/users/$id'
-      fullPath: '/manager/users/$id/'
-      preLoaderRoute: typeof ManagerUsersIdIndexRouteImport
+    '/manager/dashboard/': {
+      id: '/manager/dashboard/'
+      path: '/dashboard'
+      fullPath: '/manager/dashboard/'
+      preLoaderRoute: typeof ManagerDashboardIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/roles/new/': {
-      id: '/manager/roles/new/'
-      path: '/roles/new'
-      fullPath: '/manager/roles/new/'
-      preLoaderRoute: typeof ManagerRolesNewIndexRouteImport
+    '/manager/external-systems/': {
+      id: '/manager/external-systems/'
+      path: '/external-systems'
+      fullPath: '/manager/external-systems/'
+      preLoaderRoute: typeof ManagerExternalSystemsIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/roles/$id/': {
-      id: '/manager/roles/$id/'
-      path: '/roles/$id'
-      fullPath: '/manager/roles/$id/'
-      preLoaderRoute: typeof ManagerRolesIdIndexRouteImport
+    '/manager/roles/': {
+      id: '/manager/roles/'
+      path: '/roles'
+      fullPath: '/manager/roles/'
+      preLoaderRoute: typeof ManagerRolesIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/organizacion/estructura/': {
-      id: '/manager/organizacion/estructura/'
-      path: '/organizacion/estructura'
-      fullPath: '/manager/organizacion/estructura/'
-      preLoaderRoute: typeof ManagerOrganizacionEstructuraIndexRouteImport
+    '/manager/settings/': {
+      id: '/manager/settings/'
+      path: '/settings'
+      fullPath: '/manager/settings/'
+      preLoaderRoute: typeof ManagerSettingsIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/movilidad/roles/': {
-      id: '/manager/movilidad/roles/'
-      path: '/movilidad/roles'
-      fullPath: '/manager/movilidad/roles/'
-      preLoaderRoute: typeof ManagerMovilidadRolesIndexRouteImport
+    '/manager/users/': {
+      id: '/manager/users/'
+      path: '/users'
+      fullPath: '/manager/users/'
+      preLoaderRoute: typeof ManagerUsersIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/movilidad/puestos/': {
-      id: '/manager/movilidad/puestos/'
-      path: '/movilidad/puestos'
-      fullPath: '/manager/movilidad/puestos/'
-      preLoaderRoute: typeof ManagerMovilidadPuestosIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
+    '/api/dev/email/$template': {
+      id: '/api/dev/email/$template'
+      path: '/api/dev/email/$template'
+      fullPath: '/api/dev/email/$template'
+      preLoaderRoute: typeof ApiDevEmailTemplateRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/manager/movilidad/personal/': {
-      id: '/manager/movilidad/personal/'
-      path: '/movilidad/personal'
-      fullPath: '/manager/movilidad/personal/'
-      preLoaderRoute: typeof ManagerMovilidadPersonalIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
+    '/api/openapi/app/schema': {
+      id: '/api/openapi/app/schema'
+      path: '/schema'
+      fullPath: '/api/openapi/app/schema'
+      preLoaderRoute: typeof ApiOpenapiAppSchemaRouteImport
+      parentRoute: typeof ApiOpenapiAppRoute
     }
-    '/manager/movilidad/importar/': {
-      id: '/manager/movilidad/importar/'
-      path: '/movilidad/importar'
-      fullPath: '/manager/movilidad/importar/'
-      preLoaderRoute: typeof ManagerMovilidadImportarIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
+    '/api/openapi/auth/schema': {
+      id: '/api/openapi/auth/schema'
+      path: '/schema'
+      fullPath: '/api/openapi/auth/schema'
+      preLoaderRoute: typeof ApiOpenapiAuthSchemaRouteImport
+      parentRoute: typeof ApiOpenapiAuthRoute
     }
-    '/manager/movilidad/delegaciones/': {
-      id: '/manager/movilidad/delegaciones/'
-      path: '/movilidad/delegaciones'
-      fullPath: '/manager/movilidad/delegaciones/'
-      preLoaderRoute: typeof ManagerMovilidadDelegacionesIndexRouteImport
-      parentRoute: typeof ManagerRouteRoute
+    '/app/account/personal-data/': {
+      id: '/app/account/personal-data/'
+      path: '/account/personal-data'
+      fullPath: '/app/account/personal-data/'
+      preLoaderRoute: typeof AppAccountPersonalDataIndexRouteImport
+      parentRoute: typeof AppRouteRoute
     }
-    '/manager/external-systems/new/': {
-      id: '/manager/external-systems/new/'
-      path: '/external-systems/new'
-      fullPath: '/manager/external-systems/new/'
-      preLoaderRoute: typeof ManagerExternalSystemsNewIndexRouteImport
+    '/app/books/$id/': {
+      id: '/app/books/$id/'
+      path: '/books/$id'
+      fullPath: '/app/books/$id/'
+      preLoaderRoute: typeof AppBooksIdIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/manager/books/$id/': {
+      id: '/manager/books/$id/'
+      path: '/books/$id'
+      fullPath: '/manager/books/$id/'
+      preLoaderRoute: typeof ManagerBooksIdIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
     '/manager/books/new/': {
@@ -979,74 +937,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerBooksNewIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/books/$id/': {
-      id: '/manager/books/$id/'
-      path: '/books/$id'
-      fullPath: '/manager/books/$id/'
-      preLoaderRoute: typeof ManagerBooksIdIndexRouteImport
+    '/manager/external-systems/new/': {
+      id: '/manager/external-systems/new/'
+      path: '/external-systems/new'
+      fullPath: '/manager/external-systems/new/'
+      preLoaderRoute: typeof ManagerExternalSystemsNewIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/app/books/$id/': {
-      id: '/app/books/$id/'
-      path: '/books/$id'
-      fullPath: '/app/books/$id/'
-      preLoaderRoute: typeof AppBooksIdIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/app/account/personal-data/': {
-      id: '/app/account/personal-data/'
-      path: '/account/personal-data'
-      fullPath: '/app/account/personal-data/'
-      preLoaderRoute: typeof AppAccountPersonalDataIndexRouteImport
-      parentRoute: typeof AppRouteRoute
-    }
-    '/api/openapi/auth/schema': {
-      id: '/api/openapi/auth/schema'
-      path: '/schema'
-      fullPath: '/api/openapi/auth/schema'
-      preLoaderRoute: typeof ApiOpenapiAuthSchemaRouteImport
-      parentRoute: typeof ApiOpenapiAuthRoute
-    }
-    '/api/openapi/app/schema': {
-      id: '/api/openapi/app/schema'
-      path: '/schema'
-      fullPath: '/api/openapi/app/schema'
-      preLoaderRoute: typeof ApiOpenapiAppSchemaRouteImport
-      parentRoute: typeof ApiOpenapiAppRoute
-    }
-    '/api/dev/email/$template': {
-      id: '/api/dev/email/$template'
-      path: '/api/dev/email/$template'
-      fullPath: '/api/dev/email/$template'
-      preLoaderRoute: typeof ApiDevEmailTemplateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/manager/users/$id/update/': {
-      id: '/manager/users/$id/update/'
-      path: '/users/$id/update'
-      fullPath: '/manager/users/$id/update/'
-      preLoaderRoute: typeof ManagerUsersIdUpdateIndexRouteImport
+    '/manager/movilidad/delegaciones/': {
+      id: '/manager/movilidad/delegaciones/'
+      path: '/movilidad/delegaciones'
+      fullPath: '/manager/movilidad/delegaciones/'
+      preLoaderRoute: typeof ManagerMovilidadDelegacionesIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/users/$id/personal-data/': {
-      id: '/manager/users/$id/personal-data/'
-      path: '/users/$id/personal-data'
-      fullPath: '/manager/users/$id/personal-data/'
-      preLoaderRoute: typeof ManagerUsersIdPersonalDataIndexRouteImport
+    '/manager/movilidad/importar/': {
+      id: '/manager/movilidad/importar/'
+      path: '/movilidad/importar'
+      fullPath: '/manager/movilidad/importar/'
+      preLoaderRoute: typeof ManagerMovilidadImportarIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/roles/$id/update/': {
-      id: '/manager/roles/$id/update/'
-      path: '/roles/$id/update'
-      fullPath: '/manager/roles/$id/update/'
-      preLoaderRoute: typeof ManagerRolesIdUpdateIndexRouteImport
+    '/manager/movilidad/personal/': {
+      id: '/manager/movilidad/personal/'
+      path: '/movilidad/personal'
+      fullPath: '/manager/movilidad/personal/'
+      preLoaderRoute: typeof ManagerMovilidadPersonalIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/movilidad/personal/$id/': {
-      id: '/manager/movilidad/personal/$id/'
-      path: '/movilidad/personal/$id'
-      fullPath: '/manager/movilidad/personal/$id/'
-      preLoaderRoute: typeof ManagerMovilidadPersonalIdIndexRouteImport
+    '/manager/movilidad/puestos/': {
+      id: '/manager/movilidad/puestos/'
+      path: '/movilidad/puestos'
+      fullPath: '/manager/movilidad/puestos/'
+      preLoaderRoute: typeof ManagerMovilidadPuestosIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/movilidad/roles/': {
+      id: '/manager/movilidad/roles/'
+      path: '/movilidad/roles'
+      fullPath: '/manager/movilidad/roles/'
+      preLoaderRoute: typeof ManagerMovilidadRolesIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/organizacion/estructura/': {
+      id: '/manager/organizacion/estructura/'
+      path: '/organizacion/estructura'
+      fullPath: '/manager/organizacion/estructura/'
+      preLoaderRoute: typeof ManagerOrganizacionEstructuraIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/roles/$id/': {
+      id: '/manager/roles/$id/'
+      path: '/roles/$id'
+      fullPath: '/manager/roles/$id/'
+      preLoaderRoute: typeof ManagerRolesIdIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/roles/new/': {
+      id: '/manager/roles/new/'
+      path: '/roles/new'
+      fullPath: '/manager/roles/new/'
+      preLoaderRoute: typeof ManagerRolesNewIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/users/$id/': {
+      id: '/manager/users/$id/'
+      path: '/users/$id'
+      fullPath: '/manager/users/$id/'
+      preLoaderRoute: typeof ManagerUsersIdIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/users/invitations/': {
+      id: '/manager/users/invitations/'
+      path: '/users/invitations'
+      fullPath: '/manager/users/invitations/'
+      preLoaderRoute: typeof ManagerUsersInvitationsIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/users/new/': {
+      id: '/manager/users/new/'
+      path: '/users/new'
+      fullPath: '/manager/users/new/'
+      preLoaderRoute: typeof ManagerUsersNewIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/books/$id/update/': {
+      id: '/manager/books/$id/update/'
+      path: '/books/$id/update'
+      fullPath: '/manager/books/$id/update/'
+      preLoaderRoute: typeof ManagerBooksIdUpdateIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
     '/manager/external-systems/$id/update/': {
@@ -1056,11 +1035,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerExternalSystemsIdUpdateIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
-    '/manager/books/$id/update/': {
-      id: '/manager/books/$id/update/'
-      path: '/books/$id/update'
-      fullPath: '/manager/books/$id/update/'
-      preLoaderRoute: typeof ManagerBooksIdUpdateIndexRouteImport
+    '/manager/movilidad/personal/$id/': {
+      id: '/manager/movilidad/personal/$id/'
+      path: '/movilidad/personal/$id'
+      fullPath: '/manager/movilidad/personal/$id/'
+      preLoaderRoute: typeof ManagerMovilidadPersonalIdIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/roles/$id/update/': {
+      id: '/manager/roles/$id/update/'
+      path: '/roles/$id/update'
+      fullPath: '/manager/roles/$id/update/'
+      preLoaderRoute: typeof ManagerRolesIdUpdateIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/users/$id/personal-data/': {
+      id: '/manager/users/$id/personal-data/'
+      path: '/users/$id/personal-data'
+      fullPath: '/manager/users/$id/personal-data/'
+      preLoaderRoute: typeof ManagerUsersIdPersonalDataIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
+    '/manager/users/$id/update/': {
+      id: '/manager/users/$id/update/'
+      path: '/users/$id/update'
+      fullPath: '/manager/users/$id/update/'
+      preLoaderRoute: typeof ManagerUsersIdUpdateIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
   }
