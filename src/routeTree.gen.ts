@@ -45,6 +45,7 @@ import { Route as AppBooksIdIndexRouteImport } from './routes/app/books/$id.inde
 import { Route as ManagerBooksIdIndexRouteImport } from './routes/manager/books/$id.index'
 import { Route as ManagerBooksNewIndexRouteImport } from './routes/manager/books/new.index'
 import { Route as ManagerExternalSystemsNewIndexRouteImport } from './routes/manager/external-systems/new.index'
+import { Route as ManagerMovilidadContratosIndexRouteImport } from './routes/manager/movilidad/contratos.index'
 import { Route as ManagerMovilidadDelegacionesIndexRouteImport } from './routes/manager/movilidad/delegaciones.index'
 import { Route as ManagerMovilidadImportarIndexRouteImport } from './routes/manager/movilidad/importar.index'
 import { Route as ManagerMovilidadPersonalIndexRouteImport } from './routes/manager/movilidad/personal.index'
@@ -246,6 +247,12 @@ const ManagerExternalSystemsNewIndexRoute =
     path: '/external-systems/new/',
     getParentRoute: () => ManagerRouteRoute,
   } as any)
+const ManagerMovilidadContratosIndexRoute =
+  ManagerMovilidadContratosIndexRouteImport.update({
+    id: '/movilidad/contratos/',
+    path: '/movilidad/contratos/',
+    getParentRoute: () => ManagerRouteRoute,
+  } as any)
 const ManagerMovilidadDelegacionesIndexRoute =
   ManagerMovilidadDelegacionesIndexRouteImport.update({
     id: '/movilidad/delegaciones/',
@@ -382,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/manager/books/$id/': typeof ManagerBooksIdIndexRoute
   '/manager/books/new/': typeof ManagerBooksNewIndexRoute
   '/manager/external-systems/new/': typeof ManagerExternalSystemsNewIndexRoute
+  '/manager/movilidad/contratos/': typeof ManagerMovilidadContratosIndexRoute
   '/manager/movilidad/delegaciones/': typeof ManagerMovilidadDelegacionesIndexRoute
   '/manager/movilidad/importar/': typeof ManagerMovilidadImportarIndexRoute
   '/manager/movilidad/personal/': typeof ManagerMovilidadPersonalIndexRoute
@@ -434,6 +442,7 @@ export interface FileRoutesByTo {
   '/manager/books/$id': typeof ManagerBooksIdIndexRoute
   '/manager/books/new': typeof ManagerBooksNewIndexRoute
   '/manager/external-systems/new': typeof ManagerExternalSystemsNewIndexRoute
+  '/manager/movilidad/contratos': typeof ManagerMovilidadContratosIndexRoute
   '/manager/movilidad/delegaciones': typeof ManagerMovilidadDelegacionesIndexRoute
   '/manager/movilidad/importar': typeof ManagerMovilidadImportarIndexRoute
   '/manager/movilidad/personal': typeof ManagerMovilidadPersonalIndexRoute
@@ -490,6 +499,7 @@ export interface FileRoutesById {
   '/manager/books/$id/': typeof ManagerBooksIdIndexRoute
   '/manager/books/new/': typeof ManagerBooksNewIndexRoute
   '/manager/external-systems/new/': typeof ManagerExternalSystemsNewIndexRoute
+  '/manager/movilidad/contratos/': typeof ManagerMovilidadContratosIndexRoute
   '/manager/movilidad/delegaciones/': typeof ManagerMovilidadDelegacionesIndexRoute
   '/manager/movilidad/importar/': typeof ManagerMovilidadImportarIndexRoute
   '/manager/movilidad/personal/': typeof ManagerMovilidadPersonalIndexRoute
@@ -547,6 +557,7 @@ export interface FileRouteTypes {
     | '/manager/books/$id/'
     | '/manager/books/new/'
     | '/manager/external-systems/new/'
+    | '/manager/movilidad/contratos/'
     | '/manager/movilidad/delegaciones/'
     | '/manager/movilidad/importar/'
     | '/manager/movilidad/personal/'
@@ -599,6 +610,7 @@ export interface FileRouteTypes {
     | '/manager/books/$id'
     | '/manager/books/new'
     | '/manager/external-systems/new'
+    | '/manager/movilidad/contratos'
     | '/manager/movilidad/delegaciones'
     | '/manager/movilidad/importar'
     | '/manager/movilidad/personal'
@@ -654,6 +666,7 @@ export interface FileRouteTypes {
     | '/manager/books/$id/'
     | '/manager/books/new/'
     | '/manager/external-systems/new/'
+    | '/manager/movilidad/contratos/'
     | '/manager/movilidad/delegaciones/'
     | '/manager/movilidad/importar/'
     | '/manager/movilidad/personal/'
@@ -944,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManagerExternalSystemsNewIndexRouteImport
       parentRoute: typeof ManagerRouteRoute
     }
+    '/manager/movilidad/contratos/': {
+      id: '/manager/movilidad/contratos/'
+      path: '/movilidad/contratos'
+      fullPath: '/manager/movilidad/contratos/'
+      preLoaderRoute: typeof ManagerMovilidadContratosIndexRouteImport
+      parentRoute: typeof ManagerRouteRoute
+    }
     '/manager/movilidad/delegaciones/': {
       id: '/manager/movilidad/delegaciones/'
       path: '/movilidad/delegaciones'
@@ -1116,6 +1136,7 @@ interface ManagerRouteRouteChildren {
   ManagerBooksIdIndexRoute: typeof ManagerBooksIdIndexRoute
   ManagerBooksNewIndexRoute: typeof ManagerBooksNewIndexRoute
   ManagerExternalSystemsNewIndexRoute: typeof ManagerExternalSystemsNewIndexRoute
+  ManagerMovilidadContratosIndexRoute: typeof ManagerMovilidadContratosIndexRoute
   ManagerMovilidadDelegacionesIndexRoute: typeof ManagerMovilidadDelegacionesIndexRoute
   ManagerMovilidadImportarIndexRoute: typeof ManagerMovilidadImportarIndexRoute
   ManagerMovilidadPersonalIndexRoute: typeof ManagerMovilidadPersonalIndexRoute
@@ -1147,6 +1168,7 @@ const ManagerRouteRouteChildren: ManagerRouteRouteChildren = {
   ManagerBooksIdIndexRoute: ManagerBooksIdIndexRoute,
   ManagerBooksNewIndexRoute: ManagerBooksNewIndexRoute,
   ManagerExternalSystemsNewIndexRoute: ManagerExternalSystemsNewIndexRoute,
+  ManagerMovilidadContratosIndexRoute: ManagerMovilidadContratosIndexRoute,
   ManagerMovilidadDelegacionesIndexRoute:
     ManagerMovilidadDelegacionesIndexRoute,
   ManagerMovilidadImportarIndexRoute: ManagerMovilidadImportarIndexRoute,

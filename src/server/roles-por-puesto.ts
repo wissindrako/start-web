@@ -8,9 +8,12 @@
  *
  * The posts counted are those held on that day (titular, acting, substitute,
  * rotation, commission) and those of whoever delegated to the user
- * (movilidad.delegacion) while the delegation lasts.
+ * (movilidad.delegacion) while the delegation lasts. Without a post of their
+ * own, the one of a contract that just ended still counts for the days set in
+ * the access settings (plazo-acceso.ts).
  */
 import type { db } from '@/server/db';
+import { contratosEnPlazo, diasDePlazo } from '@/server/plazo-acceso';
 
 type Db = typeof db;
 
@@ -71,6 +74,7 @@ async function puestosDe(prisma: Db, personaId: string, d: Date) {
       ...vigenteEl(d),
     },
     select: {
+      personaId: true,
       puesto: {
         select: {
           denominacion: true,
@@ -79,7 +83,10 @@ async function puestosDe(prisma: Db, personaId: string, d: Date) {
       },
     },
   });
-  return asignaciones.map(({ puesto }) => ({
+  const terminados = asignaciones.some((a) => a.personaId === personaId)
+    ? []
+    : await contratosEnPlazo(prisma, [personaId], d, await diasDePlazo(prisma));
+  return [...asignaciones, ...terminados].map(({ puesto }) => ({
     denominacion: puesto.denominacion,
     dependenciaCodigo: puesto.dependencia.codigo,
   }));

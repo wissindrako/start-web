@@ -14,6 +14,8 @@ export type TwoFactorPolicy = (typeof TWO_FACTOR_POLICIES)[number];
 
 export const LOGIN_CODE_MINUTES = { min: 1, max: 60 } as const;
 export const INVITATION_DAYS = { min: 1, max: 90 } as const;
+/** Calendar days with access after a contract ends (0: none) */
+export const CONTRACT_GRACE_DAYS = { min: 0, max: 30 } as const;
 
 export type AccessSettings = z.infer<ReturnType<typeof zAccessSettings>>;
 export const zAccessSettings = () =>
@@ -30,6 +32,11 @@ export const zAccessSettings = () =>
       .int()
       .min(INVITATION_DAYS.min)
       .max(INVITATION_DAYS.max),
+    contractGraceDays: z
+      .number()
+      .int()
+      .min(CONTRACT_GRACE_DAYS.min)
+      .max(CONTRACT_GRACE_DAYS.max),
     twoFactorRequired: z.enum(TWO_FACTOR_POLICIES),
     // How people sign in: at least one of the two
     emailCodeLogin: z.boolean(),
@@ -53,6 +60,7 @@ export const ACCESS_DEFAULTS: AccessSettings = {
   allowedDomains: [],
   loginCodeMinutes: AUTH_EMAIL_OTP_EXPIRATION_IN_MINUTES,
   invitationDays: INVITATION_EXPIRATION_IN_DAYS,
+  contractGraceDays: 0,
   twoFactorRequired: 'off',
   emailCodeLogin: true,
   passwordLogin: false,

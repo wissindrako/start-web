@@ -55,9 +55,10 @@ model User {
   roles        UserRoleAssignment[]
   personalData PersonalData?
 
-  historialRoles      HistorialRol[] @relation("historialRolUsuario")
-  historialRegistrado HistorialRol[] @relation("historialRolRegistradoPor")
-  reglasRegistradas   ReglaRol[]     @relation("reglaRolRegistradoPor")
+  historialRoles       HistorialRol[]        @relation("historialRolUsuario")
+  historialRegistrado  HistorialRol[]        @relation("historialRolRegistradoPor")
+  reglasRegistradas    ReglaRol[]            @relation("reglaRolRegistradoPor")
+  contractGraceChanges ContractGraceChange[]
 
   permissionOverrides        UserPermissionOverride[] @relation("overrideUser")
   grantedPermissionOverrides UserPermissionOverride[] @relation("overrideGrantedBy")
@@ -398,10 +399,27 @@ model AccessSettings {
   // How people sign in: a code sent by email, a password, or both
   emailCodeLogin    Boolean  @default(true)
   passwordLogin     Boolean  @default(false)
+  // Calendar days a person keeps the roles of their post after their contract
+  // ends without a new one; 0: until its last day (see plazo-acceso.ts)
+  contractGraceDays Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
   @@map("access_settings")
+  @@schema("configuracion")
+}
+
+// Who changed AccessSettings.contractGraceDays and when: it gives access to
+// people without a contract in force
+model ContractGraceChange {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  fromDays    Int      @map("from_days")
+  toDays      Int      @map("to_days")
+  changedById String?  @map("changed_by_id") @db.Uuid
+  changedBy   User?    @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("contract_grace_change")
   @@schema("configuracion")
 }
 

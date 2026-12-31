@@ -6,6 +6,11 @@
  */
 import type { db as Db } from '@/server/db';
 import type { TipoAsignacion } from '@/server/db/generated/client';
+import {
+  accesoHasta,
+  contratosEnPlazo,
+  diasDePlazo,
+} from '@/server/plazo-acceso';
 
 type Client = typeof Db;
 
@@ -88,6 +93,14 @@ export type PuestoExterno = {
   kind: TipoAsignacion;
 };
 
+/** A post of a contract that ended, whose holder still has access */
+export type PuestoEnPlazo = PuestoExterno & {
+  /** Last day of the contract, 'YYYY-MM-DD' */
+  endedOn: string;
+  /** Last day with access, inclusive */
+  accessUntil: string;
+};
+
 /**
  * The post each person (by account or institutional email) held on the
  * date. With several assignments at once, a head post wins, then the most
@@ -129,4 +142,104 @@ export async function puestosEnFecha(
     unitCode: row.unit_code,
     kind: row.kind,
   }));
+}
+
+/**
+ * Of the people without a post today, the one of their contract that just
+ * ended while the access settings keep it (plazo-acceso.ts). Apart from
+ * puestosEnFecha: they have access, but no longer hold the post, so documents
+ * that name who holds one do not use this
+ */
+export async function puestosEnPlazo(
+  db: Client,
+  hoy: Date,
+  emails: string[]
+): Promise<PuestoEnPlazo[]> {
+  const dias = await diasDePlazo(db);
+  const wanted = [...new Set(emails.map((e) => e.trim().toLowerCase()))];
+  if (!dias || !wanted.length) return [];
+  const personas = await db.personalData.findMany({
+    where: {
+      OR: wanted.flatMap((email) => [
+        { user: { email: { equals: email, mode: 'insensitive' as const } } },
+        { correo: { equals: email, mode: 'insensitive' as const } },
+      ]),
+    },
+    select: { id: true, correo: true, user: { select: { email: true } } },
+  });
+  const contratos = await contratosEnPlazo(
+    db,
+    personas.map((p) => p.id),
+    hoy,
+    dias
+  );
+  return personas.flatMap((p) => {
+    // The first one: a head post, then the most recent
+    const contrato = contratos.find((c) => c.personaId === p.id);
+    const email = [p.user?.email, p.correo]
+      .map((value) => value?.toLowerCase())
+      .find((value) => value && wanted.includes(value));
+    if (!contrato || !email) return [];
+    const { nombre, primerApellido, segundoApellido } = contrato.persona;
+    return {
+      email,
+      name: [nombre, primerApellido, segundoApellido].filter(Boolean).join(' '),
+      position: contrato.puesto.denominacion,
+      unitCode: contrato.puesto.dependencia.codigo,
+      kind: contrato.tipo,
+      endedOn: contrato.hasta!.toISOString().slice(0, 10),
+      accessUntil: accesoHasta(contrato.hasta!, dias)
+        .toISOString()
+        .slice(0, 10),
+    };
+  });
+}
+
+export type BajaExterna = {
+  email: string;
+  /** Last day of their last post */
+  on: string;
+};
+
+/**
+ * Of these people, those RR.HH. registered as gone: their last post was closed
+ * by a movement (baja, conclusión) and they have none now nor later. A
+ * contract that only reached its date is not here: RR.HH. has not said yet
+ * whether the person goes on
+ */
+export async function bajasEnFecha(
+  db: Client,
+  hoy: Date,
+  emails: string[]
+): Promise<BajaExterna[]> {
+  const wanted = [...new Set(emails.map((e) => e.trim().toLowerCase()))];
+  if (!wanted.length) return [];
+  const personas = await db.personalData.findMany({
+    where: {
+      OR: wanted.flatMap((email) => [
+        { user: { email: { equals: email, mode: 'insensitive' as const } } },
+        { correo: { equals: email, mode: 'insensitive' as const } },
+      ]),
+      asignaciones: {
+        none: { OR: [{ hasta: null }, { hasta: { gte: hoy } }] },
+      },
+    },
+    select: {
+      correo: true,
+      user: { select: { email: true } },
+      asignaciones: {
+        orderBy: { hasta: 'desc' },
+        take: 1,
+        select: { hasta: true, movimientoFinId: true },
+      },
+    },
+  });
+  return personas.flatMap((p) => {
+    const [last] = p.asignaciones;
+    const email = [p.user?.email, p.correo]
+      .map((value) => value?.toLowerCase())
+      .find((value) => value && wanted.includes(value));
+    if (!email || !last?.hasta || !last.movimientoFinId) return [];
+    return { email, on: last.hasta.toISOString().slice(0, 10) };
+  });
 }

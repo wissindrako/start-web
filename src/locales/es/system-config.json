@@ -71,6 +71,12 @@
       "loginCodeMinutes": "Validez del código de acceso (minutos)",
       "invitationDays": "Validez de las invitaciones (días)",
       "range": "Entre {{min}} y {{max}}.",
+      "contractGraceDays": "Días de acceso después de terminar el contrato",
+      "contractGraceHelper": "Días calendario, de 0 a 30. Con 0, el acceso se corta el último día del contrato. Vale para eventuales y consultores sin otro puesto vigente, con los mismos roles que tenían; no vale si Recursos Humanos registró su baja o conclusión. Las fechas del contrato no cambian.",
+      "contractGraceExample": "Quien terminó el {{endedOn}} entraría hasta el {{until}}.",
+      "contractGracePeople_one": "Hoy tendría acceso {{count}} persona sin contrato vigente.",
+      "contractGracePeople_other": "Hoy tendrían acceso {{count}} personas sin contrato vigente.",
+      "contractGraceLast": "Último cambio: de {{from}} a {{to}} días, {{who}}, {{when}}.",
       "required": "Requerido",
       "twoFactorRequired": "Verificación en dos pasos obligatoria",
       "twoFactorPolicies": {

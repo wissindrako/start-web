@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import {
   BriefcaseIcon,
+  FileClockIcon,
   FileSpreadsheetIcon,
   HandshakeIcon,
   IdCardIcon,
@@ -191,6 +192,25 @@ export const NavSidebar = (props: { children?: ReactNode }) => {
                               <span>
                                 <BriefcaseIcon />
                                 <span>{t('layout:nav.movilidadPuestos')}</span>
+                              </span>
+                            }
+                          />
+                        )}
+                      </Link>
+                    </SidebarMenuItem>
+                  </WithPermissions>
+                  <WithPermissions permissions={[{ movilidad: ['read'] }]}>
+                    <SidebarMenuItem>
+                      <Link to="/manager/movilidad/contratos">
+                        {({ isActive }) => (
+                          <SidebarMenuButton
+                            isActive={isActive}
+                            render={
+                              <span>
+                                <FileClockIcon />
+                                <span>
+                                  {t('layout:nav.movilidadContratos')}
+                                </span>
                               </span>
                             }
                           />

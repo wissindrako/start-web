@@ -158,6 +158,19 @@ sistema hace la carga inicial de sus reglas (SIGECON: `pnpm datos:reglas-roles`)
 `user` al crear la cuenta. Los roles dados **a mano** (pantalla Usuarios, invitación) quedan en `acceso.historial_rol`:
 quién, cuándo, qué rol y si se dio o se quitó.
 
+**Días de acceso después de terminar el contrato** (31/12/2026, **Configuración → Seguridad y acceso**, permiso
+`systemConfig:update`; `configuracion.access_settings.contractGraceDays`, de 0 a 30 días calendario, **0 de fábrica**). Un
+eventual pierde sus roles la noche en que termina su contrato, aunque tenga pendientes o RR.HH. todavía no haya cargado
+el nuevo. Con el plazo conserva los mismos roles esos días más. `src/server/plazo-acceso.ts`:
+- solo quien no tiene **ningún puesto vigente**, y solo por un puesto a contrato (Eventual o Consultor), como titular;
+- no vale si RR.HH. registró cómo terminó (baja, conclusión…: la asignación tiene `movimiento_fin_id`);
+- **las fechas no cambian**: el puesto figura terminado en todas las pantallas y no cuenta para los documentos. A los
+  sistemas les llega solo si lo piden (`GET /external/hr/positions?grace=true`, para hoy), con `endedOn` y `accessUntil`;
+- a quien RR.HH. le registró su baja o conclusión, los sistemas le avisan su último día (`GET /external/hr/departures?emails=`);
+  de quien solo llegó a la fecha de fin no se dice nada;
+- cada cambio del plazo queda en `configuracion.contract_grace_change` (de cuántos a cuántos días, quién y cuándo). La
+  tarjeta dice hasta qué día entraría quien terminó ayer y a cuántas personas alcanza, antes de guardar.
+
 La planilla de la UCE se genera en SIGECON (`scripts/datos-uce/plantilla-rrhh.py`, ver su
 `docs/fuentes-organigrama-2026.md` §5); la copia con nombres y C.I. no va a ningún repositorio.
 
@@ -179,11 +192,12 @@ estaba todo ese día.
 | Ficha | `/manager/movilidad/personal/$id` | `persona:read` | Puestos vigentes con su **jefe inmediato** (y si es por delegación), datos, cuenta, historial de puestos con el movimiento que abrió y cerró cada uno, movimientos y delegaciones |
 | Registrar movimiento | botón en la ficha | `movilidad:update` | Tipo (alta, designación, interinato, rotación, comisión, suplencia, conclusión, baja), **fecha efectiva** (primer día del cambio: lo que se cierra termina el día anterior), documento; qué puestos cierra y cuál asigna (con su tipo y fecha de fin opcional). El tipo propone qué hacer (p. ej. baja cierra todo). Todo en una transacción; un segundo titular se rechaza con un mensaje claro |
 | Puestos | `/manager/movilidad/puestos` | `movilidad:read` | Puestos por dependencia con quién los ocupa o "Vacante"; filtro de solo vacantes (SAP) |
+| Contratos por vencer | `/manager/movilidad/contratos` | `movilidad:read` (registrar: `movilidad:update`) | Eventuales y consultores cuyo contrato terminó, o termina en 30 días, sin otro después. Se marca a una o varias personas y se registra su **nuevo contrato** (número, desde, hasta; el cargo y la dependencia vienen del anterior y se pueden cambiar) o que **no continúa** (movimiento Conclusión, solo si ya terminó). Un contrato no se renueva: el nuevo es otro puesto (`EV-011-2027`) con su asignación y su Alta, y el anterior no se toca. Todo o nada; se rechaza un número repetido o unas fechas que se crucen. Código: `src/server/movilidad/contratos.ts` |
 | Delegaciones | `/manager/movilidad/delegaciones` | `movilidad:read` (registrar y terminar: `movilidad:update`) | Vigentes (o todas), nueva delegación y "Terminar hoy" (nunca se borran) |
 | Importar planilla | `/manager/movilidad/importar` | los tres `…:update` | Ver arriba |
 
 Menú del panel: dos grupos, **Organización** (Estructura orgánica) y **Movilidad funcionaria** (Personal, Puestos,
-Delegaciones, Importar planilla).
+Contratos por vencer, Delegaciones, Roles por cargo, Importar planilla).
 
 Servidor: `src/server/movilidad/consultas.ts` (personas, puestos, movimiento y delegaciones),
 `src/server/organizacion/consultas.ts` (organigrama y opciones de dependencias), `src/server/routers/movilidad.ts` y

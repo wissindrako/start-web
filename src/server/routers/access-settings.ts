@@ -6,6 +6,7 @@ import {
   normalizeDomain,
 } from '@/features/access-settings/domains';
 import {
+  CONTRACT_GRACE_DAYS,
   zAccessSettings,
   zPublicAccessSettings,
 } from '@/features/access-settings/schema';
@@ -18,6 +19,8 @@ import {
 } from '@/server/access-settings';
 import { protectedProcedure, publicProcedure } from '@/server/orpc';
 import { hasPassword } from '@/server/passwords';
+import { masDias, personasEnPlazo } from '@/server/plazo-acceso';
+import { dia } from '@/server/roles-por-puesto';
 
 const tags = ['access-settings'];
 
@@ -66,10 +69,27 @@ export default {
           });
         }
       }
-      await context.db.accessSettings.upsert({
-        where: { id: ACCESS_SETTINGS_ID },
-        create: { id: ACCESS_SETTINGS_ID, ...input },
-        update: input,
+      await context.db.$transaction(async (tx) => {
+        const before = await tx.accessSettings.findUnique({
+          where: { id: ACCESS_SETTINGS_ID },
+          select: { contractGraceDays: true },
+        });
+        await tx.accessSettings.upsert({
+          where: { id: ACCESS_SETTINGS_ID },
+          create: { id: ACCESS_SETTINGS_ID, ...input },
+          update: input,
+        });
+        // It gives access without a contract in force: who and when is kept
+        const fromDays = before?.contractGraceDays ?? 0;
+        if (fromDays !== input.contractGraceDays) {
+          await tx.contractGraceChange.create({
+            data: {
+              fromDays,
+              toDays: input.contractGraceDays,
+              changedById: context.user.id,
+            },
+          });
+        }
       });
       reloadAccessSettings();
       context.logger.info(
@@ -77,11 +97,65 @@ export default {
           signupEnabled: input.signupEnabled,
           allowedDomains: input.allowedDomains,
           twoFactorRequired: input.twoFactorRequired,
+          contractGraceDays: input.contractGraceDays,
           emailCodeLogin: input.emailCodeLogin,
           passwordLogin: input.passwordLogin,
         },
         'Access settings updated'
       );
       return await getAccessSettings();
+    }),
+
+  // What a number of days after the contract would mean today, before saving
+  // it, and who changed it last
+  contractGrace: protectedProcedure({ permission })
+    .route({ method: 'GET', path: '/access-settings/contract-grace', tags })
+    .input(
+      z.object({
+        days: z.coerce
+          .number()
+          .int()
+          .min(CONTRACT_GRACE_DAYS.min)
+          .max(CONTRACT_GRACE_DAYS.max),
+      })
+    )
+    .output(
+      z.object({
+        people: z.number(),
+        /** Last day with access of who ended their contract yesterday */
+        example: z.object({ endedOn: z.string(), until: z.string() }),
+        lastChange: z
+          .object({
+            fromDays: z.number(),
+            toDays: z.number(),
+            changedBy: z.string().nullable(),
+            createdAt: z.date(),
+          })
+          .nullable(),
+      })
+    )
+    .handler(async ({ context, input }) => {
+      const today = dia();
+      const yesterday = masDias(today, -1);
+      const [people, last] = await Promise.all([
+        personasEnPlazo(context.db, today, input.days),
+        context.db.contractGraceChange.findFirst({
+          orderBy: { createdAt: 'desc' },
+          include: { changedBy: { select: { name: true } } },
+        }),
+      ]);
+      return {
+        people: people.length,
+        example: {
+          endedOn: yesterday.toISOString().slice(0, 10),
+          until: masDias(yesterday, input.days).toISOString().slice(0, 10),
+        },
+        lastChange: last && {
+          fromDays: last.fromDays,
+          toDays: last.toDays,
+          changedBy: last.changedBy?.name ?? null,
+          createdAt: last.createdAt,
+        },
+      };
     }),
 };

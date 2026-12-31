@@ -33,6 +33,7 @@ const load = async (): Promise<AccessSettings> => {
       : [],
     loginCodeMinutes: row.loginCodeMinutes,
     invitationDays: row.invitationDays,
+    contractGraceDays: row.contractGraceDays,
     twoFactorRequired: TWO_FACTOR_POLICIES.includes(
       row.twoFactorRequired as TwoFactorPolicy
     )

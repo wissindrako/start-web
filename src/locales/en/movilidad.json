@@ -140,6 +140,53 @@
       "holders": "Holders"
     }
   },
+  "contratos": {
+    "title": "Contracts about to end",
+    "help": "Temporary staff and consultants whose contract ended, or ends in the next {{days}} days, without another one yet.",
+    "anyState": "Ended and about to end",
+    "selected_one": "{{count}} person selected",
+    "selected_other": "{{count}} people selected",
+    "clear": "Clear selection",
+    "select": "Select {{name}}",
+    "new": "New contract",
+    "conclude": "Does not go on",
+    "concludeTitle": "Register that they do not go on",
+    "concludeHelp_one": "The end of the contract of {{count}} person is registered. They leave this list and lose the days of access they had left. Their history does not change.",
+    "concludeHelp_other": "The end of the contracts of {{count}} people is registered. They leave this list and lose the days of access they had left. Their history does not change.",
+    "concluded": "End registered",
+    "onlyEnded": "“Does not go on” is only for contracts that already ended",
+    "estado": {
+      "TERMINADO": "Ended",
+      "POR_VENCER": "About to end"
+    },
+    "accessUntil": "with access until {{date}}",
+    "columns": {
+      "person": "Person",
+      "contract": "Contract",
+      "post": "Post and dependency",
+      "ends": "Ends",
+      "status": "Status"
+    },
+    "form": {
+      "title": "New contract",
+      "help": "It is another contract, with its number and its dates. The previous one stays in the person's history, unchanged. Their roles come back on the day it starts, by post.",
+      "all": "For everyone",
+      "apply": "Use these dates for everyone",
+      "number": "Contract number",
+      "numberFormat": "Number and year: 011/2027",
+      "post": "Post",
+      "from": "From",
+      "to": "To",
+      "previous": "Previous: {{number}}, until {{date}}",
+      "otherPost": "The post changed: they will have the roles of the new one.",
+      "remove": "Remove {{name}}",
+      "save_one": "Register {{count}} contract",
+      "save_other": "Register {{count}} contracts",
+      "saved_one": "{{count}} contract registered",
+      "saved_other": "{{count}} contracts registered",
+      "error": "The contracts could not be registered"
+    }
+  },
   "delegaciones": {
     "title": "Delegations",
     "showAll": "Also show finished ones",

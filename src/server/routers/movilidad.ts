@@ -4,10 +4,14 @@ import { z } from 'zod';
 import { zPage, zPageInput, zSortInput } from '@/lib/pagination';
 
 import {
+  contratoEstados,
+  contratoSortKeys,
   delegacionSortKeys,
   personaSortKeys,
   puestoSortKeys,
+  zContratoFila,
   zDelegacionFila,
+  zNuevoContrato,
   zPersonaFila,
   zPuestoFila,
   zTipoAsignacion,
@@ -24,6 +28,11 @@ import {
   opcionesMovilidad,
   registrarMovimiento,
 } from '@/server/movilidad/consultas';
+import {
+  concluirContratos,
+  crearContratos,
+  listarContratosPagina,
+} from '@/server/movilidad/contratos';
 import { importarPlanilla } from '@/server/movilidad/importar';
 import { leerPlanilla } from '@/server/movilidad/planilla';
 import { protectedProcedure } from '@/server/orpc';
@@ -172,6 +181,48 @@ export default {
               }
             : null,
         },
+        context.user.id
+      );
+    }),
+
+  // Contracts that ended or are about to, without another one after them
+  contratosPagina: reader('movilidad')
+    .route({ method: 'GET', path: '/movilidad/contratos/page', tags })
+    .input(
+      zPageInput()
+        .extend(zSortInput(contratoSortKeys).shape)
+        .extend({
+          busqueda: z.string().optional(),
+          dependenciaId: z.string().optional(),
+          estado: z.enum(contratoEstados).optional(),
+        })
+    )
+    .output(zPage(zContratoFila()))
+    .handler(({ context, input }) =>
+      listarContratosPagina(context.db, { ...input, hoy: dia() })
+    ),
+
+  // The next contract of one or several people: all of them or none
+  crearContratos: mover()
+    .route({ method: 'POST', path: '/movilidad/contratos', tags })
+    .input(z.object({ contratos: z.array(zNuevoContrato()).min(1).max(200) }))
+    .output(z.object({ creados: z.number() }))
+    .handler(({ context, input }) => {
+      context.logger.info(`Register ${input.contratos.length} new contracts`);
+      return crearContratos(context.db, input.contratos, context.user.id);
+    }),
+
+  // They do not go on after their contract
+  concluirContratos: mover()
+    .route({ method: 'POST', path: '/movilidad/contratos/concluir', tags })
+    .input(z.object({ personaIds: z.array(z.string().uuid()).min(1).max(200) }))
+    .output(z.object({ concluidos: z.number() }))
+    .handler(({ context, input }) => {
+      context.logger.info(`Conclude ${input.personaIds.length} contracts`);
+      return concluirContratos(
+        context.db,
+        [...new Set(input.personaIds)],
+        dia(),
         context.user.id
       );
     }),

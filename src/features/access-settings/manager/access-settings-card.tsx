@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { t } from 'i18next';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -32,12 +32,14 @@ import {
 } from '@/features/access-settings/domains';
 import {
   AccessSettings,
+  CONTRACT_GRACE_DAYS,
   INVITATION_DAYS,
   LOGIN_CODE_MINUTES,
   TWO_FACTOR_POLICIES,
 } from '@/features/access-settings/schema';
 import { useAccessSettings } from '@/features/access-settings/use-access-settings';
 import { authClient } from '@/features/auth/client';
+import { fmt } from '@/features/movilidad/manager/ui';
 
 const SIGNUP_MODES = ['invitation', 'open'] as const;
 
@@ -60,6 +62,11 @@ const zFormFieldsAccess = () =>
         .int()
         .min(INVITATION_DAYS.min)
         .max(INVITATION_DAYS.max),
+      contractGraceDays: z
+        .number(t('system-config:manager.access.required'))
+        .int()
+        .min(CONTRACT_GRACE_DAYS.min)
+        .max(CONTRACT_GRACE_DAYS.max),
       twoFactorRequired: z.enum(TWO_FACTOR_POLICIES),
       emailCodeLogin: z.boolean(),
       passwordLogin: z.boolean(),
@@ -76,6 +83,7 @@ const toFormValues = (settings: AccessSettings): FormFieldsAccess => ({
   allowedDomains: settings.allowedDomains.join('\n'),
   loginCodeMinutes: settings.loginCodeMinutes,
   invitationDays: settings.invitationDays,
+  contractGraceDays: settings.contractGraceDays,
   twoFactorRequired: settings.twoFactorRequired,
   emailCodeLogin: settings.emailCodeLogin,
   passwordLogin: settings.passwordLogin,
@@ -105,6 +113,10 @@ const AccessSettingsForm = ({ settings }: { settings: AccessSettings }) => {
     control: form.control,
     name: 'twoFactorRequired',
   });
+  const contractGraceDays = useWatch({
+    control: form.control,
+    name: 'contractGraceDays',
+  });
 
   // Saving would ask the admin for it right away
   const appliesToMe =
@@ -117,7 +129,7 @@ const AccessSettingsForm = ({ settings }: { settings: AccessSettings }) => {
     orpc.accessSettings.update.mutationOptions({
       onSuccess: async () => {
         await queryClient.invalidateQueries({
-          queryKey: orpc.accessSettings.get.key(),
+          queryKey: orpc.accessSettings.key(),
           type: 'all',
         });
         toast.success(t('system-config:manager.access.saveSuccess'));
@@ -151,6 +163,7 @@ const AccessSettingsForm = ({ settings }: { settings: AccessSettings }) => {
               allowedDomains: parseDomainList(values.allowedDomains),
               loginCodeMinutes: values.loginCodeMinutes,
               invitationDays: values.invitationDays,
+              contractGraceDays: values.contractGraceDays,
               twoFactorRequired: values.twoFactorRequired,
               emailCodeLogin: values.emailCodeLogin,
               passwordLogin: values.passwordLogin,
@@ -246,6 +259,24 @@ const AccessSettingsForm = ({ settings }: { settings: AccessSettings }) => {
 
           <FormField>
             <FormFieldLabel>
+              {t('system-config:manager.access.contractGraceDays')}
+            </FormFieldLabel>
+            <FormFieldController
+              type="number"
+              control={form.control}
+              name="contractGraceDays"
+              min={CONTRACT_GRACE_DAYS.min}
+              max={CONTRACT_GRACE_DAYS.max}
+              className="sm:max-w-40"
+            />
+            <FormFieldHelper>
+              {t('system-config:manager.access.contractGraceHelper')}
+            </FormFieldHelper>
+            <ContractGraceNote days={contractGraceDays} />
+          </FormField>
+
+          <FormField>
+            <FormFieldLabel>
               {t('system-config:manager.access.twoFactorRequired')}
             </FormFieldLabel>
             <FormFieldController
@@ -274,5 +305,52 @@ const AccessSettingsForm = ({ settings }: { settings: AccessSettings }) => {
         </Form>
       </CardContent>
     </Card>
+  );
+};
+
+/** Whom those days would give access today, until when, and the last change */
+const ContractGraceNote = (props: { days: number | null | undefined }) => {
+  const { t } = useTranslation(['system-config']);
+  const valid =
+    Number.isInteger(props.days) &&
+    props.days! >= CONTRACT_GRACE_DAYS.min &&
+    props.days! <= CONTRACT_GRACE_DAYS.max;
+  const note = useQuery(
+    orpc.accessSettings.contractGrace.queryOptions({
+      input: { days: props.days ?? 0 },
+      enabled: valid,
+    })
+  );
+  if (!valid || !note.data) return null;
+  const { people, example, lastChange } = note.data;
+
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      {!!props.days && (
+        <p className="font-medium">
+          {t('system-config:manager.access.contractGraceExample', {
+            endedOn: fmt(example.endedOn),
+            until: fmt(example.until),
+          })}{' '}
+          {t('system-config:manager.access.contractGracePeople', {
+            count: people,
+          })}
+        </p>
+      )}
+      {lastChange && (
+        <p className="text-muted-foreground">
+          {t('system-config:manager.access.contractGraceLast', {
+            from: lastChange.fromDays,
+            to: lastChange.toDays,
+            who: lastChange.changedBy ?? '—',
+            when: lastChange.createdAt.toLocaleString('es-BO', {
+              timeZone: 'America/La_Paz',
+              dateStyle: 'short',
+              timeStyle: 'short',
+            }),
+          })}
+        </p>
+      )}
+    </div>
   );
 };

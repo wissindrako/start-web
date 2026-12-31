@@ -140,6 +140,53 @@
       "holders": "Ocupantes"
     }
   },
+  "contratos": {
+    "title": "Contratos por vencer",
+    "help": "Personal eventual y consultores cuyo contrato terminó, o termina en los próximos {{days}} días, y que todavía no tienen otro.",
+    "anyState": "Terminados y por vencer",
+    "selected_one": "{{count}} persona marcada",
+    "selected_other": "{{count}} personas marcadas",
+    "clear": "Quitar marcas",
+    "select": "Marcar a {{name}}",
+    "new": "Nuevo contrato",
+    "conclude": "No continúa",
+    "concludeTitle": "Registrar que no continúa",
+    "concludeHelp_one": "Se registra la conclusión del contrato de {{count}} persona. Sale de este listado y pierde los días de acceso que le quedaban. Su historial no cambia.",
+    "concludeHelp_other": "Se registra la conclusión del contrato de {{count}} personas. Salen de este listado y pierden los días de acceso que les quedaban. Su historial no cambia.",
+    "concluded": "Conclusión registrada",
+    "onlyEnded": "«No continúa» es solo para contratos que ya terminaron",
+    "estado": {
+      "TERMINADO": "Terminado",
+      "POR_VENCER": "Por vencer"
+    },
+    "accessUntil": "con acceso hasta el {{date}}",
+    "columns": {
+      "person": "Persona",
+      "contract": "Contrato",
+      "post": "Cargo y dependencia",
+      "ends": "Termina",
+      "status": "Estado"
+    },
+    "form": {
+      "title": "Nuevo contrato",
+      "help": "Es otro contrato, con su número y sus fechas. El anterior queda en el historial de la persona, sin cambios. Los roles vuelven solos el día en que empieza, según el cargo.",
+      "all": "Para todos",
+      "apply": "Poner estas fechas a todos",
+      "number": "N.º de contrato",
+      "numberFormat": "Número y año: 011/2027",
+      "post": "Cargo",
+      "from": "Desde",
+      "to": "Hasta",
+      "previous": "Anterior: {{number}}, hasta el {{date}}",
+      "otherPost": "Cambió el cargo: tendrá los roles del cargo nuevo.",
+      "remove": "Quitar a {{name}}",
+      "save_one": "Registrar {{count}} contrato",
+      "save_other": "Registrar {{count}} contratos",
+      "saved_one": "{{count}} contrato registrado",
+      "saved_other": "{{count}} contratos registrados",
+      "error": "No se pudieron registrar los contratos"
+    }
+  },
   "delegaciones": {
     "title": "Delegaciones",
     "showAll": "Ver también las terminadas",

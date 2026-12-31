@@ -71,6 +71,12 @@
       "loginCodeMinutes": "Login code validity (minutes)",
       "invitationDays": "Invitation validity (days)",
       "range": "Between {{min}} and {{max}}.",
+      "contractGraceDays": "Days with access after the contract ends",
+      "contractGraceHelper": "Calendar days, from 0 to 30. With 0, access ends on the last day of the contract. For temporary staff and consultants without another post in force, with the roles they had; not once HR registered how it ended. The dates of the contract do not change.",
+      "contractGraceExample": "Whoever ended on {{endedOn}} would have access until {{until}}.",
+      "contractGracePeople_one": "Today {{count}} person without a contract in force would have access.",
+      "contractGracePeople_other": "Today {{count}} people without a contract in force would have access.",
+      "contractGraceLast": "Last change: from {{from}} to {{to}} days, {{who}}, {{when}}.",
       "required": "Required",
       "twoFactorRequired": "Required two-factor authentication",
       "twoFactorPolicies": {

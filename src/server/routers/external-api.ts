@@ -11,7 +11,12 @@ import {
   verifyServiceToken,
 } from '@/server/identity-tokens';
 import { dia } from '@/server/movilidad/consultas';
-import { jefaturasEnFecha, puestosEnFecha } from '@/server/movilidad/externo';
+import {
+  bajasEnFecha,
+  jefaturasEnFecha,
+  puestosEnFecha,
+  puestosEnPlazo,
+} from '@/server/movilidad/externo';
 import { publicProcedure } from '@/server/orpc';
 import { getEffectivePermissions } from '@/server/permissions';
 import { MAX_PICTURE_BYTES, storePicture } from '@/server/user-picture';
@@ -266,6 +271,8 @@ export default {
           .string()
           .transform((value) => value.split(',').filter((e) => e.trim()))
           .pipe(z.array(z.string()).max(50)),
+        // Also who lost their post but still has access (only for today)
+        grace: z.literal('true').optional(),
       })
     )
     .output(
@@ -278,17 +285,45 @@ export default {
             position: z.string(),
             unitCode: z.string(),
             kind: zKind(),
+            // Only with `grace`: the last day of the contract and of access
+            endedOn: z.string().optional(),
+            accessUntil: z.string().optional(),
           })
         ),
       })
     )
     .handler(async ({ context, input }) => {
       const fecha = dia(input.date);
-      return {
-        date: fecha.toISOString().slice(0, 10),
-        positions: await puestosEnFecha(context.db, fecha, input.emails),
-      };
+      const positions = await puestosEnFecha(context.db, fecha, input.emails);
+      if (input.grace && fecha.getTime() === dia().getTime()) {
+        const held = new Set(positions.map((item) => item.email));
+        const without = input.emails.filter(
+          (email) => !held.has(email.trim().toLowerCase())
+        );
+        positions.push(...(await puestosEnPlazo(context.db, fecha, without)));
+      }
+      return { date: fecha.toISOString().slice(0, 10), positions };
     }),
+
+  // Of these people, those RR.HH. registered as gone, with their last day
+  getDepartures: externalApiProcedure('hr:read')
+    .route({ method: 'GET', path: '/external/hr/departures', tags })
+    .input(
+      z.object({
+        emails: z
+          .string()
+          .transform((value) => value.split(',').filter((e) => e.trim()))
+          .pipe(z.array(z.string()).max(50)),
+      })
+    )
+    .output(
+      z.object({
+        departures: z.array(z.object({ email: z.string(), on: z.string() })),
+      })
+    )
+    .handler(async ({ context, input }) => ({
+      departures: await bajasEnFecha(context.db, dia(), input.emails),
+    })),
 
   // The system declares its permission catalog (e.g. on startup). Modules
   // not listed are removed, except the default account module.

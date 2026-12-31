@@ -140,3 +140,80 @@ export const zReglaRolFila = () =>
 /** Columns the roles-by-post list can be sorted by (in the server) */
 export const reglaRolSortKeys = ['rol', 'desde'] as const;
 export type ReglaRolSortKey = (typeof reglaRolSortKeys)[number];
+
+// ─── Contracts that end (eventuales, consultores) ────────────────────────────
+
+/** Days ahead from which a contract shows as about to end */
+export const POR_VENCER_DIAS = 30;
+
+export const contratoEstados = ['TERMINADO', 'POR_VENCER'] as const;
+export type ContratoEstado = (typeof contratoEstados)[number];
+
+/** A person left without a contract, or about to be */
+export const zContratoFila = () =>
+  z.object({
+    /** The person's */
+    id: z.string(),
+    nombre: z.string(),
+    ci: z.string().nullable(),
+    numero: z.string().nullable(),
+    codigo: z.string(),
+    denominacion: z.string(),
+    dependencia: z.object({
+      id: z.string(),
+      codigo: z.string(),
+      sigla: z.string().nullable(),
+      nombre: z.string(),
+    }),
+    desde: z.date(),
+    hasta: z.date(),
+    otros: z.array(z.string()),
+    estado: z.enum(contratoEstados),
+    /** Last day with access after the contract; null: none */
+    accesoHasta: z.date().nullable(),
+  });
+
+/** Columns the contracts list can be sorted by (in the server) */
+export const contratoSortKeys = ['nombre', 'hasta'] as const;
+export type ContratoSortKey = (typeof contratoSortKeys)[number];
+
+/** Search params of the contracts screen (in the URL); bad values are ignored */
+export const zContratosSearch = () =>
+  z.object({
+    busqueda: z.string().optional().catch(undefined),
+    dependenciaId: z.string().optional().catch(undefined),
+    estado: z.enum(contratoEstados).optional().catch(undefined),
+    page: z.number().int().min(1).optional().catch(undefined),
+    size: zPageSizeParam(),
+    sort: z.string().optional().catch(undefined),
+  });
+export type ContratosSearch = z.infer<ReturnType<typeof zContratosSearch>>;
+
+/** Number of a contract as RR.HH. writes it: 011/2027 */
+export const zNumeroContrato = () =>
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,4}\/20\d{2}$/);
+
+/** Key of its post, as in RR.HH.'s spreadsheet: 11/2027 → EV-011-2027 */
+export const codigoDeContrato = (numero: string) => {
+  const [n = '', year = ''] = numero.trim().split('/');
+  return `EV-${n.padStart(3, '0')}-${year}`;
+};
+
+const zDia = () => z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const zNuevoContrato = () =>
+  z.object({
+    personaId: z.string().uuid(),
+    numero: zNumeroContrato().transform((value) => {
+      const [n = '', year = ''] = value.split('/');
+      return `${n.padStart(3, '0')}/${year}`;
+    }),
+    denominacion: z.string().trim().min(1),
+    dependenciaId: z.string().uuid(),
+    desde: zDia(),
+    hasta: zDia(),
+  });
+export type NuevoContrato = z.infer<ReturnType<typeof zNuevoContrato>>;
